@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>17&nbsp; Cox 회귀와 생존모형 – 바이오통계</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./18-ch18.html" rel="next">
+<link href="./16-ch16.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./17-ch17.html"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Cox 회귀와 생존모형</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">바이오통계</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Contents</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ch1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">왜 바이오통계가 필요한가?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-ch2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">기술통계와 데이터 요약</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-ch3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">확률의 기초와 진단검사</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-ch4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">확률분포와 정규분포</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-ch5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">표본분포와 표준오차</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-ch6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">신뢰구간</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-ch7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">가설검정과 p-value</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-ch8.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">t-test와 평균 비교</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-ch9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">분산분석(ANOVA)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-ch10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">범주형 자료 분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-ch11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">선형회귀모형</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-ch12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">로지스틱 회귀분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-ch13.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">일반화선형모형</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-ch14.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">공분산분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-ch15.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">반복측정 분산분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-ch16.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">생존자료와 생존함수 추정</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-ch17.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Cox 회귀와 생존모형</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-ch18.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">반복측정 자료분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-ch19.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">임상시험</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-ch20.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">성향점수</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-ch21.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">인과추론</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#cox-비례위험-모형" id="toc-cox-비례위험-모형" class="nav-link active" data-scroll-target="#cox-비례위험-모형"><span class="header-section-number">17.1</span> Cox 비례위험 모형</a>
+  <ul class="collapse">
+  <li><a href="#모형" id="toc-모형" class="nav-link" data-scroll-target="#모형"><span class="header-section-number">17.1.1</span> 모형</a></li>
+  <li><a href="#위험비의-해석" id="toc-위험비의-해석" class="nav-link" data-scroll-target="#위험비의-해석"><span class="header-section-number">17.1.2</span> 위험비의 해석</a></li>
+  </ul></li>
+  <li><a href="#부분가능도" id="toc-부분가능도" class="nav-link" data-scroll-target="#부분가능도"><span class="header-section-number">17.2</span> 부분가능도</a>
+  <ul class="collapse">
+  <li><a href="#기저위험을-피하는-방법" id="toc-기저위험을-피하는-방법" class="nav-link" data-scroll-target="#기저위험을-피하는-방법"><span class="header-section-number">17.2.1</span> 기저위험을 피하는 방법</a></li>
+  </ul></li>
+  <li><a href="#다변수-cox-모형과-조정" id="toc-다변수-cox-모형과-조정" class="nav-link" data-scroll-target="#다변수-cox-모형과-조정"><span class="header-section-number">17.3</span> 다변수 Cox 모형과 조정</a>
+  <ul class="collapse">
+  <li><a href="#실습-자료" id="toc-실습-자료" class="nav-link" data-scroll-target="#실습-자료"><span class="header-section-number">17.3.1</span> 실습 자료</a></li>
+  <li><a href="#조잡-위험비와-조정-위험비" id="toc-조잡-위험비와-조정-위험비" class="nav-link" data-scroll-target="#조잡-위험비와-조정-위험비"><span class="header-section-number">17.3.2</span> 조잡 위험비와 조정 위험비</a></li>
+  <li><a href="#위험비의-비붕괴성" id="toc-위험비의-비붕괴성" class="nav-link" data-scroll-target="#위험비의-비붕괴성"><span class="header-section-number">17.3.3</span> 위험비의 비붕괴성</a></li>
+  <li><a href="#기저위험과-조정-생존곡선" id="toc-기저위험과-조정-생존곡선" class="nav-link" data-scroll-target="#기저위험과-조정-생존곡선"><span class="header-section-number">17.3.4</span> 기저위험과 조정 생존곡선</a></li>
+  <li><a href="#연속형-공변량의-함수-형태" id="toc-연속형-공변량의-함수-형태" class="nav-link" data-scroll-target="#연속형-공변량의-함수-형태"><span class="header-section-number">17.3.5</span> 연속형 공변량의 함수 형태</a></li>
+  </ul></li>
+  <li><a href="#비례위험-가정" id="toc-비례위험-가정" class="nav-link" data-scroll-target="#비례위험-가정"><span class="header-section-number">17.4</span> 비례위험 가정</a>
+  <ul class="collapse">
+  <li><a href="#가정이-깨지는-상황" id="toc-가정이-깨지는-상황" class="nav-link" data-scroll-target="#가정이-깨지는-상황"><span class="header-section-number">17.4.1</span> 가정이 깨지는 상황</a></li>
+  <li><a href="#점검-방법" id="toc-점검-방법" class="nav-link" data-scroll-target="#점검-방법"><span class="header-section-number">17.4.2</span> 점검 방법</a></li>
+  <li><a href="#실제-자료-재향군인-폐암-임상시험" id="toc-실제-자료-재향군인-폐암-임상시험" class="nav-link" data-scroll-target="#실제-자료-재향군인-폐암-임상시험"><span class="header-section-number">17.4.3</span> 실제 자료: 재향군인 폐암 임상시험</a></li>
+  <li><a href="#위반-시의-대응" id="toc-위반-시의-대응" class="nav-link" data-scroll-target="#위반-시의-대응"><span class="header-section-number">17.4.4</span> 위반 시의 대응</a></li>
+  </ul></li>
+  <li><a href="#시간의존-공변량과-불사-시간-편향" id="toc-시간의존-공변량과-불사-시간-편향" class="nav-link" data-scroll-target="#시간의존-공변량과-불사-시간-편향"><span class="header-section-number">17.5</span> 시간의존 공변량과 불사 시간 편향</a>
+  <ul class="collapse">
+  <li><a href="#시간의존-공변량" id="toc-시간의존-공변량" class="nav-link" data-scroll-target="#시간의존-공변량"><span class="header-section-number">17.5.1</span> 시간의존 공변량</a></li>
+  <li><a href="#스탠퍼드-심장이식-연구" id="toc-스탠퍼드-심장이식-연구" class="nav-link" data-scroll-target="#스탠퍼드-심장이식-연구"><span class="header-section-number">17.5.2</span> 스탠퍼드 심장이식 연구</a></li>
+  </ul></li>
+  <li><a href="#모수적-생존-회귀-가속실패시간-모형" id="toc-모수적-생존-회귀-가속실패시간-모형" class="nav-link" data-scroll-target="#모수적-생존-회귀-가속실패시간-모형"><span class="header-section-number">17.6</span> 모수적 생존 회귀: 가속실패시간 모형</a>
+  <ul class="collapse">
+  <li><a href="#모형-1" id="toc-모형-1" class="nav-link" data-scroll-target="#모형-1"><span class="header-section-number">17.6.1</span> 모형</a></li>
+  <li><a href="#실습-분포의-선택과-해석" id="toc-실습-분포의-선택과-해석" class="nav-link" data-scroll-target="#실습-분포의-선택과-해석"><span class="header-section-number">17.6.2</span> 실습: 분포의 선택과 해석</a></li>
+  </ul></li>
+  <li><a href="#모형-구축" id="toc-모형-구축" class="nav-link" data-scroll-target="#모형-구축"><span class="header-section-number">17.7</span> 모형 구축</a>
+  <ul class="collapse">
+  <li><a href="#변수-선택" id="toc-변수-선택" class="nav-link" data-scroll-target="#변수-선택"><span class="header-section-number">17.7.1</span> 변수 선택</a></li>
+  <li><a href="#결과표" id="toc-결과표" class="nav-link" data-scroll-target="#결과표"><span class="header-section-number">17.7.2</span> 결과표</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Cox 회귀와 생존모형</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<ul>
+<li>Kaplan–Meier 곡선과 로그순위 검정은 생존곡선을 추정하고 비교하지만 다음 질문에는 답하기 어려움
+<ul>
+<li>치료 효과의 <strong>크기</strong>는 얼마이고 신뢰구간은 어떻게 되는가?</li>
+<li>나이, 병기 같은 교란변수를 조정해도 치료 효과가 있는가?</li>
+<li>연속형 위험인자(나이, 바이오마커)는 위험을 얼마나 높이는가?</li>
+<li>효과가 시간에 따라 변하는가?</li>
+</ul></li>
+<li>생존자료의 회귀모형은 두 계열이 있음</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>모형</th>
+<th>무엇을 모형화하는가</th>
+<th>효과척도</th>
+<th>분포 가정</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cox 비례위험 모형</td>
+<td>위험함수 <span class="math inline">\(h(t \mid \mathbf{x})\)</span></td>
+<td>위험비 (HR)</td>
+<td>기저위험은 가정하지 않음 (준모수)</td>
+</tr>
+<tr class="even">
+<td>가속실패시간 (AFT) 모형</td>
+<td>생존시간의 로그 <span class="math inline">\(\log T\)</span></td>
+<td>시간비 (time ratio)</td>
+<td>와이블, 로그정규 등 (모수)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<section id="cox-비례위험-모형" class="level2" data-number="17.1">
+<h2 data-number="17.1" class="anchored" data-anchor-id="cox-비례위험-모형"><span class="header-section-number">17.1</span> Cox 비례위험 모형</h2>
+<section id="모형" class="level3" data-number="17.1.1">
+<h3 data-number="17.1.1" class="anchored" data-anchor-id="모형"><span class="header-section-number">17.1.1</span> 모형</h3>
+<ul>
+<li>기호
+<ul>
+<li><span class="math inline">\(h(t \mid \mathbf{x}_i)\)</span>: 공변량 <span class="math inline">\(\mathbf{x}_i = (x_{i1}, \ldots, x_{ip})^\top\)</span>를 가진 대상자의 위험함수</li>
+<li><span class="math inline">\(h_0(t)\)</span>: <strong>기저위험함수(baseline hazard)</strong>, 모든 공변량이 0일 때의 위험</li>
+<li><span class="math inline">\(\boldsymbol\beta\)</span>: 회귀계수 (절편 없음), <span class="math inline">\(\eta_i = \mathbf{x}_i^\top\boldsymbol\beta\)</span>: 위험점수(선형예측자)</li>
+<li><span class="math inline">\(R(t)\)</span>: 시점 <span class="math inline">\(t\)</span>의 위험집합, <span class="math inline">\(t_{(1)} &lt; \cdots &lt; t_{(k)}\)</span>: 사건 시점, <span class="math inline">\(i_j\)</span>: 시점 <span class="math inline">\(t_{(j)}\)</span>에 사건을 경험한 사람</li>
+</ul></li>
+<li>Cox(1972)의 비례위험 모형</li>
+</ul>
+<p><span id="eq-bs17-cox"><span class="math display">\[
+h(t \mid \mathbf{x}_i) = h_0(t)\exp(\beta_1x_{i1} + \cdots + \beta_px_{ip}) = h_0(t)\,e^{\mathbf{x}_i^\top\boldsymbol\beta}
+\tag{17.1}\]</span></span></p>
+<ul>
+<li>개인의 위험 = 시간에 따라 변하는 기저위험 × 시간과 무관한 공변량 배수</li>
+<li>로그 척도로는 <span class="math inline">\(\log h(t \mid \mathbf{x}) = \log h_0(t) + \mathbf{x}^\top\boldsymbol\beta\)</span>: 공변량이 로그 위험을 평행 이동함</li>
+<li><span class="math inline">\(h_0(t)\)</span>의 모양은 전혀 가정하지 않으므로 <strong>준모수(semi-parametric) 모형</strong>이라 함</li>
+<li>13장 GLM과의 비교: 포아송 회귀 <span class="math inline">\(\log\lambda = \beta_0 + \mathbf{x}^\top\boldsymbol\beta\)</span>에서 절편 <span class="math inline">\(\beta_0\)</span>(상수 발생률)를 임의의 시간 함수 <span class="math inline">\(\log h_0(t)\)</span>로 바꾼 것으로 볼 수 있음</li>
+</ul>
+<div id="thm-bs17-ph" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 17.1 (비례위험 모형의 성질)</strong></span> Cox 모형(<a href="#eq-bs17-cox" class="quarto-xref">Equation&nbsp;<span>17.1</span></a>)에서 다음이 성립함.</p>
+<ol type="1">
+<li>공변량 <span class="math inline">\(\mathbf{x}^*\)</span>와 <span class="math inline">\(\mathbf{x}\)</span>를 가진 두 사람의 위험비는 시간과 무관함: <span class="math inline">\(HR = \dfrac{h(t \mid \mathbf{x}^*)}{h(t \mid \mathbf{x})} = \exp\{(\mathbf{x}^* - \mathbf{x})^\top\boldsymbol\beta\}\)</span></li>
+<li>생존함수: <span class="math inline">\(S(t \mid \mathbf{x}) = S_0(t)^{\exp(\mathbf{x}^\top\boldsymbol\beta)}\)</span>, 여기서 <span class="math inline">\(S_0(t) = \exp\{-H_0(t)\}\)</span></li>
+<li>로그-마이너스-로그 변환: <span class="math inline">\(\log\{-\log S(t \mid \mathbf{x})\} = \log H_0(t) + \mathbf{x}^\top\boldsymbol\beta\)</span></li>
+</ol>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span></p>
+<ul>
+<li>1: 두 위험의 비에서 <span class="math inline">\(h_0(t)\)</span>가 약분됨: <span class="math inline">\(\dfrac{h_0(t)e^{\mathbf{x}^{*\top}\boldsymbol\beta}}{h_0(t)e^{\mathbf{x}^\top\boldsymbol\beta}} = e^{(\mathbf{x}^* - \mathbf{x})^\top\boldsymbol\beta}\)</span></li>
+<li>2: 누적위험은 <span class="math inline">\(H(t \mid \mathbf{x}) = \int_0^t h_0(u)e^{\mathbf{x}^\top\boldsymbol\beta}du = e^{\mathbf{x}^\top\boldsymbol\beta}H_0(t)\)</span>이므로, 16장의 관계(<a href="16-ch16.html#thm-bs16-hazard" class="quarto-xref">Theorem&nbsp;<span>16.1</span></a>)에서 <span class="math inline">\(S(t \mid \mathbf{x}) = \exp\{-e^{\mathbf{x}^\top\boldsymbol\beta}H_0(t)\} = \{e^{-H_0(t)}\}^{e^{\mathbf{x}^\top\boldsymbol\beta}}\)</span></li>
+<li>3: 2에서 <span class="math inline">\(-\log S(t \mid \mathbf{x}) = e^{\mathbf{x}^\top\boldsymbol\beta}H_0(t)\)</span>이고, 다시 로그를 취함</li>
+</ul>
+</div>
+<ul>
+<li>결과
+<ul>
+<li>“비례위험”은 두 사람의 위험이 모든 시점에서 같은 비율을 유지한다는 뜻임 (모형의 핵심 가정)</li>
+<li>3에 의해 비례위험이면 군별 <span class="math inline">\(\log\{-\log\hat S(t)\}\)</span> 곡선이 <span class="math inline">\(\beta\)</span>만큼 떨어져 <strong>평행</strong>함 (가정 점검에 씀)</li>
+<li>위험비가 일정해도 <strong>생존 확률의 비나 차이는 시간에 따라 변함</strong> (2의 거듭제곱 관계)</li>
+</ul></li>
+</ul>
+</section>
+<section id="위험비의-해석" class="level3" data-number="17.1.2">
+<h3 data-number="17.1.2" class="anchored" data-anchor-id="위험비의-해석"><span class="header-section-number">17.1.2</span> 위험비의 해석</h3>
+<ul>
+<li><span class="math inline">\(\beta_j\)</span>는 로그 위험비, <span class="math inline">\(e^{\beta_j}\)</span>는 다른 공변량을 고정했을 때 <span class="math inline">\(x_j\)</span>가 1 증가할 때의 <strong>조건부 위험비</strong>
+<ul>
+<li>증명은 12장의 조건부 오즈비 정리(<a href="12-ch12.html#thm-bs12-or" class="quarto-xref">Theorem&nbsp;<span>12.3</span></a>)와 같으며, 오즈 대신 위험을 쓰면 됨</li>
+</ul></li>
+<li>해석 예
+<ul>
+<li>이진 변수: <span class="math inline">\(HR = 0.65\)</span> → 치료군의 사건 위험이 대조군의 0.65배 (35% 낮음)</li>
+<li>연속형 변수: 1세당 <span class="math inline">\(HR = 1.04\)</span> → 10세당 <span class="math inline">\(1.04^{10} = 1.48\)</span></li>
+<li>범주형 변수: 기준범주 대비 위험비이며, 기준범주를 바꾸어도 모형은 같음 (11장)</li>
+<li><span class="math inline">\(HR &gt; 1\)</span>이면 예후가 나쁜 방향, <span class="math inline">\(HR &lt; 1\)</span>이면 좋은 방향</li>
+</ul></li>
+<li>위험비는 다음과 <strong>다름</strong>
+<ul>
+<li>특정 시점의 생존 확률의 비, 누적 사건 위험의 비(위험비, risk ratio), 오즈비</li>
+<li>중앙 생존시간의 비: 지수분포일 때만 중앙값의 비가 <span class="math inline">\(1/HR\)</span>임 (와이블이면 <span class="math inline">\(HR^{-1/p}\)</span>)</li>
+<li>“<span class="math inline">\(HR = 0.6\)</span>이면 생존 기간이 40% 길다”는 틀린 해석임</li>
+</ul></li>
+</ul>
+<div id="fig-bs17-hr" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bs17-hr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fig_ch17/f1_hr_survival.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:98.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bs17-hr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.1: 같은 위험비 0.6에서 위험함수(왼쪽)는 모든 시점에서 비가 0.6이지만, 생존 확률의 비(오른쪽, 점선)와 누적 사건 위험의 비(오른쪽, 실선)는 시간에 따라 변하며 0.6이 아님. 사건이 드문 초기에만 누적 위험의 비가 위험비에 가까움.
+</figcaption>
+</figure>
+</div>
+<hr>
+</section>
+</section>
+<section id="부분가능도" class="level2" data-number="17.2">
+<h2 data-number="17.2" class="anchored" data-anchor-id="부분가능도"><span class="header-section-number">17.2</span> 부분가능도</h2>
+<section id="기저위험을-피하는-방법" class="level3" data-number="17.2.1">
+<h3 data-number="17.2.1" class="anchored" data-anchor-id="기저위험을-피하는-방법"><span class="header-section-number">17.2.1</span> 기저위험을 피하는 방법</h3>
+<ul>
+<li>기저위험 <span class="math inline">\(h_0(t)\)</span>를 모르는 채로 <span class="math inline">\(\boldsymbol\beta\)</span>를 추정해야 함</li>
+<li>핵심 아이디어: 각 사건 시점에서 “위험집합 중 <strong>바로 그 사람</strong>이 사건을 경험한 확률”을 봄</li>
+</ul>
+<div id="thm-bs17-pl" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 17.2 (Cox의 부분가능도)</strong></span> 시점 <span class="math inline">\(t_{(j)}\)</span>에 위험집합 <span class="math inline">\(R(t_{(j)})\)</span>에서 사건이 정확히 한 건 일어났다는 것이 주어지면, 그것이 대상자 <span class="math inline">\(i_j\)</span>일 조건부 확률은 기저위험과 무관함.</p>
+<p><span class="math display">\[
+P(\text{사건자} = i_j \mid \text{한 건 발생}) = \frac{h_0(t_{(j)})e^{\eta_{i_j}}}{\sum_{l \in R(t_{(j)})}h_0(t_{(j)})e^{\eta_l}} = \frac{e^{\eta_{i_j}}}{\sum_{l \in R(t_{(j)})}e^{\eta_l}}
+\]</span></p>
+<p>이를 모든 사건 시점에 대해 곱한 것이 <strong>부분가능도</strong>이며, 그 로그의 미분은 다음과 같음.</p>
+<p><span class="math display">\[
+\ell_p(\boldsymbol\beta) = \sum_j\left\{\eta_{i_j} - \log\sum_{l \in R_j}e^{\eta_l}\right\}, \qquad
+\mathbf{U}(\boldsymbol\beta) = \sum_j\left\{\mathbf{x}_{i_j} - \bar{\mathbf{x}}_j(\boldsymbol\beta)\right\}, \qquad
+\mathcal{I}(\boldsymbol\beta) = \sum_j\mathbf{V}_j(\boldsymbol\beta)
+\]</span></p>
+<p>여기서 <span class="math inline">\(\bar{\mathbf{x}}_j = \sum_{l \in R_j}w_l\mathbf{x}_l\)</span>, <span class="math inline">\(w_l = e^{\eta_l}/\sum_{m \in R_j}e^{\eta_m}\)</span>는 위험집합의 가중평균이고 <span class="math inline">\(\mathbf{V}_j = \sum_{l \in R_j}w_l(\mathbf{x}_l - \bar{\mathbf{x}}_j)(\mathbf{x}_l - \bar{\mathbf{x}}_j)^\top\)</span>는 가중분산임.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span></p>
+<ul>
+<li>조건부 확률: 짧은 구간 <span class="math inline">\([t, t + \Delta t)\)</span>에서 대상자 <span class="math inline">\(l\)</span>이 사건을 경험할 확률은 <span class="math inline">\(h(t \mid \mathbf{x}_l)\Delta t\)</span>이고, 한 건만 일어났다는 조건 아래에서 그것이 <span class="math inline">\(i_j\)</span>일 확률은 각자의 위험에 비례함
+<ul>
+<li>분자와 분모의 <span class="math inline">\(h_0(t_{(j)})\)</span>가 약분됨</li>
+</ul></li>
+<li>로그 부분가능도는 각 항의 로그를 더한 것임</li>
+<li>점수: <span class="math inline">\(\dfrac{\partial}{\partial\boldsymbol\beta}\log\sum_l e^{\eta_l} = \dfrac{\sum_l e^{\eta_l}\mathbf{x}_l}{\sum_l e^{\eta_l}} = \bar{\mathbf{x}}_j\)</span></li>
+<li>정보: <span class="math inline">\(\bar{\mathbf{x}}_j\)</span>를 다시 미분하면 <span class="math inline">\(\sum_l w_l\mathbf{x}_l\mathbf{x}_l^\top - \bar{\mathbf{x}}_j\bar{\mathbf{x}}_j^\top = \mathbf{V}_j\)</span>이고, 이는 양반정치이므로 <span class="math inline">\(\ell_p\)</span>는 오목함수임</li>
+</ul>
+</div>
+<ul>
+<li>결과
+<ul>
+<li>점수는 “사건을 경험한 사람의 공변량 − 그 시점 위험집합의 (위험 가중) 평균 공변량”의 합: 사건자가 위험집합보다 체계적으로 높은 <span class="math inline">\(x\)</span>를 가지면 <span class="math inline">\(\beta &gt; 0\)</span></li>
+<li>사건 시점의 <strong>순서</strong>만 쓰고 시간 간격은 쓰지 않음 (로그순위 검정과 같음)</li>
+<li>부분가능도는 진짜 가능도는 아니지만, 최대화한 추정량은 일치성과 점근 정규성을 가지며 <span class="math inline">\(\widehat{Var}(\hat{\boldsymbol\beta}) = \mathcal{I}(\hat{\boldsymbol\beta})^{-1}\)</span> (12장 MLE와 같은 추론: Wald, 가능도비, 점수 검정)</li>
+<li>기저위험을 추정하지 않아 생기는 효율 손실은 대부분의 상황에서 작음</li>
+</ul></li>
+</ul>
+<div id="thm-bs17-logrank" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 17.3 (Cox 모형의 점수 검정 = 로그순위 검정)</strong></span> 공변량이 이진 군 지시변수 <span class="math inline">\(x\)</span> 하나이고 동시 사건이 없으면, <span class="math inline">\(H_0: \beta = 0\)</span>의 점수 검정 통계량 <span class="math inline">\(U(0)^2/\mathcal{I}(0)\)</span>은 로그순위 통계량(<a href="16-ch16.html#thm-bs16-logrank" class="quarto-xref">Theorem&nbsp;<span>16.8</span></a>)과 같음.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span></p>
+<ul>
+<li><span class="math inline">\(\beta = 0\)</span>이면 모든 가중치가 같으므로 <span class="math inline">\(\bar x_j = n_{1j}/n_j\)</span> (위험집합 중 군 1의 비율)</li>
+<li>사건이 한 건이면 <span class="math inline">\(x_{i_j} = d_{1j}\)</span>이므로 <span class="math inline">\(U(0) = \sum_j(d_{1j} - n_{1j}/n_j) = \sum_j(d_{1j} - E_{1j})\)</span></li>
+<li><span class="math inline">\(V_j(0) = \dfrac{n_{1j}}{n_j}\left(1 - \dfrac{n_{1j}}{n_j}\right) = \dfrac{n_{1j}n_{2j}}{n_j^2}\)</span>로, <span class="math inline">\(d_j = 1\)</span>일 때의 초기하 분산 <span class="math inline">\(V_{1j}\)</span>와 같음</li>
+</ul>
+</div>
+<ul>
+<li>동시 사건(ties)의 처리
+<ul>
+<li>실제 자료에서는 같은 날짜에 여러 사건이 기록되어 정리의 “한 건” 조건이 깨짐</li>
+</ul></li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Breslow</td>
+<td>가장 단순한 근사, 동시 사건이 많으면 계수가 0 쪽으로 치우침</td>
+</tr>
+<tr class="even">
+<td>Efron</td>
+<td>더 정확한 근사, R <code>coxph()</code>의 기본값</td>
+</tr>
+<tr class="odd">
+<td>Exact (이산)</td>
+<td>정확하지만 계산량이 큼, 측정 단위가 거친 이산 시간 자료에 적합</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(gehan, <span class="at">package =</span> <span class="st">"MASS"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>gehan<span class="sc">$</span>treat <span class="ot">&lt;-</span> <span class="fu">relevel</span>(gehan<span class="sc">$</span>treat, <span class="at">ref =</span> <span class="st">"control"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>ties_tab <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"breslow"</span>, <span class="st">"efron"</span>, <span class="st">"exact"</span>), <span class="cf">function</span>(ti) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan, <span class="at">ties =</span> ti)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">beta =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(f)), <span class="at">HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(f))), <span class="at">score_test =</span> f<span class="sc">$</span>score)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ties_tab, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           beta     HR score_test
+breslow -1.5092 0.2211    15.9305
+efron   -1.5721 0.2076    17.2465
+exact   -1.6282 0.1963    16.7929</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">survdiff</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan)<span class="sc">$</span>chisq</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 16.79294</code></pre>
+</div>
+</div>
+<ul>
+<li>6-MP 자료는 동시 사건이 많아 세 방법의 결과가 조금씩 다름</li>
+<li>정확(exact) 방법의 점수 검정 통계량 16.79가 로그순위 통계량과 정확히 같음</li>
+<li>6-MP의 재발 위험비는 약 0.2: 대조군에 비해 재발 위험이 약 80% 낮음</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="다변수-cox-모형과-조정" class="level2" data-number="17.3">
+<h2 data-number="17.3" class="anchored" data-anchor-id="다변수-cox-모형과-조정"><span class="header-section-number">17.3</span> 다변수 Cox 모형과 조정</h2>
+<section id="실습-자료" class="level3" data-number="17.3.1">
+<h3 data-number="17.3.1" class="anchored" data-anchor-id="실습-자료"><span class="header-section-number">17.3.1</span> 실습 자료</h3>
+<ul>
+<li>암 환자 관찰연구를 가정한 모의자료 (<span class="math inline">\(n = 360\)</span>)
+<ul>
+<li>공변량: 치료 여부, 나이, 성별, 병기(I, II, III)</li>
+<li><strong>관찰연구</strong>이므로 병기가 낮은 환자일수록 치료를 더 많이 받도록 만듦 → 병기가 교란변수</li>
+<li>참 모형: <span class="math inline">\(\log HR\)</span> = <span class="math inline">\(-0.55\,Treatment + 0.035(Age - 60) - 0.10\,Female + 0.45\,StageII + 0.95\,StageIII\)</span> (참 치료 HR <span class="math inline">\(= e^{-0.55} = 0.58\)</span>)</li>
+<li>기저위험은 월 0.055의 지수분포, 추적은 6–36개월에서 무작위로 끝남</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8080</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">360</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>stage <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"I"</span>, <span class="st">"II"</span>, <span class="st">"III"</span>), n, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.35</span>, <span class="fl">0.40</span>, <span class="fl">0.25</span>)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"I"</span>, <span class="st">"II"</span>, <span class="st">"III"</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>treatment <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">0.6</span> <span class="sc">-</span> <span class="fl">0.8</span> <span class="sc">*</span> (stage <span class="sc">==</span> <span class="st">"II"</span>) <span class="sc">-</span> <span class="fl">1.6</span> <span class="sc">*</span> (stage <span class="sc">==</span> <span class="st">"III"</span>)))   <span class="co"># 초기 병기일수록 치료</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">62</span>, <span class="dv">11</span>); female <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.48</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>lp <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.55</span> <span class="sc">*</span> treatment <span class="sc">+</span> <span class="fl">0.035</span> <span class="sc">*</span> (age <span class="sc">-</span> <span class="dv">60</span>) <span class="sc">-</span> <span class="fl">0.10</span> <span class="sc">*</span> female <span class="sc">+</span> <span class="fl">0.45</span> <span class="sc">*</span> (stage <span class="sc">==</span> <span class="st">"II"</span>) <span class="sc">+</span> <span class="fl">0.95</span> <span class="sc">*</span> (stage <span class="sc">==</span> <span class="st">"III"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>event_time <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n, <span class="at">rate =</span> <span class="fl">0.055</span> <span class="sc">*</span> <span class="fu">exp</span>(lp)); censor_time <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="dv">6</span>, <span class="dv">36</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">time =</span> <span class="fu">pmin</span>(event_time, censor_time), <span class="at">status =</span> <span class="fu">as.numeric</span>(event_time <span class="sc">&lt;=</span> censor_time),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                  <span class="at">treatment =</span> <span class="fu">factor</span>(treatment, <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>)), age, female, stage)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>age10 <span class="ot">&lt;-</span> dat<span class="sc">$</span>age <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dat<span class="sc">$</span>treatment, dat<span class="sc">$</span>stage)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           
+             I II III
+  Control   40 72  55
+  Treatment 88 70  35</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">events =</span> <span class="fu">sum</span>(dat<span class="sc">$</span>status), <span class="at">censored =</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">-</span> dat<span class="sc">$</span>status))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  events censored 
+     235      125 </code></pre>
+</div>
+</div>
+<ul>
+<li>치료군의 51%는 병기 I이지만 대조군은 24%만 병기 I임</li>
+<li>사건 235건, 중도절단 125건</li>
+</ul>
+</section>
+<section id="조잡-위험비와-조정-위험비" class="level3" data-number="17.3.2">
+<h3 data-number="17.3.2" class="anchored" data-anchor-id="조잡-위험비와-조정-위험비"><span class="header-section-number">17.3.2</span> 조잡 위험비와 조정 위험비</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_crude <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment, <span class="at">data =</span> dat)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_adj   <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> stage, <span class="at">data =</span> dat)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:
+coxph(formula = Surv(time, status) ~ treatment + age10 + female + 
+    stage, data = dat)
+
+  n= 360, number of events= 235 
+
+                       coef exp(coef) se(coef)      z Pr(&gt;|z|)    
+treatmentTreatment -0.56684   0.56732  0.13545 -4.185 2.85e-05 ***
+age10               0.26680   1.30578  0.05637  4.733 2.22e-06 ***
+female             -0.03251   0.96801  0.13459 -0.242   0.8091    
+stageII             0.50063   1.64977  0.16118  3.106   0.0019 ** 
+stageIII            0.79063   2.20478  0.17934  4.408 1.04e-05 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+                   exp(coef) exp(-coef) lower .95 upper .95
+treatmentTreatment    0.5673     1.7627    0.4350    0.7398
+age10                 1.3058     0.7658    1.1692    1.4583
+female                0.9680     1.0330    0.7436    1.2602
+stageII               1.6498     0.6061    1.2029    2.2627
+stageIII              2.2048     0.4536    1.5513    3.1334
+
+Concordance= 0.658  (se = 0.019 )
+Likelihood ratio test= 72.07  on 5 df,   p=4e-14
+Wald test            = 70.18  on 5 df,   p=9e-14
+Score (logrank) test = 72.8  on 5 df,   p=3e-14</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">crude =</span> <span class="fu">exp</span>(<span class="fu">c</span>(<span class="fu">coef</span>(fit_crude), <span class="fu">confint</span>(fit_crude))),</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>            <span class="at">adjusted =</span> <span class="fu">exp</span>(<span class="fu">c</span>(<span class="fu">coef</span>(fit_adj)[<span class="dv">1</span>], <span class="fu">confint</span>(fit_adj)[<span class="dv">1</span>, ]))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         treatmentTreatment            
+crude                 0.476 0.367 0.617
+adjusted              0.567 0.435 0.740</code></pre>
+</div>
+</div>
+<ul>
+<li>출력 읽기
+<ul>
+<li><code>coef</code>: 로그 위험비, <code>exp(coef)</code>: 위험비, <code>lower .95</code>·<code>upper .95</code>: 위험비의 95% Wald 신뢰구간</li>
+<li><code>Likelihood ratio test</code>, <code>Wald test</code>, <code>Score (logrank) test</code>: 모든 계수가 0이라는 전체 가설의 세 검정 (12장)</li>
+<li><code>Concordance</code>: 위험점수의 순위가 실제 사건 순서와 맞는 쌍의 비율 (12장 AUC의 생존자료 판, 0.5 무작위 ~ 1 완벽)</li>
+</ul></li>
+<li>해석 (다른 변수를 고정했을 때)
+<ul>
+<li>치료군의 사망 위험은 대조군의 0.57배 (95% CI 0.44–0.74)</li>
+<li>나이 10세당 위험 1.31배, 병기 III은 병기 I의 2.20배</li>
+</ul></li>
+<li>조잡 위험비 0.48이 조정 후 0.57로 1에 가까워짐
+<ul>
+<li>치료군에 예후가 좋은 초기 병기 환자가 많아, 조잡 비교는 치료 효과를 과장함 (1장 Simpson 역설, 12장 조정)</li>
+<li>조정 위험비는 참값 0.58에 가까움</li>
+</ul></li>
+</ul>
+<div id="fig-bs17-forest" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bs17-forest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fig_ch17/f2_forest.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bs17-forest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.2: 변수별 조잡 위험비(사각형)와 조정 위험비(원). 치료 효과는 병기에 의해 교란되어 조정 후 1 쪽으로 이동함.
+</figcaption>
+</figure>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fit_nostage <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female, <span class="at">data =</span> dat)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_nostage, fit_adj)                                   <span class="co"># 병기 전체의 가능도비 검정 (자유도 2)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+ Cox model: response is  Surv(time, status)
+ Model 1: ~ treatment + age10 + female
+ Model 2: ~ treatment + age10 + female + stage
+   loglik  Chisq Df Pr(&gt;|Chi|)    
+1 -1204.6                         
+2 -1194.2 20.847  2  2.973e-05 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fit_ref2 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> <span class="fu">relevel</span>(stage, <span class="at">ref =</span> <span class="st">"II"</span>), <span class="at">data =</span> dat)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(fit_ref2))[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  relevel(stage, ref = "II")I relevel(stage, ref = "II")III 
+                        0.606                         1.336 </code></pre>
+</div>
+</div>
+<ul>
+<li>병기 두 더미를 함께 검정하는 가능도비 검정: <span class="math inline">\(\chi^2_2 = 20.8\)</span>, <span class="math inline">\(p &lt; 0.001\)</span> (11장 일반선형가설의 생존모형 판)</li>
+<li>기준범주를 병기 II로 바꾸면 병기 III 대 II의 위험비 <span class="math inline">\(2.20/1.65 = 1.34\)</span>를 직접 얻음</li>
+</ul>
+</section>
+<section id="위험비의-비붕괴성" class="level3" data-number="17.3.3">
+<h3 data-number="17.3.3" class="anchored" data-anchor-id="위험비의-비붕괴성"><span class="header-section-number">17.3.3</span> 위험비의 비붕괴성</h3>
+<ul>
+<li>위험비도 오즈비처럼 붕괴 불가능함 (12장 오즈비의 비붕괴성, <a href="12-ch12.html#sec-bs12-noncollapse" class="quarto-xref"><span>Section 12.5.2</span></a>)
+<ul>
+<li>교란이 없는 무작위배정 연구에서도, 강한 예후인자를 조정하면 치료의 위험비가 1에서 멀어짐</li>
+<li>이유: 예후인자를 빼면 위험집합이 시간이 지날수록 저위험자 쪽으로 선택되어(고위험자가 먼저 사건을 경험) 두 군의 위험 비율이 점점 1에 가까워짐</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">17</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="dv">20000</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>trt_r <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(m, <span class="dv">1</span>, <span class="fl">0.5</span>); z <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(m, <span class="dv">1</span>, <span class="fl">0.5</span>)                 <span class="co"># 무작위배정, z는 치료와 독립</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>t_r <span class="ot">&lt;-</span> <span class="fu">rexp</span>(m, <span class="fl">0.1</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">log</span>(<span class="fl">0.5</span>) <span class="sc">*</span> trt_r <span class="sc">+</span> <span class="fu">log</span>(<span class="dv">4</span>) <span class="sc">*</span> z))</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">conditional_HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(<span class="fu">coxph</span>(<span class="fu">Surv</span>(t_r) <span class="sc">~</span> trt_r <span class="sc">+</span> z))[<span class="dv">1</span>])),</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">marginal_HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(<span class="fu">coxph</span>(<span class="fu">Surv</span>(t_r) <span class="sc">~</span> trt_r))))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>conditional_HR    marginal_HR 
+         0.513          0.589 </code></pre>
+</div>
+</div>
+<ul>
+<li>참 조건부 위험비는 0.5지만(추정 0.51), 예후인자 <span class="math inline">\(z\)</span>를 조정하지 않으면 0.59로 추정됨</li>
+<li>무작위배정 연구에서 조정 전후 위험비의 차이는 교란이 아니라 추정 대상(조건부 대 주변)의 차이임
+<ul>
+<li>집단 수준의 효과는 다음 절의 표준화 생존곡선, RMST로 보고할 수 있음</li>
+</ul></li>
+</ul>
+</section>
+<section id="기저위험과-조정-생존곡선" class="level3" data-number="17.3.4">
+<h3 data-number="17.3.4" class="anchored" data-anchor-id="기저위험과-조정-생존곡선"><span class="header-section-number">17.3.4</span> 기저위험과 조정 생존곡선</h3>
+<ul>
+<li>계수를 추정한 뒤 기저 누적위험은 <strong>Breslow 추정량</strong>으로 구함</li>
+</ul>
+<p><span class="math display">\[
+\hat H_0(t) = \sum_{j:\,t_{(j)} \le t}\frac{d_j}{\sum_{l \in R_j}e^{\hat\eta_l}}
+\]</span></p>
+<ul>
+<li>공변량이 없으면(<span class="math inline">\(\hat\eta_l = 0\)</span>) 16장의 Nelson–Aalen 추정량이 됨</li>
+<li>공변량 <span class="math inline">\(\mathbf{x}\)</span>인 사람의 예측 생존곡선: <span class="math inline">\(\hat S(t \mid \mathbf{x}) = \exp\{-\hat H_0(t)e^{\mathbf{x}^\top\hat{\boldsymbol\beta}}\}\)</span> (<a href="#thm-bs17-ph" class="quarto-xref">Theorem&nbsp;<span>17.1</span></a> 2)</li>
+<li><strong>조정 생존곡선</strong>의 두 가지 방식
+<ul>
+<li><strong>대표 프로파일</strong>: 특정 공변량 값(예: 60세 남성, 병기 II)에서 군별 예측 곡선</li>
+<li><strong>표준화(직접 조정) 곡선</strong>: 표본의 모든 사람에게 치료를 배정한 경우와 대조를 배정한 경우의 예측 곡선을 각각 평균함 (12장의 g-computation)
+<ul>
+<li>“공변량 분포를 표본 전체와 같게 맞추었을 때” 두 군의 생존곡선이며, 교란을 조정한 집단 수준의 비교임</li>
+<li>공변량의 평균값을 넣은 곡선은 “평균적인 사람”이 실재하지 않을 수 있어(성별 0.48 등) 권장되지 않음</li>
+</ul></li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">treatment =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">levels =</span> <span class="fu">levels</span>(dat<span class="sc">$</span>treatment)),</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">age10 =</span> <span class="dv">6</span>, <span class="at">female =</span> <span class="dv">0</span>, <span class="at">stage =</span> <span class="fu">factor</span>(<span class="st">"II"</span>, <span class="at">levels =</span> <span class="fu">levels</span>(dat<span class="sc">$</span>stage)))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">survfit</span>(fit_adj, <span class="at">newdata =</span> nd), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))<span class="sc">$</span>surv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             1         2
+[1,] 0.3522146 0.5532186
+[2,] 0.1418653 0.3302527</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>std_surv <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">levels</span>(dat<span class="sc">$</span>treatment), <span class="cf">function</span>(g) {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> dat; d2<span class="sc">$</span>treatment <span class="ot">&lt;-</span> <span class="fu">factor</span>(g, <span class="at">levels =</span> <span class="fu">levels</span>(dat<span class="sc">$</span>treatment))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowMeans</span>(<span class="fu">summary</span>(<span class="fu">survfit</span>(fit_adj, <span class="at">newdata =</span> d2), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))<span class="sc">$</span>surv)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(std_surv) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"12 months"</span>, <span class="st">"24 months"</span>); <span class="fu">round</span>(std_surv, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          Control Treatment
+12 months   0.383     0.568
+24 months   0.187     0.363</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">survfit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment, <span class="at">data =</span> dat), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))<span class="sc">$</span>surv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3264520 0.1412067 0.6126329 0.4141481</code></pre>
+</div>
+</div>
+<ul>
+<li>60세 남성 병기 II의 24개월 생존 확률은 대조군 0.14, 치료군 0.33</li>
+<li>표준화 곡선에서 24개월 생존 확률은 대조군 0.19, 치료군 0.36으로 차이가 0.18이며, 조정하지 않은 Kaplan–Meier(0.14, 0.41, 차이 0.27)보다 차이가 작음</li>
+</ul>
+<div id="fig-bs17-adjcurve" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bs17-adjcurve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fig_ch17/f3_adjusted_curves.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bs17-adjcurve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.3: 조정 전 Kaplan–Meier 곡선(왼쪽)과 Cox 모형으로 병기·나이·성별을 조정한 표준화 생존곡선(오른쪽, 실선). 점선은 60세 남성, 병기 II의 예측 곡선. 조정하면 두 군의 차이가 줄어듦.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="연속형-공변량의-함수-형태" class="level3" data-number="17.3.5">
+<h3 data-number="17.3.5" class="anchored" data-anchor-id="연속형-공변량의-함수-형태"><span class="header-section-number">17.3.5</span> 연속형 공변량의 함수 형태</h3>
+<ul>
+<li>Cox 모형은 연속형 공변량이 로그 위험에 <strong>선형</strong>으로 작용한다고 가정함 (12장의 로짓 선형성과 같음)</li>
+<li>점검: 해당 변수를 뺀 모형의 <strong>마팅게일 잔차</strong> <span class="math inline">\(\hat M_i = \delta_i - \hat H(X_i \mid \mathbf{x}_i)\)</span> (관찰 사건 수 − 기대 사건 수)를 그 변수에 대해 그리고 평활선의 모양을 봄</li>
+<li>비선형이면 스플라인(<code>pspline()</code>, <code>splines::ns()</code>)이나 범주화를 씀 (11장 <a href="11-ch11.html#sec-bs11-remedies" class="quarto-xref"><span>Section 11.10.6</span></a>)</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit_noage <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> female <span class="sc">+</span> stage, <span class="at">data =</span> dat)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>mres <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_noage, <span class="at">type =</span> <span class="st">"martingale"</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(dat<span class="sc">$</span>age, mres, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"gray50"</span>, <span class="at">cex =</span> <span class="fl">0.6</span>, <span class="at">xlab =</span> <span class="st">"Age"</span>, <span class="at">ylab =</span> <span class="st">"Martingale residual"</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(<span class="fu">lowess</span>(dat<span class="sc">$</span>age, mres), <span class="at">col =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="17-ch17_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_spline <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> <span class="fu">pspline</span>(age, <span class="at">df =</span> <span class="dv">3</span>) <span class="sc">+</span> female <span class="sc">+</span> stage, <span class="at">data =</span> dat)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_adj, fit_spline)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+ Cox model: response is  Surv(time, status)
+ Model 1: ~ treatment + age10 + female + stage
+ Model 2: ~ treatment + pspline(age, df = 3) + female + stage
+   loglik  Chisq     Df Pr(&gt;|Chi|)  
+1 -1194.2                           
+2 -1191.8 4.7877 2.0427    0.09474 .
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<ul>
+<li>평활선이 대략 직선이고, 스플라인 모형이 선형 모형보다 유의하게 낫지 않음: 나이의 선형성이 적절함</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="비례위험-가정" class="level2" data-number="17.4">
+<h2 data-number="17.4" class="anchored" data-anchor-id="비례위험-가정"><span class="header-section-number">17.4</span> 비례위험 가정</h2>
+<section id="가정이-깨지는-상황" class="level3" data-number="17.4.1">
+<h3 data-number="17.4.1" class="anchored" data-anchor-id="가정이-깨지는-상황"><span class="header-section-number">17.4.1</span> 가정이 깨지는 상황</h3>
+<ul>
+<li>치료 효과가 초기에는 크다가 시간이 지나며 줄어듦 (예방 효과의 소실)</li>
+<li>수술처럼 초기 위험은 높지만 장기 예후는 좋음 (곡선의 교차)</li>
+<li>면역항암제처럼 초기에는 곡선이 겹치다가 나중에 벌어짐</li>
+<li>예후인자의 영향이 시간이 지나며 약해짐 (진단 시 수행능력 점수 등)</li>
+<li>위반되면 하나의 위험비는 추적 기간 전체의 <strong>가중 평균</strong>에 불과하고, 그 가중치는 사건과 추적 기간 분포에 의존함</li>
+</ul>
+</section>
+<section id="점검-방법" class="level3" data-number="17.4.2">
+<h3 data-number="17.4.2" class="anchored" data-anchor-id="점검-방법"><span class="header-section-number">17.4.2</span> 점검 방법</h3>
+<ul>
+<li><strong>로그-마이너스-로그 그림</strong>: 군별 <span class="math inline">\(\log\{-\log\hat S(t)\}\)</span>를 <span class="math inline">\(\log t\)</span>에 대해 그림 → 비례위험이면 평행함 (<a href="#thm-bs17-ph" class="quarto-xref">Theorem&nbsp;<span>17.1</span></a> 3)
+<ul>
+<li>교차하거나 간격이 체계적으로 변하면 위반 의심</li>
+<li>연속형 변수는 구간으로 나누어 그림</li>
+</ul></li>
+<li><strong>Schoenfeld 잔차</strong>: 사건 시점마다 “사건자의 공변량 − 위험집합의 가중평균 공변량” <span class="math inline">\(\mathbf{r}_j = \mathbf{x}_{i_j} - \bar{\mathbf{x}}_j(\hat{\boldsymbol\beta})\)</span></li>
+</ul>
+<div id="thm-bs17-schoenfeld" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 17.4 (Schoenfeld 잔차의 성질)</strong></span> 추정값에서 Schoenfeld 잔차의 합은 0이며, 효과가 시간에 따라 변하는 모형 <span class="math inline">\(\beta(t)\)</span>에서 척도화한 잔차는 근사적으로 <span class="math inline">\(E\{\mathcal{I}_j^{-1}\mathbf{r}_j\} \approx \boldsymbol\beta(t_{(j)}) - \hat{\boldsymbol\beta}\)</span>를 만족함 (Grambsch–Therneau).</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span></p>
+<ul>
+<li>합: 부분가능도의 점수방정식(<a href="#thm-bs17-pl" class="quarto-xref">Theorem&nbsp;<span>17.2</span></a>) <span class="math inline">\(\mathbf{U}(\hat{\boldsymbol\beta}) = \sum_j\mathbf{r}_j = \mathbf{0}\)</span> 자체임</li>
+<li>근사(개요): 참 계수가 <span class="math inline">\(\beta(t)\)</span>이면 사건자의 공변량 기댓값은 <span class="math inline">\(\bar{\mathbf{x}}_j(\beta(t_j))\)</span>이고, 이를 <span class="math inline">\(\hat\beta\)</span> 주위에서 1차 전개하면 <span class="math inline">\(\bar{\mathbf{x}}_j(\beta(t_j)) - \bar{\mathbf{x}}_j(\hat\beta) \approx \mathbf{V}_j\{\beta(t_j) - \hat\beta\}\)</span>이므로 <span class="math inline">\(E(\mathbf{r}_j) \approx \mathbf{V}_j\{\beta(t_j) - \hat\beta\}\)</span></li>
+</ul>
+</div>
+<ul>
+<li>결과
+<ul>
+<li>척도화 잔차에 <span class="math inline">\(\hat\beta\)</span>를 더해 시간에 대해 그리면 <span class="math inline">\(\beta(t)\)</span>의 추정이 됨: 수평이면 비례위험</li>
+<li><code>cox.zph()</code>는 척도화 잔차와 시간 함수(기본: Kaplan–Meier 변환 시간)의 상관을 검정함 (변수별 검정과 전체 GLOBAL 검정)</li>
+<li>표본이 크면 사소한 위반도 유의하고, 작으면 큰 위반도 놓치므로 그림과 함께 해석함</li>
+</ul></li>
+<li>실습 자료(모의 관찰연구)는 비례위험으로 만들었으므로 위반이 없음</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cox.zph</span>(fit_adj)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          chisq df    p
+treatment  0.25  1 0.62
+age10      0.19  1 0.66
+female     2.15  1 0.14
+stage      2.22  2 0.33
+GLOBAL     4.78  5 0.44</code></pre>
+</div>
+</div>
+</section>
+<section id="실제-자료-재향군인-폐암-임상시험" class="level3" data-number="17.4.3">
+<h3 data-number="17.4.3" class="anchored" data-anchor-id="실제-자료-재향군인-폐암-임상시험"><span class="header-section-number">17.4.3</span> 실제 자료: 재향군인 폐암 임상시험</h3>
+<ul>
+<li><code>survival::veteran</code>: 진행성 폐암 137명, 표준 대 시험 항암치료(<code>trt</code>), 조직형(<code>celltype</code>), Karnofsky 수행능력 점수(<code>karno</code>, 높을수록 좋음) 등</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_vet <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> celltype <span class="sc">+</span> age <span class="sc">+</span> diagtime <span class="sc">+</span> prior, <span class="at">data =</span> veteran)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_vet)<span class="sc">$</span>conf.int[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  exp(coef) lower .95 upper .95
+trt                   1.343     0.894     2.017
+karno                 0.968     0.957     0.978
+celltypesmallcell     2.367     1.380     4.060
+celltypeadeno         3.307     1.834     5.965
+celltypelarge         1.494     0.858     2.600
+age                   0.991     0.973     1.010
+diagtime              1.000     0.982     1.018
+prior                 1.007     0.962     1.054</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>zph_vet <span class="ot">&lt;-</span> <span class="fu">cox.zph</span>(fit_vet)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>zph_vet</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           chisq df       p
+trt       0.2644  1 0.60712
+karno    12.9352  1 0.00032
+celltype 15.2274  3 0.00163
+age       1.8288  1 0.17627
+diagtime  0.0129  1 0.90961
+prior     2.1656  1 0.14113
+GLOBAL   34.5525  8 3.2e-05</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(zph_vet[<span class="dv">2</span>], <span class="at">resid =</span> <span class="cn">TRUE</span>, <span class="at">se =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="st">"karno"</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fu">coef</span>(fit_vet)[<span class="st">"karno"</span>], <span class="at">col =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="17-ch17_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>veteran<span class="sc">$</span>kgrp <span class="ot">&lt;-</span> <span class="fu">cut</span>(veteran<span class="sc">$</span>karno, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">100</span>))</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">survfit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> kgrp, <span class="at">data =</span> veteran), <span class="at">fun =</span> <span class="st">"cloglog"</span>, <span class="at">col =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Days (log scale)"</span>, <span class="at">ylab =</span> <span class="st">"log(-log S(t))"</span>)</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topleft"</span>, <span class="at">legend =</span> <span class="fu">levels</span>(veteran<span class="sc">$</span>kgrp), <span class="at">col =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="17-ch17_files/figure-html/unnamed-chunk-9-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><code>karno</code>(<span class="math inline">\(p &lt; 0.001\)</span>)와 <code>celltype</code>(<span class="math inline">\(p = 0.002\)</span>)이 비례위험을 위반함</li>
+<li><code>karno</code>의 효과는 초기에 강하고(점수가 높을수록 위험이 크게 낮음) 시간이 지나며 0에 가까워짐
+<ul>
+<li>진단 시의 수행능력은 단기 예후를 잘 예측하지만, 오래 생존한 환자에서는 예측력이 사라짐</li>
+</ul></li>
+<li>로그-마이너스-로그 곡선의 간격도 시간이 지나며 좁아짐</li>
+</ul>
+<div id="fig-bs17-ph" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bs17-ph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fig_ch17/f4_ph_diagnostics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bs17-ph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.4: 재향군인 폐암 자료의 비례위험 점검. 왼쪽: Karnofsky 점수 군별 로그-마이너스-로그 곡선의 간격이 시간에 따라 좁아짐. 오른쪽: 척도화 Schoenfeld 잔차로 추정한 karno 효과 <span class="math inline">\(\beta(t)\)</span>가 초기의 강한 음의 값에서 0 쪽으로 변하며, 하나의 Cox 추정값(점선)으로 요약하기 어려움.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="위반-시의-대응" class="level3" data-number="17.4.4">
+<h3 data-number="17.4.4" class="anchored" data-anchor-id="위반-시의-대응"><span class="header-section-number">17.4.4</span> 위반 시의 대응</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>내용</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>층화 Cox 모형</td>
+<td>위반한 변수의 층마다 다른 기저위험 <span class="math inline">\(h_{0s}(t)\)</span> 허용</td>
+<td>그 변수의 위험비는 추정하지 않음, 조정 변수에 적합</td>
+</tr>
+<tr class="even">
+<td>시간에 따라 변하는 계수</td>
+<td><span class="math inline">\(\beta(t) = \beta_1 + \beta_2 g(t)\)</span>, 예: <span class="math inline">\(g(t) = \log t\)</span></td>
+<td>위험비가 시간의 함수가 됨</td>
+</tr>
+<tr class="odd">
+<td>구간별 위험비</td>
+<td>시간을 구간으로 나누어 구간마다 위험비 추정</td>
+<td>구간은 사전에 임상적 근거로 정함</td>
+</tr>
+<tr class="even">
+<td>다른 요약 지표</td>
+<td>RMST 차이, 시점별 생존율 차이, 랜드마크 분석</td>
+<td>비례위험이 필요 없음</td>
+</tr>
+<tr class="odd">
+<td>모수적·유연 모형</td>
+<td>시간변화 효과를 포함한 모수적 모형</td>
+<td>다음 절</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>층화 Cox 모형</strong>: <span class="math inline">\(h_s(t \mid \mathbf{x}) = h_{0s}(t)e^{\mathbf{x}^\top\boldsymbol\beta}\)</span>
+<ul>
+<li>부분가능도를 층 안의 위험집합으로만 계산하여 곱함</li>
+<li>층간에는 위험비가 같다고 가정하므로, 층과 다른 변수의 상호작용은 따로 점검함</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>fit_strat <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> <span class="fu">strata</span>(celltype), <span class="at">data =</span> veteran)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>fit_tt <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> <span class="fu">tt</span>(karno) <span class="sc">+</span> <span class="fu">strata</span>(celltype), <span class="at">data =</span> veteran,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">tt =</span> <span class="cf">function</span>(x, t, ...) x <span class="sc">*</span> <span class="fu">log</span>(t))</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_tt)<span class="sc">$</span>coefficients, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             coef exp(coef) se(coef)       z Pr(&gt;|z|)
+trt        0.1491    1.1608   0.2045  0.7289   0.4660
+karno     -0.0730    0.9296   0.0180 -4.0521   0.0001
+tt(karno)  0.0105    1.0106   0.0048  2.2083   0.0272</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_tt)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">30</span>, <span class="dv">90</span>, <span class="dv">180</span>), <span class="cf">function</span>(d) <span class="fu">exp</span>(<span class="dv">10</span> <span class="sc">*</span> (b[<span class="st">"karno"</span>] <span class="sc">+</span> b[<span class="st">"tt(karno)"</span>] <span class="sc">*</span> <span class="fu">log</span>(d)))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>karno karno karno karno 
+0.592 0.690 0.775 0.833 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>vet_split <span class="ot">&lt;-</span> <span class="fu">survSplit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> celltype, <span class="at">data =</span> veteran, <span class="at">cut =</span> <span class="fu">c</span>(<span class="dv">90</span>), <span class="at">episode =</span> <span class="st">"period"</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>fit_pw <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tstart, time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno<span class="sc">:</span><span class="fu">strata</span>(period) <span class="sc">+</span> <span class="fu">strata</span>(celltype), <span class="at">data =</span> vet_split)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="dv">10</span> <span class="sc">*</span> <span class="fu">coef</span>(fit_pw)[<span class="sc">-</span><span class="dv">1</span>]), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>karno:strata(period)period=1 karno:strata(period)period=2 
+                       0.629                        0.997 </code></pre>
+</div>
+</div>
+<ul>
+<li><code>tt()</code> 모형: karno 10점당 위험비가 1주에 0.59, 1개월 0.69, 3개월 0.78, 6개월 0.83으로 시간이 지나며 1에 가까워짐 (시간 상호작용 <span class="math inline">\(p = 0.027\)</span>)</li>
+<li>90일 기준 구간별 모형: 처음 90일의 karno 10점당 위험비는 0.63이지만 90일 이후에는 1.00으로 효과가 없음</li>
+<li>구간 경계를 결과를 보고 고르면 편향이 생기므로 사전에 정하거나 여러 경계에 대한 민감도 분석을 함</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="시간의존-공변량과-불사-시간-편향" class="level2" data-number="17.5">
+<h2 data-number="17.5" class="anchored" data-anchor-id="시간의존-공변량과-불사-시간-편향"><span class="header-section-number">17.5</span> 시간의존 공변량과 불사 시간 편향</h2>
+<section id="시간의존-공변량" class="level3" data-number="17.5.1">
+<h3 data-number="17.5.1" class="anchored" data-anchor-id="시간의존-공변량"><span class="header-section-number">17.5.1</span> 시간의존 공변량</h3>
+<ul>
+<li>지금까지의 공변량은 시작 시점에 고정된 값이었음</li>
+<li>추적 중에 값이 변하는 <strong>시간의존 공변량(time-dependent covariate)</strong>: 이식 여부, 치료 시작·중단, 반복 측정된 검사값</li>
+<li>모형: <span class="math inline">\(h(t \mid \mathbf{x}(t)) = h_0(t)\exp\{\mathbf{x}(t)^\top\boldsymbol\beta\}\)</span>
+<ul>
+<li>각 사건 시점의 부분가능도에서 위험집합 구성원의 <strong>그 시점의</strong> 공변량 값을 씀</li>
+<li>자료는 한 사람을 공변량이 바뀌는 시점마다 여러 행으로 나눈 계수 과정(counting process) 형식 <code>(tstart, tstop, event)</code>으로 만듦</li>
+</ul></li>
+<li>주의: 미래의 공변량 값으로 현재 위험을 설명하면 안 됨</li>
+</ul>
+</section>
+<section id="스탠퍼드-심장이식-연구" class="level3" data-number="17.5.2">
+<h3 data-number="17.5.2" class="anchored" data-anchor-id="스탠퍼드-심장이식-연구"><span class="header-section-number">17.5.2</span> 스탠퍼드 심장이식 연구</h3>
+<ul>
+<li>이식 대기 명단에 오른 환자 103명 (<code>survival::jasa</code>), 일부는 대기 중 사망하고 일부는 이식을 받음</li>
+<li>잘못된 분석: 추적 중 언제든 이식을 받은 환자를 “이식군”으로 고정하여 비교</li>
+</ul>
+<div id="fig-bs17-immortal" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bs17-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fig_ch17/f5_immortal_time.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bs17-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.5: 불사 시간 편향. 이식을 받은 환자(1, 3, 5)는 이식 전 대기 기간(빨간색) 동안 반드시 살아 있어야 이식군이 될 수 있음. 이식 여부를 시작 시점의 고정 공변량으로 취급하면 이 기간이 이식군의 생존으로 잘못 집계됨.
+</figcaption>
+</figure>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>fit_naive <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(futime, fustat) <span class="sc">~</span> transplant <span class="sc">+</span> age <span class="sc">+</span> surgery, <span class="at">data =</span> jasa)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_naive)<span class="sc">$</span>conf.int[<span class="st">"transplant"</span>, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>exp(coef) lower .95 upper .95 
+    0.180     0.104     0.310 </code></pre>
+</div>
+</div>
+<ul>
+<li>이식의 위험비 0.18: 이식이 사망 위험을 82% 줄이는 것처럼 보임</li>
+<li>그러나 이식을 받으려면 이식 시점까지 <strong>살아 있어야</strong> 함
+<ul>
+<li>이식군은 대기 기간 동안 사건이 일어날 수 없는 불사 시간을 가지며, 일찍 사망한 환자는 자동으로 비이식군이 됨</li>
+<li>“오래 산 사람이 오래 살았다”는 결과에 가까움</li>
+</ul></li>
+<li>해결 1: <strong>랜드마크 분석</strong>
+<ul>
+<li>랜드마크 시점(예: 30일)까지 생존한 환자만 포함하고, 그때까지의 이식 여부로 군을 정함</li>
+<li>랜드마크 이후에 이식을 받아도 원래 군에 남겨 둠</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>ind30 <span class="ot">&lt;-</span> jasa<span class="sc">$</span>futime <span class="sc">&gt;=</span> <span class="dv">30</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>transplant30 <span class="ot">&lt;-</span> (jasa<span class="sc">$</span>transplant <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">&amp;</span> (jasa<span class="sc">$</span>wait.time <span class="sc">&lt;</span> <span class="dv">30</span>)</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>fit_land <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(futime, fustat) <span class="sc">~</span> transplant30 <span class="sc">+</span> age <span class="sc">+</span> surgery, <span class="at">data =</span> jasa, <span class="at">subset =</span> ind30)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_land)<span class="sc">$</span>conf.int[<span class="dv">1</span>, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>exp(coef) lower .95 upper .95 
+    0.959     0.550     1.672 </code></pre>
+</div>
+</div>
+<ul>
+<li>해결 2: <strong>시간의존 공변량</strong> (가장 적절함)
+<ul>
+<li>이식 전 기간은 비이식, 이식 후 기간은 이식으로 분류함</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>tdata <span class="ot">&lt;-</span> jasa[, <span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">11</span><span class="sc">:</span><span class="dv">14</span>)]</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>futime <span class="ot">&lt;-</span> <span class="fu">pmax</span>(<span class="fl">0.5</span>, tdata<span class="sc">$</span>futime)                   <span class="co"># 등록 당일 사망은 0.5일로</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>indx <span class="ot">&lt;-</span> (tdata<span class="sc">$</span>wait.time <span class="sc">==</span> tdata<span class="sc">$</span>futime) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(tdata<span class="sc">$</span>wait.time)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>wait.time[indx] <span class="ot">&lt;-</span> tdata<span class="sc">$</span>wait.time[indx] <span class="sc">-</span> <span class="fl">0.5</span>      <span class="co"># 이식 당일 사망은 이식을 0.5일 앞당김</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(tdata)</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>sdata <span class="ot">&lt;-</span> <span class="fu">tmerge</span>(tdata, tdata, <span class="at">id =</span> id, <span class="at">death =</span> <span class="fu">event</span>(futime, fustat), <span class="at">trans =</span> <span class="fu">tdc</span>(wait.time))</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(sdata[, <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"tstart"</span>, <span class="st">"tstop"</span>, <span class="st">"death"</span>, <span class="st">"trans"</span>, <span class="st">"age"</span>, <span class="st">"surgery"</span>)], <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  id tstart tstop death trans      age surgery
+1  1      0    49     1     0 30.84463       0
+2  2      0     5     1     0 51.83573       0
+3  3      0    15     1     1 54.29706       0
+4  4      0    35     0     0 40.26283       0
+5  4     35    38     1     1 40.26283       0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit_td <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tstart, tstop, death) <span class="sc">~</span> trans <span class="sc">+</span> surgery <span class="sc">+</span> age, <span class="at">data =</span> sdata)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_td)<span class="sc">$</span>conf.int[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        exp(coef) lower .95 upper .95
+trans       1.014     0.554     1.856
+surgery     0.462     0.228     0.934
+age         1.031     1.003     1.059</code></pre>
+</div>
+</div>
+<ul>
+<li>환자 4는 35일에 이식을 받아 두 행으로 나뉨: (0, 35] 비이식, (35, 38] 이식 후 사망</li>
+<li>랜드마크 분석의 위험비 0.96 (95% CI 0.55–1.67), 시간의존 공변량 분석의 위험비 1.01 (0.55–1.86)로, 이식의 생존 이득에 대한 근거가 사라짐</li>
+<li>관찰연구에서 “치료를 받은 사람” 대 “받지 않은 사람”을 비교할 때는 시작점과 군 정의가 같은 시점에 정해지는지 반드시 확인함 (16장의 시간 척도)</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="모수적-생존-회귀-가속실패시간-모형" class="level2" data-number="17.6">
+<h2 data-number="17.6" class="anchored" data-anchor-id="모수적-생존-회귀-가속실패시간-모형"><span class="header-section-number">17.6</span> 모수적 생존 회귀: 가속실패시간 모형</h2>
+<section id="모형-1" class="level3" data-number="17.6.1">
+<h3 data-number="17.6.1" class="anchored" data-anchor-id="모형-1"><span class="header-section-number">17.6.1</span> 모형</h3>
+<ul>
+<li>생존시간의 로그를 선형모형으로 둠</li>
+</ul>
+<p><span id="eq-bs17-aft"><span class="math display">\[
+\log T_i = \mathbf{x}_i^\top\boldsymbol\alpha + \sigma\epsilon_i
+\tag{17.2}\]</span></span></p>
+<ul>
+<li><span class="math inline">\(\epsilon\)</span>의 분포에 따라 <span class="math inline">\(T\)</span>의 분포가 정해짐: 극단값분포 → 와이블(σ = 1이면 지수), 정규 → 로그정규, 로지스틱 → 로그로지스틱</li>
+<li><span class="math inline">\(\sigma\)</span>: 척도모수, <span class="math inline">\(\boldsymbol\alpha\)</span>: 절편을 포함한 계수</li>
+<li><strong>가속실패시간(accelerated failure time, AFT)</strong>의 의미: 공변량이 시간 척도를 늘리거나 줄임
+<ul>
+<li><span class="math inline">\(T = e^{\mathbf{x}^\top\boldsymbol\alpha}T_0\)</span> (<span class="math inline">\(T_0 = e^{\sigma\epsilon}\)</span>): 생존함수는 <span class="math inline">\(S(t \mid \mathbf{x}) = S_0(t e^{-\mathbf{x}^\top\boldsymbol\alpha})\)</span></li>
+<li><span class="math inline">\(e^{\alpha_j}\)</span>는 <strong>시간비(time ratio)</strong>: <span class="math inline">\(x_j\)</span>가 1 증가할 때 생존시간(모든 분위수, 중앙값 포함)이 몇 배가 되는지</li>
+<li><span class="math inline">\(e^{\alpha} &gt; 1\)</span>이면 사건이 늦춰짐(좋은 예후), Cox 위험비와 방향이 반대임</li>
+</ul></li>
+<li>11장 선형회귀와 같은 형태이지만, 중도절단 때문에 최소제곱이 아니라 중도절단 가능도(<a href="16-ch16.html#thm-bs16-lik" class="quarto-xref">Theorem&nbsp;<span>16.4</span></a>)로 추정함</li>
+</ul>
+<div id="thm-bs17-weibull" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 17.5 (와이블 모형은 비례위험이면서 가속실패시간 모형임)</strong></span> <span class="math inline">\(\epsilon\)</span>이 표준 극단값분포(<span class="math inline">\(S_\epsilon(u) = \exp(-e^u)\)</span>)이면 AFT 모형(<a href="#eq-bs17-aft" class="quarto-xref">Equation&nbsp;<span>17.2</span></a>)은 위험함수가 다음과 같은 비례위험 모형이며, 기저위험은 와이블 분포임.</p>
+<p><span class="math display">\[
+h(t \mid \mathbf{x}) = h_0(t)\exp(\mathbf{x}^\top\boldsymbol\beta), \qquad \boldsymbol\beta = -\frac{\boldsymbol\alpha}{\sigma}, \qquad h_0(t) = \frac{1}{\sigma}t^{1/\sigma - 1}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span></p>
+<ul>
+<li><span class="math inline">\(S(t \mid \mathbf{x}) = P(\log T &gt; \log t) = P\left(\epsilon &gt; \dfrac{\log t - \mathbf{x}^\top\boldsymbol\alpha}{\sigma}\right) = \exp\left\{-\exp\left(\dfrac{\log t - \mathbf{x}^\top\boldsymbol\alpha}{\sigma}\right)\right\}\)</span></li>
+<li>따라서 누적위험은 <span class="math inline">\(H(t \mid \mathbf{x}) = t^{1/\sigma}\exp(-\mathbf{x}^\top\boldsymbol\alpha/\sigma)\)</span>이고, <span class="math inline">\(t\)</span>로 미분하면</li>
+</ul>
+<p><span class="math display">\[
+h(t \mid \mathbf{x}) = \frac{1}{\sigma}t^{1/\sigma - 1}\exp\left(-\frac{\mathbf{x}^\top\boldsymbol\alpha}{\sigma}\right)
+\]</span></p>
+<ul>
+<li>이는 와이블 기저위험(모양모수 <span class="math inline">\(p = 1/\sigma\)</span>)과 공변량 배수의 곱이므로 비례위험 모형이며 <span class="math inline">\(\boldsymbol\beta = -\boldsymbol\alpha/\sigma\)</span></li>
+</ul>
+</div>
+<ul>
+<li>결과
+<ul>
+<li>와이블(지수 포함)만이 두 계열에 동시에 속함: 위험비와 시간비를 모두 보고할 수 있음</li>
+<li>지수 모형(<span class="math inline">\(\sigma = 1\)</span>)이면 <span class="math inline">\(\beta = -\alpha\)</span>, 즉 위험비 = 1/시간비</li>
+<li>로그정규·로그로지스틱 모형은 비례위험이 아님: 위험비가 시간에 따라 변하는 자료에 대안이 됨</li>
+<li>분포가 맞으면 Cox 모형보다 효율적이고, 생존함수 전체(평균, 분위수, 외삽)를 추정할 수 있음</li>
+<li>분포가 틀리면 편향되므로 진단이 필요함</li>
+</ul></li>
+</ul>
+</section>
+<section id="실습-분포의-선택과-해석" class="level3" data-number="17.6.2">
+<h3 data-number="17.6.2" class="anchored" data-anchor-id="실습-분포의-선택과-해석"><span class="header-section-number">17.6.2</span> 실습: 분포의 선택과 해석</h3>
+<ul>
+<li>분포 선택 진단: Kaplan–Meier 추정값을 변환하여 <span class="math inline">\(\log t\)</span>에 대해 그렸을 때 직선이면 해당 분포가 적절함
+<ul>
+<li>와이블: <span class="math inline">\(\log\{-\log\hat S(t)\}\)</span> (군별 직선이 평행하면 비례위험이기도 함)</li>
+<li>로그정규: <span class="math inline">\(\Phi^{-1}\{1 - \hat S(t)\}\)</span></li>
+<li>로그로지스틱: <span class="math inline">\(\log[\{1 - \hat S(t)\}/\hat S(t)]\)</span> (군별 직선이 평행하면 비례 오즈)</li>
+</ul></li>
+</ul>
+<div id="fig-bs17-aftdiag" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bs17-aftdiag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fig_ch17/f6_aft_diagnostics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:98.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bs17-aftdiag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.6: 6-MP 자료에 대한 세 가지 AFT 분포의 진단 그림. 점들이 직선에 가까울수록 그 분포가 적절함. 와이블 그림에서 두 군의 직선이 대략 평행하여 비례위험 가정도 그럴듯함.
+</figcaption>
+</figure>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>f_aft <span class="ot">&lt;-</span> <span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> stage</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>dists <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"exponential"</span>, <span class="st">"weibull"</span>, <span class="st">"lognormal"</span>, <span class="st">"loglogistic"</span>)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">lapply</span>(dists, <span class="cf">function</span>(d) <span class="fu">survreg</span>(f_aft, <span class="at">data =</span> dat, <span class="at">dist =</span> d)); <span class="fu">names</span>(fits) <span class="ot">&lt;-</span> dists</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(fits, AIC), <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>exponential     weibull   lognormal loglogistic 
+     1729.2      1730.5      1765.5      1744.0 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>fit_w <span class="ot">&lt;-</span> fits<span class="sc">$</span>weibull</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_w)<span class="sc">$</span>table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         Value Std. Error          z            p
+(Intercept)         4.56222466 0.42570118 10.7169651 8.473834e-27
+treatmentTreatment  0.59513982 0.14286065  4.1658764 3.101587e-05
+age10              -0.27187769 0.05877006 -4.6261262 3.725684e-06
+female              0.03258738 0.14079416  0.2314540 8.169621e-01
+stageII            -0.52323998 0.16826655 -3.1095900 1.873472e-03
+stageIII           -0.82794165 0.18554701 -4.4621664 8.113520e-06
+Log(scale)          0.04675934 0.05511885  0.8483366 3.962505e-01</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">time_ratio =</span> <span class="fu">coef</span>(fit_w), <span class="fu">confint</span>(fit_w)))[<span class="sc">-</span><span class="dv">1</span>, ], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   time_ratio 2.5 % 97.5 %
+treatmentTreatment      1.813 1.370  2.399
+age10                   0.762 0.679  0.855
+female                  1.033 0.784  1.361
+stageII                 0.593 0.426  0.824
+stageIII                0.437 0.304  0.629</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">HR_from_weibull =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">coef</span>(fit_w)[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">/</span> fit_w<span class="sc">$</span>scale), <span class="at">HR_cox =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit_adj))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                treatmentTreatment age10 female stageII stageIII
+HR_from_weibull              0.567 1.296  0.969   1.648    2.204
+HR_cox                       0.567 1.306  0.968   1.650    2.205</code></pre>
+</div>
+</div>
+<ul>
+<li>AIC는 지수와 와이블 모형이 가장 작음 (자료를 지수분포로 만들었음)
+<ul>
+<li>와이블 척도모수 <span class="math inline">\(\hat\sigma \approx 1\)</span> (<span class="math inline">\(\log\hat\sigma\)</span>의 검정이 유의하지 않음): 위험이 시간에 따라 일정함</li>
+</ul></li>
+<li>시간비 해석: 치료군의 생존시간은 대조군의 1.81배 (95% CI 1.37–2.40), 병기 III은 병기 I의 0.44배</li>
+<li>와이블 계수에서 변환한 위험비 <span class="math inline">\(e^{-\hat\alpha/\hat\sigma}\)</span>가 Cox 모형의 위험비와 거의 같음 (<a href="#thm-bs17-weibull" class="quarto-xref">Theorem&nbsp;<span>17.5</span></a>)</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="모형-구축" class="level2" data-number="17.7">
+<h2 data-number="17.7" class="anchored" data-anchor-id="모형-구축"><span class="header-section-number">17.7</span> 모형 구축</h2>
+<section id="변수-선택" class="level3" data-number="17.7.1">
+<h3 data-number="17.7.1" class="anchored" data-anchor-id="변수-선택"><span class="header-section-number">17.7.1</span> 변수 선택</h3>
+<ul>
+<li>목적에 따라 원칙이 다름
+<ul>
+<li><strong>치료 효과 추정</strong>: 관심 변수(치료)는 고정하고, 사전지식에 근거한 교란변수와 강한 예후인자를 조정함</li>
+<li><strong>예후 예측</strong>: 예측 성능(판별력 C-index, 보정)과 내부·외부 검증으로 평가함</li>
+</ul></li>
+<li>고전적 절차(단변량 분석에서 <span class="math inline">\(p &lt; 0.1\)</span>–<span class="math inline">\(0.2\)</span>인 변수를 골라 다변수 모형에 넣기)는 널리 쓰이지만
+<ul>
+<li>교란변수인데 단변량에서 유의하지 않은 변수를 놓칠 수 있고</li>
+<li>결과를 보고 변수를 고르므로 신뢰구간이 지나치게 좁아짐</li>
+<li>사전에 정한 변수 목록을 우선하고, 자료 기반 선택은 민감도 분석으로 보고함</li>
+</ul></li>
+<li>표본 크기: 정보량은 사건 수가 결정함 → 계수 하나당 사건 10–20건 이상 (12장 EPV와 같은 원리)</li>
+<li>상호작용: 치료 × 공변량 상호작용을 넣으면 해당 주효과도 넣음 (계층 원칙), 하위집단 분석은 사전에 정하고 다중성을 고려함</li>
+</ul>
+</section>
+<section id="결과표" class="level3" data-number="17.7.2">
+<h3 data-number="17.7.2" class="anchored" data-anchor-id="결과표"><span class="header-section-number">17.7.2</span> 결과표</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>변수</th>
+<th style="text-align: right;">HR</th>
+<th style="text-align: right;">95% CI</th>
+<th style="text-align: right;">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>치료 (vs 대조)</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">0.44–0.74</td>
+<td style="text-align: right;">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td>나이 (10세당)</td>
+<td style="text-align: right;">1.31</td>
+<td style="text-align: right;">1.17–1.46</td>
+<td style="text-align: right;">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td>여성 (vs 남성)</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.74–1.26</td>
+<td style="text-align: right;">0.81</td>
+</tr>
+<tr class="even">
+<td>병기 II (vs I)</td>
+<td style="text-align: right;">1.65</td>
+<td style="text-align: right;">1.20–2.26</td>
+<td style="text-align: right;">0.002</td>
+</tr>
+<tr class="odd">
+<td>병기 III (vs I)</td>
+<td style="text-align: right;">2.20</td>
+<td style="text-align: right;">1.55–3.13</td>
+<td style="text-align: right;">&lt; 0.001</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./16-ch16.html" class="pagination-link" aria-label="생존자료와 생존함수 추정">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">생존자료와 생존함수 추정</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./18-ch18.html" class="pagination-link" aria-label="반복측정 자료분석">
+        <span class="nav-page-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">반복측정 자료분석</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
