@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -41,10 +44,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a522afb83bf8ae494942cf1b0ac9d4c3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-05d2b2d76074af863c97e8eaa51927da.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -74,7 +77,7 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -323,6 +326,7 @@ window.Quarto = {
   <li><a href="#m-투영" id="toc-m-투영" class="nav-link" data-scroll-target="#m-투영"><span class="header-section-number">7.5.2</span> M-투영</a></li>
   <li><a href="#i-투영" id="toc-i-투영" class="nav-link" data-scroll-target="#i-투영"><span class="header-section-number">7.5.3</span> I-투영</a></li>
   </ul></li>
+  <li><a href="#요약" id="toc-요약" class="nav-link" data-scroll-target="#요약"><span class="header-section-number">7.6</span> 요약</a></li>
   </ul>
 </nav>
     </div>
@@ -350,256 +354,536 @@ window.Quarto = {
 
 <section id="서론" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="서론"><span class="header-section-number">7.1</span> 서론</h2>
-<p>앞 장들에서는 복잡한 확률분포를 표현하는 여러 방법을 다루었다. 여기에는 베이즈 네트워크와 마르코프 네트워크처럼 분포의 <strong>전역 구조(global structure)</strong>를 표현하는 방법과, 조건부확률분포(CPD)나 퍼텐셜처럼 <strong>국소 구조(local structure)</strong>를 표현하는 방법이 모두 포함된다.</p>
-<p>이 장에서는 이러한 표현들을 다른 관점에서 다시 살펴본다. 이 관점은 여러 표현에 공통적으로 적용되는 기본 질문을 제기하고, 매우 넓은 종류의 확률모형에 대해 일반적인 답을 도출할 수 있게 한다. 이후 장에서 보겠지만, 여기에서 얻는 결과는 추론과 학습 모두에서 핵심적인 역할을 한다.</p>
-<p>다만 이 장은 상당히 추상적이고 수학적이다. 이 장의 개념은 학습과 추론의 이론적 기초를 이해하는 데 매우 중요하지만, 알고리즘 자체의 동작만 이해하려는 독자는 이 장을 건너뛸 수도 있다. 그러나 논문 수준에서 확률그래프모형의 학습과 근사추론을 이해하려면 이 장의 개념이 사실상 필수적이다.</p>
-<blockquote class="blockquote">
-<p><strong>학습 보충 - 이 장에서 답하려는 핵심 질문</strong><br>
-1. 서로 다른 모수값으로 얻어지는 분포들을 하나의 통일된 분포족으로 어떻게 표현할 수 있는가?<br>
-2. 충분통계와 자연모수는 왜 학습과 추론에서 중요한가?<br>
-3. 엔트로피와 KL 발산은 지수족에서 어떻게 단순화되는가?<br>
-4. 복잡한 분포를 단순한 분포족으로 근사할 때 I-투영과 M-투영은 어떻게 다른가?</p>
-</blockquote>
+<ul>
+<li>앞 장들에서 다룬 복잡한 분포의 표현 방법
+<ul>
+<li><strong>전역 구조(global structure)</strong>: 베이즈 네트워크, 마르코프 네트워크</li>
+<li><strong>국소 구조(local structure)</strong>: 조건부확률분포(CPD), 퍼텐셜</li>
+</ul></li>
+<li>이 장은 이 표현들을 다른 관점에서 다시 봄
+<ul>
+<li>여러 표현에 공통으로 적용되는 기본 질문을 제기하고, 매우 넓은 종류의 확률모형에 대한 일반적인 답을 도출함</li>
+<li>여기서 얻는 결과는 이후 장의 <strong>추론과 학습 모두</strong>에서 핵심 역할을 함</li>
+</ul></li>
+<li>성격과 읽는 법
+<ul>
+<li>상당히 추상적이고 수학적임</li>
+<li>알고리즘의 동작만 이해하려면 건너뛸 수 있음</li>
+<li>논문 수준에서 학습과 근사추론을 이해하려면 사실상 필수임</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="학습 보충 — 이 장에서 답하려는 핵심 질문">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>학습 보충 — 이 장에서 답하려는 핵심 질문
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>서로 다른 모수값으로 얻어지는 분포들을 하나의 통일된 분포족으로 어떻게 표현할 수 있는가?</li>
+<li>충분통계와 자연모수는 왜 학습과 추론에서 중요한가?</li>
+<li>엔트로피와 KL 발산은 지수족에서 어떻게 단순화되는가?</li>
+<li>복잡한 분포를 단순한 분포족으로 근사할 때 I-투영과 M-투영은 어떻게 다른가?</li>
+</ol>
+</div>
+</div>
 </section>
 <section id="지수족" class="level2" data-number="7.2">
 <h2 data-number="7.2" class="anchored" data-anchor-id="지수족"><span class="header-section-number">7.2</span> 지수족</h2>
-<p>지금까지의 논의는 주로 하나의 분포를 표현하는 데 초점을 두었다. 예를 들어 특정한 구조와 특정한 CPD 모수를 가진 하나의 베이즈 네트워크 또는 마르코프 네트워크를 생각했다. 이제는 하나의 분포가 아니라 <strong>분포족(parametric family)</strong>을 고려한다.</p>
-<p>직관적으로 분포족은 동일한 함수 형태를 공유하지만 구체적인 모수값만 다른 분포들의 집합이다. 예를 들어 표 형식 CPD의 각 셀 값을 바꾸면 동일한 그래프 구조와 동일한 CPD 형식을 유지하면서 서로 다른 결합분포를 얻는다. 일반적으로 네트워크의 전역 구조와 국소 구조를 선택하면, 그 구조에서 가능한 모든 모수값으로 얻어지는 분포들의 집합이 하나의 분포족을 이룬다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 빈 그래프가 정의하는 분포족</strong><br>
-변수 집합을 <span class="math inline">\(\mathcal X=\{X_1,\ldots,X_n\}\)</span>라 하고, 이 변수들 사이에 간선이 전혀 없는 빈 그래프 <span class="math inline">\(G_\emptyset\)</span>를 생각하자. <span class="math inline">\(G_\emptyset\)</span>와 일치하는 모든 분포의 집합을 <span class="math inline">\(\mathcal P_\emptyset\)</span>라 하자. 모든 <span class="math inline">\(X_i\)</span>가 이진변수라면, 이 분포족의 한 분포는 <span class="math display">\[
-\theta=\{P(x_i^1): i=1,\ldots,n\}
-\]</span> 이라는 <span class="math inline">\(n\)</span>개의 모수로 지정할 수 있다. 빈 그래프에서는 모든 변수가 서로 독립이므로 <span class="math display">\[
-P(X_1,\ldots,X_n)=\prod_{i=1}^n P(X_i)
-\]</span> 이다.</p>
-</blockquote>
-<p>우리가 관심을 가지는 분포족은 다음과 같은 공통 형식으로 쓸 수 있는 분포족이다.</p>
-<blockquote class="blockquote">
-<p><strong>정의 - 지수족</strong><br>
-변수 집합 <span class="math inline">\(\mathcal X\)</span> 위의 지수족 <span class="math inline">\(\mathcal P\)</span>는 다음 네 구성요소로 정의된다.</p>
-<ol type="1">
-<li><span class="math inline">\(\mathcal X\)</span>의 할당값을 <span class="math inline">\(\mathbb R^K\)</span>로 보내는 <strong>충분통계 함수(sufficient statistics function)</strong> <span class="math inline">\(\tau\)</span>,</li>
-<li>합법적인 모수의 볼록집합 <span class="math inline">\(\Theta\subseteq\mathbb R^M\)</span>인 <strong>모수공간(parameter space)</strong>,</li>
-<li><span class="math inline">\(\mathbb R^M\)</span>을 <span class="math inline">\(\mathbb R^K\)</span>로 보내는 <strong>자연모수 함수(natural parameter function)</strong> <span class="math inline">\(t\)</span>,</li>
-<li><span class="math inline">\(\mathcal X\)</span> 위의 <strong>보조 측도(auxiliary measure)</strong> <span class="math inline">\(A\)</span>.</li>
-</ol>
-<p>각 모수벡터 <span class="math inline">\(\theta\in\Theta\)</span>는 다음 분포 <span class="math inline">\(P_\theta\)</span>를 정의한다.</p>
+<ul>
+<li>지금까지는 <strong>하나의 분포</strong>(특정 구조·특정 CPD 모수를 가진 하나의 네트워크)를 표현하는 데 초점을 둠</li>
+<li>이제 <strong>분포족(parametric family)</strong>을 고려함
+<ul>
+<li>분포족: 동일한 함수 형태를 공유하고 모수값만 다른 분포들의 집합</li>
+<li>예: 표 CPD의 셀 값을 바꾸면 같은 그래프·같은 CPD 형식에서 서로 다른 결합분포가 얻어짐</li>
+<li>일반적으로 네트워크의 전역 구조와 국소 구조를 정하면, 가능한 모든 모수값으로 얻는 분포들의 집합이 하나의 분포족을 이룸</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 빈 그래프가 정의하는 분포족">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 빈 그래프가 정의하는 분포족
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>변수 집합 <span class="math inline">\(\mathcal X=\{X_1,\ldots,X_n\}\)</span>과 간선이 전혀 없는 빈 그래프 <span class="math inline">\(G_\emptyset\)</span></li>
+<li><span class="math inline">\(G_\emptyset\)</span>와 일치하는 모든 분포의 집합을 <span class="math inline">\(\mathcal P_\emptyset\)</span>라 함</li>
+<li>모든 <span class="math inline">\(X_i\)</span>가 이진이면 한 분포는 <span class="math inline">\(n\)</span>개의 모수로 지정됨</li>
+</ul>
 <p><span class="math display">\[
+\theta=\{P(x_i^1): i=1,\ldots,n\}
+\]</span></p>
+<ul>
+<li>빈 그래프에서는 모든 변수가 서로 독립이므로</li>
+</ul>
+<p><span class="math display">\[
+P(X_1,\ldots,X_n)=\prod_{i=1}^n P(X_i)
+\]</span></p>
+<ul>
+<li>일반 이진 결합분포의 자유모수 <span class="math inline">\(2^n-1\)</span>개에 비해 <span class="math inline">\(n\)</span>개로 매우 작은 분포족임</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>관심 있는 분포족은 다음 공통 형식으로 쓸 수 있는 분포족임</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="정의 — 지수족">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>정의 — 지수족
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>변수 집합 <span class="math inline">\(\mathcal X\)</span> 위의 <strong>지수족(exponential family)</strong> <span class="math inline">\(\mathcal P\)</span>는 네 구성요소로 정의됨
+<ol type="1">
+<li><strong>충분통계 함수(sufficient statistics function)</strong> <span class="math inline">\(\tau\)</span>: <span class="math inline">\(\mathcal X\)</span>의 할당값을 <span class="math inline">\(\mathbb R^K\)</span>로 보냄</li>
+<li><strong>모수공간(parameter space)</strong>: 합법적인 모수의 볼록집합 <span class="math inline">\(\Theta\subseteq\mathbb R^M\)</span></li>
+<li><strong>자연모수 함수(natural parameter function)</strong> <span class="math inline">\(t\)</span>: <span class="math inline">\(\mathbb R^M\to\mathbb R^K\)</span></li>
+<li><strong>보조 측도(auxiliary measure)</strong> <span class="math inline">\(A\)</span>: <span class="math inline">\(\mathcal X\)</span> 위의 함수</li>
+</ol></li>
+<li>각 모수벡터 <span class="math inline">\(\theta\in\Theta\)</span>가 정의하는 분포</li>
+</ul>
+<p><span id="eq-expfam"><span class="math display">\[
 P_\theta(\xi)
 =
 \frac{1}{Z(\theta)}
 A(\xi)
-\exp\{\langle t(\theta),\tau(\xi)\rangle\}.
-\]</span></p>
-<p>여기서 <span class="math inline">\(\langle t(\theta),\tau(\xi)\rangle\)</span>는 두 벡터의 내적이며,</p>
-<p><span class="math display">\[
-Z(\theta)
-=
-\sum_{\xi}
-A(\xi)
 \exp\{\langle t(\theta),\tau(\xi)\rangle\}
-\]</span></p>
-<p>는 유한해야 하는 <strong>분할함수(partition function)</strong>이다. 연속형 변수에서는 합 대신 적분을 사용한다. 분포족은</p>
+\tag{7.1}\]</span></span></p>
+<ul>
+<li><span class="math inline">\(\langle t(\theta),\tau(\xi)\rangle\)</span>: 두 벡터의 내적</li>
+<li><strong>분할함수(partition function)</strong> <span class="math inline">\(Z(\theta)=\sum_{\xi}A(\xi)\exp\{\langle t(\theta),\tau(\xi)\rangle\}\)</span>는 유한해야 함 (연속형에서는 적분)</li>
+<li>분포족: <span class="math inline">\(\mathcal P=\{P_\theta:\theta\in\Theta\}\)</span></li>
+</ul>
+</div>
+</div>
+<ul>
+<li><a href="#eq-expfam" class="quarto-xref">식&nbsp;<span>7.1</span></a> 구성요소의 역할
+<ul>
+<li>모수벡터 <span class="math inline">\(\theta\)</span>: 분포족의 한 구성원을 결정함</li>
+<li>충분통계 <span class="math inline">\(\tau\)</span>: 관측값 <span class="math inline">\(\xi\)</span>의 어떤 특성이 그 확률을 결정하는 데 중요한지를 요약함</li>
+<li>자연모수 함수 <span class="math inline">\(t\)</span>: 원래 모수를 충분통계와 같은 좌표계의 자연모수로 변환함</li>
+<li>보조 측도 <span class="math inline">\(A\)</span>: 모수와 무관하게 관측값들에 추가 가중치를 부여함 → 이 장의 대부분 예에서 상수이므로 상수가 아닐 때만 명시함</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="학습 보충 — 충분통계의 의미">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>학습 보충 — 충분통계의 의미
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>지수족에서 자료 <span class="math inline">\(\xi\)</span>는 <span class="math inline">\(\tau(\xi)\)</span>를 통해서만 모수와 상호작용함</li>
+<li>독립표본 <span class="math inline">\(\xi[1],\ldots,\xi[M]\)</span>의 로그우도</li>
+</ul>
 <p><span class="math display">\[
-\mathcal P=\{P_\theta:\theta\in\Theta\}
+\sum_{m=1}^{M}\ln P_\theta(\xi[m])
+=\Big\langle t(\theta),\ \sum_{m}\tau(\xi[m])\Big\rangle-M\ln Z(\theta)+\text{상수}
 \]</span></p>
-<p>로 정의된다.</p>
-</blockquote>
-<p>지수족은 동일한 함수형을 공유하는 확률분포의 집합을 간결하게 표현한다. 분포족의 한 구성원은 합법적인 모수공간의 모수벡터 <span class="math inline">\(\theta\)</span>로 결정된다. 충분통계 함수 <span class="math inline">\(\tau\)</span>는 한 관측값 <span class="math inline">\(\xi\)</span>의 어떤 특성이 그 관측값의 확률을 결정하는 데 중요한지를 요약한다. 함수 <span class="math inline">\(t\)</span>는 원래 모수를 충분통계와 동일한 좌표계의 자연모수로 변환한다.</p>
-<p>보조 측도 <span class="math inline">\(A\)</span>는 모수와 무관하게 관측값들 사이에 추가적인 가중치를 부여한다. 이 장에서 다루는 대부분의 예에서는 <span class="math inline">\(A\)</span>가 상수이므로, 상수가 아닌 경우에만 명시적으로 나타낸다.</p>
-<blockquote class="blockquote">
-<p><strong>학습 보충 - 충분통계의 의미</strong><br>
-지수족에서 자료 <span class="math inline">\(\xi\)</span>는 <span class="math inline">\(\tau(\xi)\)</span>를 통해서만 모수와 상호작용한다. 즉 모수를 추정하거나 비교할 때 원자료의 모든 세부사항이 아니라 충분통계의 합 또는 평균만 필요해지는 경우가 많다. 이 성질이 최대우도추정, 베이지안 켤레사전분포, 변분추론과 모멘트 매칭의 이론적 기반이 된다.</p>
-</blockquote>
+<ul>
+<li>모수에 관한 정보는 <strong>충분통계의 합</strong> <span class="math inline">\(\sum_m\tau(\xi[m])\)</span>에 모두 담김</li>
+<li>이 성질이 최대우도추정, 베이지안 켤레사전분포, 변분추론, 모멘트 매칭의 이론적 기반임</li>
+</ul>
+</div>
+</div>
 <section id="베르누이-분포" class="level3" data-number="7.2.1">
 <h3 data-number="7.2.1" class="anchored" data-anchor-id="베르누이-분포"><span class="header-section-number">7.2.1</span> 베르누이 분포</h3>
-<blockquote class="blockquote">
-<p><strong>예제 - 베르누이 분포의 지수족 표현</strong><br>
-이진 결과를 갖는 베르누이 분포에서 모수 <span class="math inline">\(\theta\)</span>는 <span class="math inline">\(X=x^1\)</span>일 확률을 나타낸다. 다음과 같이 두 성분의 충분통계를 정의하자.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 베르누이 분포의 지수족 표현">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 베르누이 분포의 지수족 표현
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>모수 <span class="math inline">\(\theta\)</span>: <span class="math inline">\(X=x^1\)</span>일 확률</li>
+<li>두 성분의 충분통계와 자연모수 함수</li>
+</ul>
 <p><span class="math display">\[
-\tau(X)
-=
-\langle \mathbf 1\{X=x^1\},\mathbf 1\{X=x^0\}\rangle.
-\]</span></p>
-<p>그리고 자연모수 함수를</p>
-<p><span class="math display">\[
+\tau(X)=\langle \mathbf 1\{X=x^1\},\mathbf 1\{X=x^0\}\rangle,
+\qquad
 t(\theta)=\langle\ln\theta,\ln(1-\theta)\rangle
 \]</span></p>
-<p>로 둔다. <span class="math inline">\(X=x^1\)</span>이면 <span class="math inline">\(\tau(X)=\langle1,0\rangle\)</span>이므로</p>
-<p><span class="math display">\[
-\exp\{\langle t(\theta),\tau(X)\rangle\}
-=e^{\ln\theta}=\theta.
-\]</span></p>
-<p><span class="math inline">\(X=x^0\)</span>이면 같은 방식으로 <span class="math inline">\(1-\theta\)</span>를 얻는다. 따라서 <span class="math inline">\(Z(\theta)=1\)</span>로 두면 원래의 베르누이 분포와 정확히 일치한다.</p>
-</blockquote>
+<ul>
+<li>확인
+<ul>
+<li><span class="math inline">\(X=x^1\)</span>: <span class="math inline">\(\tau=\langle1,0\rangle\)</span> → <span class="math inline">\(\exp\{\langle t(\theta),\tau\rangle\}=e^{\ln\theta}=\theta\)</span></li>
+<li><span class="math inline">\(X=x^0\)</span>: <span class="math inline">\(\tau=\langle0,1\rangle\)</span> → <span class="math inline">\(1-\theta\)</span></li>
+</ul></li>
+<li>따라서 <span class="math inline">\(Z(\theta)=1\)</span>로 두면 원래의 베르누이 분포와 정확히 일치함</li>
+</ul>
+</div>
+</div>
 </section>
 <section id="단변량-가우시안-분포" class="level3" data-number="7.2.2">
 <h3 data-number="7.2.2" class="anchored" data-anchor-id="단변량-가우시안-분포"><span class="header-section-number">7.2.2</span> 단변량 가우시안 분포</h3>
-<blockquote class="blockquote">
-<p><strong>예제 - 가우시안 분포의 지수족 표현</strong><br>
-단변량 가우시안 밀도는</p>
-<p><span class="math display">\[
-P(x)=\frac{1}{\sqrt{2\pi}\sigma}
-\exp\left\{-\frac{(x-\mu)^2}{2\sigma^2}\right\}
-\]</span></p>
-<p>이다. 다음을 정의한다.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 가우시안 분포의 지수족 표현">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 가우시안 분포의 지수족 표현
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>밀도: <span class="math inline">\(P(x)=\dfrac{1}{\sqrt{2\pi}\sigma}\exp\left\{-\dfrac{(x-\mu)^2}{2\sigma^2}\right\}\)</span></li>
+<li>지수부 전개: <span class="math inline">\(-\dfrac{(x-\mu)^2}{2\sigma^2}=\dfrac{\mu}{\sigma^2}x-\dfrac{1}{2\sigma^2}x^2-\dfrac{\mu^2}{2\sigma^2}\)</span></li>
+<li>따라서</li>
+</ul>
 <p><span class="math display">\[
 \tau(x)=\langle x,x^2\rangle,
+\qquad
+t(\mu,\sigma^2)=\left\langle\frac{\mu}{\sigma^2},-\frac{1}{2\sigma^2}\right\rangle,
+\qquad
+Z(\mu,\sigma^2)=\sqrt{2\pi}\sigma\exp\left\{\frac{\mu^2}{2\sigma^2}\right\}
 \]</span></p>
-<p><span class="math display">\[
-t(\mu,\sigma^2)
-=
-\left\langle\frac{\mu}{\sigma^2},-\frac{1}{2\sigma^2}\right\rangle,
-\]</span></p>
-<p><span class="math display">\[
-Z(\mu,\sigma^2)
-=
-\sqrt{2\pi}\sigma
-\exp\left\{\frac{\mu^2}{2\sigma^2}\right\}.
-\]</span></p>
-<p>그러면</p>
-<p><span class="math display">\[
-P(x)
-=
-\frac{1}{Z(\mu,\sigma^2)}
-\exp\{\langle t(\theta),\tau(x)\rangle\}
-\]</span></p>
-<p>임을 직접 확인할 수 있다.</p>
-</blockquote>
-<p>확률론 교재에서 등장하는 대부분의 대표적 모수분포는 지수족으로 표현할 수 있다. 여기에는 포아송, 지수, 기하, 감마 분포 등이 포함된다.</p>
-<p>동일한 분포 집합을 표현하는 지수족 표현은 하나뿐이 아니다. 그러나 좋은 표현을 위해서는 몇 가지 바람직한 성질이 있다.</p>
-<p>첫째, 모수공간 <span class="math inline">\(\Theta\)</span>가 잘 정돈되어 있어야 하며, 특히 <span class="math inline">\(\mathbb R^M\)</span>의 열린 볼록부분집합인 것이 바람직하다. 둘째, 각 모수값이 서로 다른 분포를 나타내는 <strong>비중복 모수화(nonredundant parameterization)</strong>가 바람직하다. 즉</p>
+<ul>
+<li><span class="math inline">\(P(x)=\dfrac{1}{Z(\mu,\sigma^2)}\exp\{\langle t(\theta),\tau(x)\rangle\}\)</span>
+<ul>
+<li><span class="math inline">\(x\)</span>와 무관한 항 <span class="math inline">\(-\mu^2/(2\sigma^2)\)</span>과 <span class="math inline">\(1/(\sqrt{2\pi}\sigma)\)</span>가 <span class="math inline">\(1/Z\)</span>로 모임</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>대표적 모수분포 대부분이 지수족임: 포아송, 지수, 기하, 감마, 베타, 디리클레 등 (<a href="#tbl-expfam-examples" class="quarto-xref">표&nbsp;<span>7.1</span></a>)</li>
+</ul>
+<div id="tbl-expfam-examples" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-expfam-examples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;7.1: 대표적인 지수족과 그 선형 표현
+</figcaption>
+<div aria-describedby="tbl-expfam-examples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>분포</th>
+<th>충분통계 <span class="math inline">\(\tau(x)\)</span></th>
+<th>자연모수</th>
+<th><span class="math inline">\(\ln Z\)</span> (자연모수로)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>베르누이 <span class="math inline">\((\theta)\)</span></td>
+<td><span class="math inline">\(\mathbf 1\{x=x^1\}\)</span></td>
+<td><span class="math inline">\(\eta=\ln\frac{\theta}{1-\theta}\)</span></td>
+<td><span class="math inline">\(\ln(1+e^\eta)\)</span></td>
+</tr>
+<tr class="even">
+<td>포아송 <span class="math inline">\((\lambda)\)</span></td>
+<td><span class="math inline">\(x\)</span> (보조측도 <span class="math inline">\(A=1/x!\)</span>)</td>
+<td><span class="math inline">\(\eta=\ln\lambda\)</span></td>
+<td><span class="math inline">\(e^\eta\)</span></td>
+</tr>
+<tr class="odd">
+<td>지수 <span class="math inline">\((\lambda)\)</span></td>
+<td><span class="math inline">\(x\)</span></td>
+<td><span class="math inline">\(\eta=-\lambda\)</span></td>
+<td><span class="math inline">\(-\ln(-\eta)\)</span></td>
+</tr>
+<tr class="even">
+<td>가우시안 <span class="math inline">\((\mu,\sigma^2)\)</span></td>
+<td><span class="math inline">\((x,x^2)\)</span></td>
+<td><span class="math inline">\(\left(\frac{\mu}{\sigma^2},-\frac{1}{2\sigma^2}\right)\)</span></td>
+<td><span class="math inline">\(-\frac{\eta_1^2}{4\eta_2}+\frac12\ln\frac{\pi}{-\eta_2}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li>같은 분포 집합의 지수족 표현은 하나뿐이 아님 → 좋은 표현이 갖추면 좋은 성질
+<ul>
+<li>모수공간 <span class="math inline">\(\Theta\)</span>가 잘 정돈될 것: 특히 <span class="math inline">\(\mathbb R^M\)</span>의 <strong>열린 볼록부분집합</strong>인 것이 바람직함</li>
+<li><strong>비중복 모수화(nonredundant parameterization)</strong>: 각 모수값이 서로 다른 분포를 나타냄</li>
+</ul></li>
+</ul>
 <p><span class="math display">\[
 \theta\ne\theta'\quad\Longrightarrow\quad P_\theta\ne P_{\theta'}
 \]</span></p>
-<p>이어야 한다. 함수 <span class="math inline">\(t\)</span>가 <span class="math inline">\(\Theta\)</span>에서 가역일 때 그리고 그때에만 분포족의 모수화가 비중복임을 쉽게 확인할 수 있다. 이러한 지수족을 <strong>가역 지수족(invertible exponential family)</strong>이라 한다.</p>
-<p>이 성질은 어떤 분포 <span class="math inline">\(P\)</span>를 주어진 지수족의 분포 <span class="math inline">\(Q\)</span>로 잘 근사하는 문제를 풀 때 특히 중요하다.</p>
+<ul>
+<li>충분통계가 <strong>최소(minimal)</strong>, 즉 <span class="math inline">\(\tau\)</span>의 성분들 사이에 아핀 관계 <span class="math inline">\(\langle\mathbf c,\tau(\xi)\rangle=\)</span> 상수(모든 <span class="math inline">\(\xi\)</span>)가 없으면, 모수화가 비중복인 것은 <span class="math inline">\(t\)</span>가 <span class="math inline">\(\Theta\)</span>에서 단사(가역)인 것과 동치임
+<ul>
+<li>근거: 최소 충분통계에서는 <span class="math inline">\(P_\theta=P_{\theta'}\Leftrightarrow\langle t(\theta)-t(\theta'),\tau(\xi)\rangle\)</span>가 <span class="math inline">\(\xi\)</span>에 대해 상수 <span class="math inline">\(\Leftrightarrow t(\theta)=t(\theta')\)</span></li>
+</ul></li>
+<li>이러한 지수족을 <strong>가역 지수족(invertible exponential family)</strong>이라 함</li>
+<li>비중복성은 분포 <span class="math inline">\(P\)</span>를 지수족의 분포 <span class="math inline">\(Q\)</span>로 근사하는 문제(투영)에서 특히 중요함 → 최적 모수가 유일하게 정해짐</li>
+</ul>
 </section>
 <section id="선형-지수족" class="level3" data-number="7.2.3">
 <h3 data-number="7.2.3" class="anchored" data-anchor-id="선형-지수족"><span class="header-section-number">7.2.3</span> 선형 지수족</h3>
-<p>지수족 가운데 특별히 중요한 분류는 자연모수 함수 <span class="math inline">\(t\)</span>가 항등함수인 경우이다. 이때 모수 자체가 충분통계와 동일한 <span class="math inline">\(K\)</span>차원 공간에 놓인다. 이러한 모수를 주어진 충분통계에 대한 <strong>자연모수(natural parameter)</strong>라 한다.</p>
-<p>자연모수를 사용하면 지수족의 일반식은</p>
-<p><span class="math display">\[
+<ul>
+<li>특별히 중요한 분류: 자연모수 함수 <span class="math inline">\(t\)</span>가 항등함수인 경우
+<ul>
+<li>모수 자체가 충분통계와 같은 <span class="math inline">\(K\)</span>차원 공간에 놓임</li>
+<li>이러한 모수를 주어진 충분통계에 대한 <strong>자연모수(natural parameter)</strong>라 함</li>
+</ul></li>
+<li>일반식이 다음과 같이 단순화됨</li>
+</ul>
+<p><span id="eq-linear-expfam"><span class="math display">\[
 P_\theta(\xi)
 =
 \frac{1}{Z(\theta)}
 \exp\{\langle\theta,\tau(\xi)\rangle\}
-\]</span></p>
-<p>로 단순화된다.</p>
-<p>주어진 충분통계 함수에 대해 원칙적으로 자연모수를 이용해 재모수화할 수 있다. 그러나 자연모수 공간이 우리가 원하는 성질을 항상 만족하는 것은 아니다. 선형 지수족에서는 더 강하게, 가능하면 <span class="math inline">\(\mathbb R^K\)</span>의 모든 모수벡터가 분포족의 합법적인 분포를 정의하기를 원한다. 하지만 정규화 가능성은 자연모수 공간에 제약을 부과할 수 있다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 가우시안 자연모수의 제약</strong><br>
-앞에서 제시한 가우시안 분포에서</p>
-<p><span class="math display">\[
-\eta=t(\mu,\sigma^2)
-=
-\left\langle\frac{\mu}{\sigma^2},-\frac{1}{2\sigma^2}\right\rangle
-\]</span></p>
-<p>를 자연모수로 사용하자. 그러면</p>
-<p><span class="math display">\[
-P_\eta(x)\propto\exp\{\langle\eta,\tau(x)\rangle\}
-\]</span></p>
-<p>로 쓸 수 있다. 그러나 모든 <span class="math inline">\(\eta\)</span>가 합법적인 분포를 정의하는 것은 아니다. 정규화를 위해서는</p>
-<p><span class="math display">\[
-Z(\eta)
-=
-\int_{-\infty}^{\infty}
-\exp\{\eta_1x+\eta_2x^2\}\,dx
-\]</span></p>
-<p>가 유한해야 한다. <span class="math inline">\(\eta_2\ge0\)</span>이면 <span class="math inline">\(|x|\to\infty\)</span>에서 적분함수가 감소하지 않으므로 적분이 발산한다. 반면 <span class="math inline">\(\eta_2&lt;0\)</span>이면 유한하다. 실제로 <span class="math inline">\(\sigma^2&gt;0\)</span>이므로 <span class="math inline">\(\eta_2=-1/(2\sigma^2)&lt;0\)</span>이다. 원래 모수공간 <span class="math inline">\(\mathbb R\times\mathbb R_+\)</span>를 <span class="math inline">\(t\)</span>로 보낸 상은 <span class="math inline">\(\mathbb R\times\mathbb R_-\)</span>이며, 이 공간에서 정규화상수는 항상 잘 정의된다.</p>
-</blockquote>
-<p>일반적으로 충분통계 <span class="math inline">\(\tau\)</span>에 대한 <strong>자연모수공간(natural parameter space)</strong>은</p>
-<p><span class="math display">\[
+\tag{7.2}\]</span></span></p>
+<ul>
+<li>원칙적으로 어떤 충분통계에 대해서도 자연모수로 재모수화할 수 있으나, 자연모수 공간이 원하는 성질을 항상 만족하지는 않음
+<ul>
+<li>선형 지수족에서는 가능하면 <span class="math inline">\(\mathbb R^K\)</span>의 모든 모수벡터가 합법적인 분포를 정의하길 원함</li>
+<li>그러나 정규화 가능성이 자연모수 공간에 제약을 부과할 수 있음</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 가우시안 자연모수의 제약">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 가우시안 자연모수의 제약
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>자연모수 <span class="math inline">\(\eta=t(\mu,\sigma^2)=\left\langle\dfrac{\mu}{\sigma^2},-\dfrac{1}{2\sigma^2}\right\rangle\)</span>를 사용하면 <span class="math inline">\(P_\eta(x)\propto\exp\{\eta_1x+\eta_2x^2\}\)</span></li>
+<li>정규화하려면 <span class="math inline">\(Z(\eta)=\displaystyle\int_{-\infty}^{\infty}\exp\{\eta_1x+\eta_2x^2\}\,dx\)</span>가 유한해야 함
+<ul>
+<li><span class="math inline">\(\eta_2\ge0\)</span>: <span class="math inline">\(|x|\to\infty\)</span>에서 적분함수가 감소하지 않아 발산함</li>
+<li><span class="math inline">\(\eta_2&lt;0\)</span>: 완전제곱으로 <span class="math inline">\(Z(\eta)=\sqrt{\pi/(-\eta_2)}\,\exp\{-\eta_1^2/(4\eta_2)\}&lt;\infty\)</span></li>
+</ul></li>
+<li>원래 모수공간 <span class="math inline">\(\mathbb R\times\mathbb R_+\)</span>의 <span class="math inline">\(t\)</span>에 의한 상은 <span class="math inline">\(\mathbb R\times\mathbb R_-\)</span>이며 이 공간에서 정규화상수는 항상 잘 정의됨 (<a href="#fig-natural-parameter-spaces" class="quarto-xref">그림&nbsp;<span>7.2</span></a>의 (b))</li>
+<li>역변환: <span class="math inline">\(\sigma^2=-\dfrac{1}{2\eta_2}\)</span>, <span class="math inline">\(\mu=-\dfrac{\eta_1}{2\eta_2}\)</span></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>충분통계 <span class="math inline">\(\tau\)</span>에 대한 <strong>자연모수공간(natural parameter space)</strong></li>
+</ul>
+<p><span id="eq-natural-space"><span class="math display">\[
 \Theta
 =
 \left\{
 \theta\in\mathbb R^K:
 \int\exp\{\langle\theta,\tau(\xi)\rangle\}\,d\xi&lt;\infty
 \right\}
-\]</span></p>
-<p>로 정의된다. 유한 이산공간에서는 모든 모수벡터가 정규화 가능하므로 <span class="math inline">\(\Theta=\mathbb R^K\)</span>이다. 반면 가우시안처럼 연속형 분포에서는 자연모수공간이 제한될 수 있다.</p>
-<p>자연모수공간 위에서 정의되고 그 공간이 열린 볼록집합인 지수족을 <strong>선형 지수족(linear exponential family)</strong>이라 한다.</p>
-<p>선형 지수족은 충분통계 함수 <span class="math inline">\(\tau\)</span>만 정의하면 나머지 구성요소가 사실상 암묵적으로 결정되므로 표현이 매우 간단하다. 또한 이후에 보듯 여러 계산과 최적화에서 좋은 성질을 갖는다.</p>
+\tag{7.3}\]</span></span></p>
+<ul>
+<li><a href="#eq-natural-space" class="quarto-xref">식&nbsp;<span>7.3</span></a>에서 유한 이산공간: 모든 모수벡터가 정규화 가능 → <span class="math inline">\(\Theta=\mathbb R^K\)</span></li>
+<li>연속형(예: 가우시안): 자연모수공간이 제한될 수 있음</li>
+<li><span class="math inline">\(\Theta\)</span>는 항상 볼록임 (근거: 홀더 부등식으로 <span class="math inline">\(Z(\lambda\theta_1+(1-\lambda)\theta_2)\le Z(\theta_1)^\lambda Z(\theta_2)^{1-\lambda}\)</span>)</li>
+<li>자연모수공간 위에서 정의되고 그 공간이 열린 볼록집합인 지수족을 <strong>선형 지수족(linear exponential family)</strong>이라 함</li>
+<li>장점
+<ul>
+<li>충분통계 <span class="math inline">\(\tau\)</span>만 정하면 나머지 구성요소가 사실상 암묵적으로 결정됨</li>
+<li>로그분할함수가 볼록함수가 되어 계산·최적화에서 좋은 성질을 가짐 (아래 정리)</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 로그분할함수의 도함수">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 로그분할함수의 도함수
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>선형 지수족 <a href="#eq-linear-expfam" class="quarto-xref">식&nbsp;<span>7.2</span></a>에서 <span class="math inline">\(\Theta\)</span>의 내부에서</li>
+</ul>
+<p><span id="eq-lnZ-grad"><span class="math display">\[
+\nabla_\theta\ln Z(\theta)=\mathbb E_{P_\theta}[\tau(\mathcal X)],
+\qquad
+\nabla_\theta^2\ln Z(\theta)=\operatorname{Cov}_{P_\theta}[\tau(\mathcal X)]
+\tag{7.4}\]</span></span></p>
+<ul>
+<li>증명
+<ul>
+<li><span class="math inline">\(\dfrac{\partial}{\partial\theta_k}\ln Z=\dfrac{1}{Z}\sum_\xi\tau_k(\xi)e^{\langle\theta,\tau(\xi)\rangle}=\mathbb E_{P_\theta}[\tau_k]\)</span></li>
+<li>한 번 더 미분: <span class="math inline">\(\dfrac{\partial^2\ln Z}{\partial\theta_k\partial\theta_l}=\mathbb E[\tau_k\tau_l]-\mathbb E[\tau_k]\mathbb E[\tau_l]=\operatorname{Cov}[\tau_k,\tau_l]\)</span></li>
+</ul></li>
+<li>따름정리
+<ul>
+<li>공분산행렬은 양의 준정부호 → <span class="math inline">\(\ln Z\)</span>는 볼록함수</li>
+<li>최소 충분통계이면 공분산이 양의 정부호 → <span class="math inline">\(\ln Z\)</span>는 순볼록, 기울기 사상 <span class="math inline">\(\theta\mapsto\mathbb E_{P_\theta}[\tau]\)</span>는 단사</li>
+</ul></li>
+<li>예: 베르누이 <span class="math inline">\(\ln Z(\eta)=\ln(1+e^\eta)\)</span>, <span class="math inline">\(\tfrac{d}{d\eta}\ln Z=\sigma(\eta)=P(x^1)\)</span>, <span class="math inline">\(\tfrac{d^2}{d\eta^2}\ln Z=\sigma(\eta)(1-\sigma(\eta))\)</span> (<a href="#fig-log-partition" class="quarto-xref">그림&nbsp;<span>7.1</span></a>)</li>
+</ul>
+</div>
+</div>
+<div id="fig-log-partition" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-log-partition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig-log-partition.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-log-partition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.1: 베르누이 선형 지수족의 로그분할함수. (a) <span class="math inline">\(\ln Z(\eta)=\ln(1+e^\eta)\)</span>는 볼록하며 <span class="math inline">\(\max(0,\eta)\)</span>에 점근함. (b) 1차 도함수는 기대 충분통계 <span class="math inline">\(\mathbb E[\tau]=\sigma(\eta)\)</span>. (c) 2차 도함수는 충분통계의 분산 <span class="math inline">\(\sigma(\eta)(1-\sigma(\eta))\ge0\)</span>.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="베르누이-분포의-비중복-선형-표현" class="level3" data-number="7.2.4">
 <h3 data-number="7.2.4" class="anchored" data-anchor-id="베르누이-분포의-비중복-선형-표현"><span class="header-section-number">7.2.4</span> 베르누이 분포의 비중복 선형 표현</h3>
-<blockquote class="blockquote">
-<p><strong>예제 - 베르누이 분포의 재모수화</strong><br>
-앞에서 제시한 베르누이 표현에서 <span class="math inline">\(t(\theta)=\langle\ln\theta,\ln(1-\theta)\rangle\)</span>의 상은 <span class="math inline">\(\mathbb R^2\)</span> 안의 곡선이다. 이 곡선은 볼록집합이 아니며 자연모수공간 전체보다 낮은 차원의 부분집합이다.</p>
-<p>반대로 충분통계를</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 베르누이 분포의 재모수화">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 베르누이 분포의 재모수화
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>앞의 표현 <span class="math inline">\(t(\theta)=\langle\ln\theta,\ln(1-\theta)\rangle\)</span>의 상은 <span class="math inline">\(\mathbb R^2\)</span> 안의 곡선 <span class="math inline">\(\{(\eta_1,\eta_2):e^{\eta_1}+e^{\eta_2}=1\}\)</span>
+<ul>
+<li>볼록집합이 아니며 자연모수공간 <span class="math inline">\(\mathbb R^2\)</span>보다 낮은 차원의 부분집합임 (<a href="#fig-natural-parameter-spaces" class="quarto-xref">그림&nbsp;<span>7.2</span></a>의 (a))</li>
+</ul></li>
+<li>같은 충분통계 <span class="math inline">\(\tau(X)=\langle\mathbf1\{X=x^1\},\mathbf1\{X=x^0\}\rangle\)</span>로 자연모수공간 전체 <span class="math inline">\(\mathbb R^2\)</span>를 사용하면</li>
+</ul>
 <p><span class="math display">\[
-\tau(X)=\langle\mathbf1\{X=x^1\},\mathbf1\{X=x^0\}\rangle
+P_\theta(x)\propto\exp\{\theta_1\mathbf1(X=x^1)+\theta_2\mathbf1(X=x^0)\},
+\qquad
+P_\theta(x^1)=\frac{e^{\theta_1}}{e^{\theta_1}+e^{\theta_2}}
 \]</span></p>
-<p>로 두고 자연모수공간 전체 <span class="math inline">\(\mathbb R^2\)</span>를 사용하면</p>
-<p><span class="math display">\[
-P_\theta(x)
-\propto
-\exp\{\theta_1\mathbf1(X=x^1)+\theta_2\mathbf1(X=x^0)\}
-\]</span></p>
-<p>를 얻는다. 유한공간이므로 모든 모수값은 정규화 가능하지만 이 표현은 중복이다. 임의의 상수 <span class="math inline">\(c\)</span>에 대해 <span class="math inline">\(\langle\theta_1+c,\theta_2+c\rangle\)</span>는 <span class="math inline">\(\langle\theta_1,\theta_2\rangle\)</span>와 동일한 분포를 정의한다.</p>
-<p>따라서 2차원 표현은 과잉모수화되어 있다. 한 성분을 기준값으로 고정하여 <span class="math inline">\(\theta_2=0\)</span>으로 두고</p>
+<ul>
+<li>유한공간이므로 모든 모수값이 정규화 가능함</li>
+<li>그러나 중복임: 임의의 <span class="math inline">\(c\)</span>에 대해 <span class="math inline">\(\langle\theta_1+c,\theta_2+c\rangle\)</span>는 같은 분포를 정의함 (충분통계에 아핀 관계 <span class="math inline">\(\tau_1+\tau_2=1\)</span>이 있기 때문)</li>
+<li>즉 2차원 표현은 과잉모수화되어 있음</li>
+<li>한 성분을 기준값으로 고정(<span class="math inline">\(\theta_2=0\)</span>)함</li>
+</ul>
 <p><span class="math display">\[
 \tau(x)=\mathbf1\{x=x^1\},
-\]</span></p>
-<p><span class="math display">\[
+\qquad
 t(\theta)=\ln\frac{\theta}{1-\theta}
 \]</span></p>
-<p>로 정의하자. 그러면</p>
-<p><span class="math display">\[
-\exp\{t(\theta)\tau(x^1)\}
-=\frac{\theta}{1-\theta},
-\qquad
-\exp\{t(\theta)\tau(x^0)\}=1.
-\]</span></p>
-<p>따라서</p>
-<p><span class="math display">\[
-Z(\theta)=1+\frac{\theta}{1-\theta}=\frac{1}{1-\theta}
-\]</span></p>
-<p>이고,</p>
-<p><span class="math display">\[
-P_\theta(x^1)
-=(1-\theta)\frac{\theta}{1-\theta}=\theta.
-\]</span></p>
-<p>이 표현에서 <span class="math inline">\(t\)</span>의 상은 실수 전체 <span class="math inline">\(\mathbb R\)</span>이므로 베르누이 분포를 비중복 선형 지수족으로 표현할 수 있다.</p>
-</blockquote>
-<blockquote class="blockquote">
-<p><strong>학습 보충 - 로짓의 등장</strong><br>
-베르누이 분포의 자연모수는 <span class="math display">\[
-\eta=\log\frac{\theta}{1-\theta}
-\]</span> 이다. 즉 로지스틱 회귀의 선형예측자는 바로 베르누이 지수족의 자연모수이다. 반대로 <span class="math inline">\(\theta=\operatorname{sigmoid}(\eta)\)</span>이다.</p>
-</blockquote>
+<ul>
+<li><span class="math inline">\(\exp\{t(\theta)\tau(x^1)\}=\dfrac{\theta}{1-\theta}\)</span>, <span class="math inline">\(\ \exp\{t(\theta)\tau(x^0)\}=1\)</span></li>
+<li><span class="math inline">\(Z(\theta)=1+\dfrac{\theta}{1-\theta}=\dfrac{1}{1-\theta}\)</span></li>
+<li><span class="math inline">\(P_\theta(x^1)=(1-\theta)\dfrac{\theta}{1-\theta}=\theta\)</span></li>
+<li><span class="math inline">\(t\)</span>의 상은 실수 전체 <span class="math inline">\(\mathbb R\)</span> → 베르누이 분포를 <strong>비중복 선형 지수족</strong>으로 표현함</li>
+</ul>
+</div>
+</div>
+<div id="fig-natural-parameter-spaces" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-natural-parameter-spaces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig-natural-parameter-spaces.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-natural-parameter-spaces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.2: 두 지수족의 자연모수공간. (a) 베르누이의 2차원 과잉모수 표현: 원래 모수화 <span class="math inline">\(t(\theta)=(\ln\theta,\ln(1-\theta))\)</span>의 상은 곡선(파랑)이고, 각 점을 지나는 방향 <span class="math inline">\((1,1)\)</span>의 점선 위 모든 점은 같은 분포를 정의함. (b) 가우시안의 자연모수 <span class="math inline">\((\eta_1,\eta_2)=(\mu/\sigma^2,-1/(2\sigma^2))\)</span>: 정규화 가능한 영역은 <span class="math inline">\(\eta_2&lt;0\)</span>(음영). 점선은 평균이 같은 반직선, 점선 수평선은 분산이 같은 선.
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="학습 보충 — 로짓의 등장">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>학습 보충 — 로짓의 등장
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>베르누이 분포의 자연모수는 <span class="math inline">\(\eta=\log\dfrac{\theta}{1-\theta}\)</span> (로짓)</li>
+<li>역변환은 <span class="math inline">\(\theta=\operatorname{sigmoid}(\eta)=\dfrac{1}{1+e^{-\eta}}\)</span></li>
+<li>로지스틱 회귀의 선형예측자 <span class="math inline">\(\eta=\mathbf w^T\mathbf x\)</span>는 바로 베르누이 지수족의 자연모수임</li>
+</ul>
+</div>
+</div>
 </section>
 <section id="다항분포" class="level3" data-number="7.2.5">
 <h3 data-number="7.2.5" class="anchored" data-anchor-id="다항분포"><span class="header-section-number">7.2.5</span> 다항분포</h3>
-<blockquote class="blockquote">
-<p><strong>예제 - 다항분포의 선형 지수족 표현</strong><br>
-<span class="math inline">\(k\)</span>개의 값 <span class="math inline">\(x^1,\ldots,x^k\)</span>를 갖는 다항변수 <span class="math inline">\(X\)</span>를 생각하자. 기준범주 <span class="math inline">\(x^1\)</span>을 제외하고 다음 <span class="math inline">\((k-1)\)</span>차원 충분통계를 사용한다.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 다항분포의 선형 지수족 표현">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 다항분포의 선형 지수족 표현
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(k\)</span>개의 값 <span class="math inline">\(x^1,\ldots,x^k\)</span>를 갖는 다항변수 <span class="math inline">\(X\)</span>, 범주확률 <span class="math inline">\(\theta_1,\ldots,\theta_k\)</span></li>
+<li>기준범주 <span class="math inline">\(x^1\)</span>을 제외한 <span class="math inline">\((k-1)\)</span>차원 충분통계</li>
+</ul>
 <p><span class="math display">\[
-\tau(x)
-=
-\langle
-\mathbf1\{x=x^2\},\ldots,
-\mathbf1\{x=x^k\}
-\rangle.
+\tau(x)=\langle\mathbf1\{x=x^2\},\ldots,\mathbf1\{x=x^k\}\rangle
 \]</span></p>
-<p>원래 범주확률을 <span class="math inline">\(\theta_1,\ldots,\theta_k\)</span>라 하면 자연모수는</p>
+<ul>
+<li>자연모수</li>
+</ul>
 <p><span class="math display">\[
-t(\theta)
-=
-\left\langle
-\ln\frac{\theta_2}{\theta_1},\ldots,
-\ln\frac{\theta_k}{\theta_1}
-\right\rangle
+t(\theta)=\left\langle\ln\frac{\theta_2}{\theta_1},\ldots,\ln\frac{\theta_k}{\theta_1}\right\rangle,
+\qquad
+Z=1+\sum_{j=2}^{k}e^{\eta_j}=\frac{1}{\theta_1}
 \]</span></p>
-<p>로 둘 수 있다. 이 함수의 상은 <span class="math inline">\(\mathbb R^{k-1}\)</span> 전체이며, 따라서 다항분포도 비중복 선형 지수족으로 재모수화된다.</p>
-</blockquote>
-<p>이 예제들은 모두 선형 지수족이다. 모든 지수족이 선형인가라는 질문이 자연스럽게 생기지만, 그렇지는 않다. 뒤에서 베이즈 네트워크의 도덕화되지 않은 v-구조가 선형 지수족을 이루지 않는 예를 보게 된다.</p>
+<ul>
+<li>역변환은 소프트맥스: <span class="math inline">\(\theta_j=\dfrac{e^{\eta_j}}{1+\sum_{l\ge2}e^{\eta_l}}\)</span> (<span class="math inline">\(\eta_1=0\)</span>)</li>
+<li><span class="math inline">\(t\)</span>의 상은 <span class="math inline">\(\mathbb R^{k-1}\)</span> 전체 → 다항분포도 비중복 선형 지수족으로 재모수화됨</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>지금까지의 예는 모두 선형 지수족임</li>
+<li>모든 지수족이 선형인 것은 아님 → 뒤에서 베이즈 네트워크의 도덕화되지 않은 v-구조가 선형 지수족을 이루지 않는 예를 봄</li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="학습 보충 — 최대 엔트로피 원리와 지수족">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>학습 보충 — 최대 엔트로피 원리와 지수족
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>문제: 기대 충분통계가 주어진 값 <span class="math inline">\(\mathbb E_Q[\tau]=\mathbf s\)</span>가 되는 분포 중 엔트로피가 최대인 <span class="math inline">\(Q\)</span>는?</li>
+<li>라그랑주 함수: <span class="math inline">\(\mathcal L=-\sum_\xi Q(\xi)\ln Q(\xi)+\langle\boldsymbol\theta,\sum_\xi Q(\xi)\tau(\xi)-\mathbf s\rangle+\lambda\big(\sum_\xi Q(\xi)-1\big)\)</span></li>
+<li><span class="math inline">\(\partial\mathcal L/\partial Q(\xi)=-\ln Q(\xi)-1+\langle\boldsymbol\theta,\tau(\xi)\rangle+\lambda=0\)</span></li>
+<li>따라서 <span class="math inline">\(Q(\xi)\propto\exp\{\langle\boldsymbol\theta,\tau(\xi)\rangle\}\)</span> → 해는 항상 선형 지수족의 원소임</li>
+<li>지수족은 “충분통계의 기대값 외에는 아무것도 가정하지 않는” 분포족이라는 해석이 가능함</li>
+</ul>
+</div>
+</div>
 </section>
 </section>
 <section id="분해된-지수족" class="level2" data-number="7.3">
 <h2 data-number="7.3" class="anchored" data-anchor-id="분해된-지수족"><span class="header-section-number">7.3</span> 분해된 지수족</h2>
-<p>앞의 예들은 단변량 분포였다. 지수족 개념은 다변량 분포에도 그대로 확장된다. 사실 <span class="quarto-unresolved-ref">?sec-undirected-graphical-models에서</span> 정의한 로그선형 모형은 이미 선형 지수족의 예이다.</p>
-<p>로그선형 모형은</p>
+<ul>
+<li>지수족 개념은 다변량 분포에도 그대로 확장됨</li>
+<li><a href="03-undirected-graphical-models.html" class="quarto-xref"><span>장 3</span></a>의 로그선형 모형은 이미 선형 지수족의 예임</li>
+</ul>
 <p><span class="math display">\[
 P(X_1,\ldots,X_n)
 \propto
@@ -607,33 +891,50 @@ P(X_1,\ldots,X_n)
 \sum_{i=1}^k\theta_i f_i(D_i)
 \right\}
 \]</span></p>
-<p>의 형태이며, 각 특징 <span class="math inline">\(f_i\)</span>의 범위는 변수집합 <span class="math inline">\(D_i\)</span>이다. 이 분포는 충분통계 벡터</p>
-<p><span class="math display">\[
-\tau(\xi)
-=
-\langle f_1(d_1),\ldots,f_k(d_k)\rangle
-\]</span></p>
-<p>를 갖는 선형 지수족이다. 적절한 특징을 선택하면 임의의 고정된 이산 마르코프 네트워크 구조를 표현할 수 있으므로, 고정 구조의 이산 마르코프 네트워크 분포족은 선형 지수족이다.</p>
+<ul>
+<li>각 특징 <span class="math inline">\(f_i\)</span>의 범위는 변수집합 <span class="math inline">\(D_i\)</span></li>
+<li>충분통계 벡터: <span class="math inline">\(\tau(\xi)=\langle f_1(d_1),\ldots,f_k(d_k)\rangle\)</span></li>
+<li>적절한 특징(예: 각 클리크 할당의 지시함수)을 선택하면 임의의 고정된 이산 마르코프 네트워크 구조를 표현할 수 있음</li>
+<li>결론: 고정 구조의 이산 마르코프 네트워크 분포족은 선형 지수족임</li>
+</ul>
 <section id="곱-형태의-분포" class="level3" data-number="7.3.1">
 <h3 data-number="7.3.1" class="anchored" data-anchor-id="곱-형태의-분포"><span class="header-section-number">7.3.1</span> 곱 형태의 분포</h3>
-<p>곱으로 표현되는 분포는 지수족의 합성으로 이해할 수 있다.</p>
-<blockquote class="blockquote">
-<p><strong>정의 - 지수 인자족</strong><br>
-정규화되지 않은 <strong>지수 인자족(exponential factor family)</strong> <span class="math inline">\(\Phi\)</span>는 지수족과 마찬가지로 <span class="math inline">\(\tau,t,A,\Theta\)</span>로 정의된다. 이 분포족의 인자는</p>
+<ul>
+<li>곱으로 표현되는 분포는 지수족의 합성으로 이해할 수 있음</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="정의 — 지수 인자족">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>정의 — 지수 인자족
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>정규화되지 않은 <strong>지수 인자족(exponential factor family)</strong> <span class="math inline">\(\Phi\)</span>는 지수족과 마찬가지로 <span class="math inline">\(\tau,t,A,\Theta\)</span>로 정의됨</li>
+<li>인자</li>
+</ul>
 <p><span class="math display">\[
-\phi_\theta(\xi)
-=
-A(\xi)\exp\{\langle t(\theta),\tau(\xi)\rangle\}
+\phi_\theta(\xi)=A(\xi)\exp\{\langle t(\theta),\tau(\xi)\rangle\}
 \]</span></p>
-<p>로 주어진다.</p>
-</blockquote>
-<blockquote class="blockquote">
-<p><strong>정의 - 분포족의 합성</strong><br>
-<span class="math inline">\(\Phi_1,\ldots,\Phi_k\)</span>가 각각 <span class="math inline">\(\tau_i,t_i,A_i,\Theta_i\)</span>로 정의되는 지수 인자족이라 하자. 이들의 합성</p>
-<p><span class="math display">\[
-\Phi_1\times\Phi_2\times\cdots\times\Phi_k
-\]</span></p>
-<p>은 <span class="math inline">\(\theta=\theta_1\circ\cdots\circ\theta_k\in\Theta_1\times\cdots\times\Theta_k\)</span>로 모수화되며,</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="정의 — 분포족의 합성">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>정의 — 분포족의 합성
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(\Phi_1,\ldots,\Phi_k\)</span>가 각각 <span class="math inline">\(\tau_i,t_i,A_i,\Theta_i\)</span>로 정의되는 지수 인자족이라 함</li>
+<li>합성 <span class="math inline">\(\Phi_1\times\Phi_2\times\cdots\times\Phi_k\)</span>는 <span class="math inline">\(\theta=\theta_1\circ\cdots\circ\theta_k\in\Theta_1\times\cdots\times\Theta_k\)</span>로 모수화되며</li>
+</ul>
 <p><span class="math display">\[
 P_\theta(\xi)
 \propto
@@ -644,24 +945,42 @@ P_\theta(\xi)
 \sum_i\langle t_i(\theta_i),\tau_i(\xi)\rangle
 \right\}
 \]</span></p>
-<p>로 정의된다.</p>
-</blockquote>
-<p>이 정의에서 합성분포의 충분통계는 각 인자의 충분통계를 이어 붙인 벡터</p>
-<p><span class="math display">\[
-\tau(\xi)=\tau_1(\xi)\circ\cdots\circ\tau_k(\xi)
-\]</span></p>
-<p>이고 자연모수도</p>
-<p><span class="math display">\[
-t(\theta)=t_1(\theta_1)\circ\cdots\circ t_k(\theta_k)
-\]</span></p>
-<p>이다. 따라서 지수 인자들의 곱은 다시 지수족이며, 선형 지수 인자족들의 곱은 선형 지수족이다.</p>
+<p>로 정의됨 (<span class="math inline">\(\circ\)</span>는 벡터 이어붙이기)</p>
+</div>
+</div>
+<ul>
+<li>합성분포의 구성요소
+<ul>
+<li>충분통계: <span class="math inline">\(\tau(\xi)=\tau_1(\xi)\circ\cdots\circ\tau_k(\xi)\)</span></li>
+<li>자연모수: <span class="math inline">\(t(\theta)=t_1(\theta_1)\circ\cdots\circ t_k(\theta_k)\)</span></li>
+<li>근거: <span class="math inline">\(\sum_i\langle t_i,\tau_i\rangle=\langle t_1\circ\cdots\circ t_k,\ \tau_1\circ\cdots\circ\tau_k\rangle\)</span></li>
+</ul></li>
+<li>결론
+<ul>
+<li>지수 인자들의 곱은 다시 지수족임</li>
+<li>선형 지수 인자족들의 곱은 선형 지수족임</li>
+</ul></li>
+</ul>
 </section>
 <section id="베이즈-네트워크" class="level3" data-number="7.3.2">
 <h3 data-number="7.3.2" class="anchored" data-anchor-id="베이즈-네트워크"><span class="header-section-number">7.3.2</span> 베이즈 네트워크</h3>
-<p>각 CPD가 지수족으로 표현되면 그 곱인 베이즈 네트워크도 지수족을 이룬다. 먼저 여러 CPD가 지수 인자로 표현될 수 있음을 보자.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 표 형식 CPD의 지수 표현</strong><br>
-표 형식 CPD <span class="math inline">\(P(X\mid U)\)</span>를 생각하자. 각 CPD 셀에 대응하는 지시함수를 충분통계로 둔다.</p>
+<ul>
+<li>각 CPD가 지수족으로 표현되면 그 곱인 베이즈 네트워크도 지수족을 이룸</li>
+<li>먼저 여러 CPD가 지수 인자로 표현됨을 봄</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 표 형식 CPD의 지수 표현">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 표 형식 CPD의 지수 표현
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>표 CPD <span class="math inline">\(P(X\mid U)\)</span>의 각 셀에 대응하는 지시함수를 충분통계로 둠</li>
+</ul>
 <p><span class="math display">\[
 \tau_{P(X\mid U)}(\mathcal X)
 =
@@ -669,45 +988,59 @@ t(\theta)=t_1(\theta_1)\circ\cdots\circ t_k(\theta_k)
 \mathbf1\{X=x,U=u\}:
 x\in\operatorname{Val}(X),
 u\in\operatorname{Val}(U)
-\right\rangle.
-\]</span></p>
-<p>자연모수는</p>
-<p><span class="math display">\[
-t_{P(X\mid U)}(\theta)
-=
-\left\langle
-\ln P(x\mid u):x,u
 \right\rangle
 \]</span></p>
-<p>로 둔다. 한 할당 <span class="math inline">\((x,u)\)</span>에서 충분통계의 정확히 한 성분만 1이므로</p>
+<ul>
+<li>자연모수: <span class="math inline">\(t_{P(X\mid U)}(\theta)=\left\langle\ln P(x\mid u):x,u\right\rangle\)</span></li>
+<li>한 할당 <span class="math inline">\((x,u)\)</span>에서 충분통계의 정확히 한 성분만 1이므로</li>
+</ul>
 <p><span class="math display">\[
 P(x\mid u)
 =
 \exp\{\langle t_{P(X\mid U)}(\theta),
 \tau_{P(X\mid U)}(x,u)\rangle\}
 \]</span></p>
-<p>이다. 이 표현은 지수 인자 표현이지만 일반적으로 선형 지수 인자족은 아니다.</p>
-</blockquote>
-<p>모든 이산 CPD는 같은 방식으로 표현할 수 있다. 트리 CPD에서는 동일한 잎에 도달하는 부모 할당들이 같은 모수를 공유하므로 잎마다 하나의 특징을 두어 더 효율적인 표현을 만들 수 있다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 선형 가우시안 CPD의 지수 표현</strong><br>
-선형 가우시안 CPD</p>
-<p><span class="math display">\[
-X=\beta_0+\beta_1u_1+\cdots+\beta_ku_k+\epsilon,
-\qquad
-\epsilon\sim\mathcal N(0,\sigma^2)
-\]</span></p>
-<p>를 생각하자. 조건부밀도는</p>
+<ul>
+<li>지수 인자 표현이지만 일반적으로 선형 지수 인자족은 아님 (<span class="math inline">\(t\)</span>의 상이 <span class="math inline">\(\sum_xe^{\eta_{x,u}}=1\)</span>이라는 곡면에 제한됨)</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>모든 이산 CPD는 같은 방식으로 표현됨</li>
+<li>트리 CPD: 같은 잎에 도달하는 부모 할당들이 모수를 공유하므로 잎마다 하나의 특징을 두어 더 효율적인 표현을 만듦</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 선형 가우시안 CPD의 지수 표현">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 선형 가우시안 CPD의 지수 표현
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>선형 가우시안 CPD: <span class="math inline">\(X=\beta_0+\beta_1u_1+\cdots+\beta_ku_k+\epsilon\)</span>, <span class="math inline">\(\epsilon\sim\mathcal N(0,\sigma^2)\)</span></li>
+<li>조건부밀도</li>
+</ul>
 <p><span class="math display">\[
 P(x\mid u)
 =
 \frac{1}{\sqrt{2\pi}\sigma}
 \exp\left\{
 -\frac{1}{2\sigma^2}
-\left(x-(\beta_0+\beta_1u_1+\cdots+\beta_ku_k)\right)^2
-\right\}.
+\left(x-\beta_0-\textstyle\sum_j\beta_ju_j\right)^2
+\right\}
 \]</span></p>
-<p>제곱항을 전개하면 충분통계가 모든 변수의 1차 및 2차 적률로 구성됨을 알 수 있다.</p>
+<ul>
+<li>제곱항을 전개하면</li>
+</ul>
+<p><span class="math display">\[
+-\frac{1}{2\sigma^2}\Big(x^2-2\beta_0x-2\sum_j\beta_jxu_j+\beta_0^2+2\beta_0\sum_j\beta_ju_j+\sum_{j,l}\beta_j\beta_lu_ju_l\Big)
+\]</span></p>
+<ul>
+<li>충분통계는 모든 변수의 1차·2차 적률</li>
+</ul>
 <p><span class="math display">\[
 \tau_{P(X\mid U)}(\mathcal X)
 =
@@ -715,15 +1048,40 @@ P(x\mid u)
 1,x,u_1,\ldots,u_k,
 x^2,xu_1,\ldots,xu_k,
 u_1^2,u_1u_2,\ldots,u_k^2
-\rangle.
+\rangle
 \]</span></p>
-<p>자연모수는 이 각 항의 계수이다.</p>
-</blockquote>
-<p>지수 인자들의 곱이 지수족이므로, 지수형 CPD들의 곱으로 이루어진 베이즈 네트워크도 지수족을 정의한다. 그러나 마르코프 네트워크와 달리 베이즈 네트워크에서는 중요한 미묘함이 있다.</p>
-<p>앞에서 정의한 인자 합성에서는 각 인자의 개별 분할함수를 무시하고 전체 분포의 전역 분할함수로 정규화했다. 반면 베이즈 네트워크의 CPD는 각 부모 구성마다 반드시 국소적으로 합이 1이어야 한다. 체인 규칙을 사용해 CPD들을 곱하여 결합분포를 만들려면 각 CPD가 이미 조건부로 정규화되어 있어야 한다. 정규화되지 않은 지수 인자들의 단순한 곱으로는 일반적인 베이즈 네트워크를 만들 수 없다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 전역 정규화가 국소 정규화를 대신할 수 없는 이유</strong><br>
-이진변수의 네트워크 <span class="math inline">\(A\to B\)</span>를 생각하자. 베르누이의 기준범주 표현을 이용해</p>
+<ul>
+<li>자연모수는 각 항의 계수
+<ul>
+<li>예: <span class="math inline">\(x^2\)</span>의 계수 <span class="math inline">\(-\tfrac{1}{2\sigma^2}\)</span>, <span class="math inline">\(xu_j\)</span>의 계수 <span class="math inline">\(\tfrac{\beta_j}{\sigma^2}\)</span>, <span class="math inline">\(u_ju_l\)</span>(<span class="math inline">\(j\ne l\)</span>)의 계수 <span class="math inline">\(-\tfrac{\beta_j\beta_l}{\sigma^2}\)</span></li>
+<li>상수 성분 1의 계수 <span class="math inline">\(-\tfrac{\beta_0^2}{2\sigma^2}-\ln(\sqrt{2\pi}\sigma)\)</span>가 국소 정규화상수를 담음</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>지수 인자들의 곱이 지수족이므로, 지수형 CPD들의 곱인 베이즈 네트워크도 지수족을 정의함</li>
+<li>그러나 마르코프 네트워크와 달리 중요한 미묘함이 있음
+<ul>
+<li>인자 합성에서는 각 인자의 개별 분할함수를 무시하고 전역 분할함수로 정규화했음</li>
+<li>BN의 CPD는 각 부모 구성마다 반드시 <strong>국소적으로</strong> 합이 1이어야 함</li>
+<li>연쇄법칙으로 CPD를 곱해 결합분포를 만들려면 각 CPD가 이미 조건부로 정규화되어 있어야 함</li>
+<li>정규화되지 않은 지수 인자의 단순한 곱으로는 일반적인 BN을 만들 수 없음</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 전역 정규화가 국소 정규화를 대신할 수 없는 이유">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 전역 정규화가 국소 정규화를 대신할 수 없는 이유
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>이진 네트워크 <span class="math inline">\(A\to B\)</span>, 베르누이의 기준범주 표현을 이용함</li>
+</ul>
 <p><span class="math display">\[
 \tau(A,B)
 =
@@ -733,7 +1091,6 @@ u_1^2,u_1u_2,\ldots,u_k^2
 \mathbf1\{B=b^1,A=a^0\}
 \rangle
 \]</span></p>
-<p>로 두고,</p>
 <p><span class="math display">\[
 t(\theta)
 =
@@ -743,50 +1100,101 @@ t(\theta)
 \ln\frac{\theta_{b^1\mid a^0}}{\theta_{b^0\mid a^0}}
 \right\rangle
 \]</span></p>
-<p>로 구성했다고 하자. 그러면</p>
-<p><span class="math display">\[
-P_\theta(a^1,b^1)
-=
-\frac{1}{Z(\theta)}
-\frac{\theta_{a^1}\theta_{b^1\mid a^1}}
-{\theta_{a^0}\theta_{b^0\mid a^1}}.
-\]</span></p>
-<p>이 표현이 의도한 BN 모수와 일치하려면 <span class="math inline">\(Z(\theta)=1/(\theta_{a^0}\theta_{b^0\mid a^1})\)</span>이어야 한다. 그러나 <span class="math inline">\((a^0,b^0)\)</span>에 대해서는 <span class="math inline">\(Z(\theta)=1/(\theta_{a^0}\theta_{b^0\mid a^0})\)</span>가 필요하다. 두 값은 일반적으로 같지 않다. 따라서 하나의 전역 정규화상수는 서로 다른 부모 구성에서 필요한 국소 정규화상수를 동시에 대체할 수 없다.</p>
-</blockquote>
-<p>이 문제를 해결하려면 각 CPD의 지수표현에 정규화상수를 포함해야 한다. 충분통계에 항상 1인 성분을 추가하고, 자연모수의 대응 성분에 국소 분할함수의 로그를 넣으면 된다. 앞에서 제시한 선형 가우시안 표현이 사실상 이러한 방법을 사용한다.</p>
-<p>그렇다면 고정 구조의 베이즈 네트워크 분포족은 선형 지수족인가? 일반적으로 그렇지 않다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - v-구조와 비선형 지수족</strong><br>
-이진변수의 구조 <span class="math inline">\(A\to C\leftarrow B\)</span>를 생각하자. 일반적인 CPD를 표현하려면 <span class="math inline">\(P(C\mid A,B)\)</span>의 서로 다른 부모 구성에 대해 독립적으로 확률을 바꿀 수 있어야 한다. 예를 들어 다음 네 할당을 구별하는 충분통계가 필요하다.</p>
+<ul>
+<li>그러면 <span class="math inline">\(P_\theta(a^1,b^1)=\dfrac{1}{Z(\theta)}\dfrac{\theta_{a^1}\theta_{b^1\mid a^1}}{\theta_{a^0}\theta_{b^0\mid a^1}}\)</span></li>
+<li>의도한 BN 모수 <span class="math inline">\(\theta_{a^1}\theta_{b^1\mid a^1}\)</span>과 일치하려면 <span class="math inline">\(Z(\theta)=1/(\theta_{a^0}\theta_{b^0\mid a^1})\)</span></li>
+<li>그러나 <span class="math inline">\((a^0,b^0)\)</span>에서는 <span class="math inline">\(\exp\{\cdot\}=1\)</span>이므로 <span class="math inline">\(Z(\theta)=1/(\theta_{a^0}\theta_{b^0\mid a^0})\)</span>가 필요함</li>
+<li>두 값은 <span class="math inline">\(\theta_{b^0\mid a^1}\ne\theta_{b^0\mid a^0}\)</span>이면 다름 → 하나의 전역 정규화상수가 부모 구성별 국소 정규화상수를 동시에 대체할 수 없음</li>
+<li>수치 예: <span class="math inline">\(\theta_{a^1}=0.3\)</span>, <span class="math inline">\(\theta_{b^1\mid a^1}=0.8\)</span>, <span class="math inline">\(\theta_{b^1\mid a^0}=0.1\)</span>이면 필요한 <span class="math inline">\(Z\)</span>는 <span class="math inline">\(1/(0.7\times0.2)\approx7.14\)</span>와 <span class="math inline">\(1/(0.7\times0.9)\approx1.59\)</span></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>해결: 각 CPD의 지수표현에 정규화상수를 포함함
+<ul>
+<li>충분통계에 부모 구성별 지시함수(또는 항상 1인 성분)를 추가하고, 대응 자연모수 성분에 국소 로그분할함수의 음수를 넣음</li>
+<li>위 예에서는 <span class="math inline">\(\mathbf1\{A=a^1\}\)</span>의 계수에 <span class="math inline">\(\ln\theta_{b^0\mid a^1}-\ln\theta_{b^0\mid a^0}\)</span>를 더하면 됨</li>
+<li>앞의 선형 가우시안 표현의 상수 성분이 사실상 이 방법을 사용함</li>
+</ul></li>
+<li>그렇다면 고정 구조의 BN 분포족은 선형 지수족인가? → 일반적으로 아님</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — v-구조와 비선형 지수족">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — v-구조와 비선형 지수족
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>이진 구조 <span class="math inline">\(A\to C\leftarrow B\)</span></li>
+<li>일반적인 CPD <span class="math inline">\(P(C\mid A,B)\)</span>를 표현하려면 서로 다른 부모 구성에서 확률을 독립적으로 바꿀 수 있어야 함 → 다음 네 할당을 구별하는 충분통계가 필요함</li>
+</ul>
 <p><span class="math display">\[
 \xi_1=\langle a^1,b^1,c^1\rangle,
 \quad
 \xi_2=\langle a^1,b^0,c^1\rangle,
-\]</span></p>
-<p><span class="math display">\[
+\quad
 \xi_3=\langle a^0,b^1,c^1\rangle,
 \quad
-\xi_4=\langle a^0,b^0,c^1\rangle.
+\xi_4=\langle a^0,b^0,c^1\rangle
 \]</span></p>
-<p>네 할당의 확률을 서로 독립적으로 조절하려면 <span class="math inline">\(\tau(\xi_1),\ldots,\tau(\xi_4)\)</span>가 선형독립이어야 한다. 따라서 기준을 적절히 선택하면 이들을 각각의 할당에 대한 지시함수로 볼 수 있다. 유한공간에서는 자연모수의 모든 값이 정규화 가능하므로, 이러한 충분통계가 생성하는 선형 지수족은 사실상 <span class="math inline">\(\{A,B,C\}\)</span> 전체를 하나의 클리크로 갖는 마르코프 네트워크와 같다.</p>
-<p>그러나 이 선형 지수족에는 <span class="math inline">\(A\)</span>와 <span class="math inline">\(B\)</span>가 주변적으로 종속인 분포도 포함된다. 원래 베이즈 네트워크 구조는 <span class="math inline">\(A\perp B\)</span>를 요구하므로, 선형 지수족 전체는 원래 BN 분포족보다 더 크다.</p>
-</blockquote>
-<p>따라서 적절한 CPD를 가진 베이즈 네트워크는 지수족을 정의하지만, 일반적으로 선형 지수족은 아니다. 특히 네트워크가 <strong>부도덕성(immorality), 즉 v-구조</strong>를 포함하면 해당 분포족은 선형 지수족이 아니다.</p>
+<ul>
+<li>네 확률을 독립적으로 조절하려면 <span class="math inline">\(\tau(\xi_1),\ldots,\tau(\xi_4)\)</span>가 선형독립이어야 함 → 기준을 적절히 선택하면 각 할당의 지시함수로 볼 수 있음</li>
+<li>유한공간에서는 자연모수의 모든 값이 정규화 가능하므로, 이 충분통계가 생성하는 <strong>선형</strong> 지수족은 사실상 <span class="math inline">\(\{A,B,C\}\)</span> 전체를 하나의 클리크로 갖는 마르코프 네트워크와 같음</li>
+<li>이 선형 지수족에는 <span class="math inline">\(A\)</span>와 <span class="math inline">\(B\)</span>가 주변적으로 종속인 분포도 포함됨</li>
+<li>원래 BN 구조는 <span class="math inline">\(A\perp B\)</span>를 요구함 → 선형 지수족 전체는 원래 BN 분포족보다 더 큼</li>
+<li>즉 BN 분포족은 그 선형 지수족 안의 곡면 <span class="math inline">\(\{P(a,b)=P(a)P(b)\}\)</span>에 해당함 (곡선 지수족)</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>결론
+<ul>
+<li>적절한 CPD를 가진 BN은 지수족을 정의하지만 일반적으로 선형 지수족은 아님</li>
+<li>특히 네트워크가 <strong>부도덕성(immorality), 즉 v-구조</strong>를 포함하면 해당 분포족은 선형 지수족이 아님</li>
+<li>부도덕성이 없는 BN은 골격이 코달 그래프인 마르코프 네트워크와 I-동치이며, 양의 분포에 한해 같은 분포족이므로 선형 지수족임</li>
+</ul></li>
+</ul>
 </section>
 </section>
 <section id="엔트로피와-상대-엔트로피" class="level2" data-number="7.4">
 <h2 data-number="7.4" class="anchored" data-anchor-id="엔트로피와-상대-엔트로피"><span class="header-section-number">7.4</span> 엔트로피와 상대 엔트로피</h2>
-<p>이제 분해형 표현과 지수족 표현의 결과를 살펴본다. 여기서 얻는 공식들은 이후 장의 추론과 학습에 반복적으로 사용된다.</p>
+<ul>
+<li>분해형 표현과 지수족 표현의 결과를 살펴봄 → 이후 장의 추론과 학습에 반복적으로 사용되는 공식들</li>
+</ul>
 <section id="엔트로피" class="level3" data-number="7.4.1">
 <h3 data-number="7.4.1" class="anchored" data-anchor-id="엔트로피"><span class="header-section-number">7.4.1</span> 엔트로피</h3>
-<p>분포의 엔트로피는 분포가 얼마나 확률적으로 불확실하거나 잡음이 많은지를 측정한다. 낮은 엔트로피는 대부분의 질량이 소수의 할당에 집중되어 있음을 의미하고, 높은 엔트로피는 질량이 더 균등하게 퍼져 있음을 의미한다. 정보이론적으로는 그 분포에서 발생한 표본을 평균적으로 부호화하는 데 필요한 비트 수와 관련된다.</p>
-<p>여러 문제에서 주어진 분포의 엔트로피를 계산해야 한다. 또한 특정 제약 아래에서 엔트로피를 최대화하는 분포를 선택해야 하는 경우도 있다. 지수족의 구조를 이용하면 엔트로피를 효율적으로 기술할 수 있다.</p>
+<ul>
+<li>분포의 <strong>엔트로피</strong>: 분포가 얼마나 불확실하거나 잡음이 많은지를 측정함</li>
+</ul>
+<p><span class="math display">\[
+H_P(\mathcal X)=-\sum_\xi P(\xi)\ln P(\xi)=\mathbb E_P[-\ln P(\mathcal X)]
+\]</span></p>
+<ul>
+<li>낮은 엔트로피: 대부분의 질량이 소수의 할당에 집중됨</li>
+<li>높은 엔트로피: 질량이 균등하게 퍼짐</li>
+<li>정보이론적 의미: 그 분포의 표본을 평균적으로 부호화하는 데 필요한 비트(밑 2) 수</li>
+<li>엔트로피를 계산하거나 제약 아래에서 엔트로피를 최대화해야 하는 문제가 많음 → 지수족 구조로 효율적으로 기술할 수 있음</li>
+</ul>
 <section id="지수모형의-엔트로피" class="level4" data-number="7.4.1.1">
 <h4 data-number="7.4.1.1" class="anchored" data-anchor-id="지수모형의-엔트로피"><span class="header-section-number">7.4.1.1</span> 지수모형의 엔트로피</h4>
-<blockquote class="blockquote">
-<p><strong>정리 - 지수족 분포의 엔트로피</strong><br>
-<span class="math inline">\(P_\theta\)</span>가 충분통계 <span class="math inline">\(\tau\)</span>와 자연모수 함수 <span class="math inline">\(t\)</span>로 정의된 지수족의 분포라면,</p>
-<p><span class="math display">\[
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 지수족 분포의 엔트로피">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 지수족 분포의 엔트로피
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P_\theta\)</span>가 충분통계 <span class="math inline">\(\tau\)</span>, 자연모수 함수 <span class="math inline">\(t\)</span>로 정의된 지수족의 분포이면</li>
+</ul>
+<p><span id="eq-entropy-expfam"><span class="math display">\[
 H_{P_\theta}(\mathcal X)
 =
 \ln Z(\theta)
@@ -794,165 +1202,342 @@ H_{P_\theta}(\mathcal X)
 \left\langle
 \mathbb E_{P_\theta}[\tau(\mathcal X)],
 t(\theta)
-\right\rangle.
-\]</span></p>
-</blockquote>
-<p>이 식에서 엔트로피는 두 항의 차이로 분해된다. 첫째는 분할함수의 로그이고, 둘째는 충분통계의 기대값과 자연모수의 내적이다. 모든 결합할당을 직접 열거하는 대신 충분통계의 기대값만 알면 된다는 점이 중요하다. 이는 지수족에서 반복해서 나타나는 핵심 주제이다.</p>
-<blockquote class="blockquote">
-<p><strong>증명 아이디어</strong><br>
-지수족의 로그밀도 <span class="math display">\[
-\log P_\theta(\xi)
-=-\log Z(\theta)+\log A(\xi)+\langle t(\theta),\tau(\xi)\rangle
-\]</span> 를 <span class="math inline">\(H=-\mathbb E\log P\)</span>에 대입한다. <span class="math inline">\(A\)</span>가 상수인 경우 정리의 형태가 바로 얻어진다. <span class="math inline">\(A\)</span>가 비상수라면 <span class="math inline">\(-\mathbb E\log A(X)\)</span> 항이 추가된다.</p>
-</blockquote>
-<blockquote class="blockquote">
-<p><strong>예제 - 가우시안 엔트로피</strong><br>
-<span class="math inline">\(X\sim\mathcal N(\mu,\sigma^2)\)</span>를 앞에서 제시한 가우시안 지수족으로 표현하자. 가우시안의 충분통계, 자연모수와 분할함수를 지수족 엔트로피 공식에 대입하면</p>
+\right\rangle
+\tag{7.5}\]</span></span></p>
+<ul>
+<li>증명
+<ul>
+<li>로그밀도: <span class="math inline">\(\ln P_\theta(\xi)=-\ln Z(\theta)+\ln A(\xi)+\langle t(\theta),\tau(\xi)\rangle\)</span></li>
+<li><span class="math inline">\(H=-\mathbb E\ln P_\theta=\ln Z(\theta)-\langle t(\theta),\mathbb E[\tau]\rangle-\mathbb E[\ln A]\)</span></li>
+<li><span class="math inline">\(A\)</span>가 상수 1이면 마지막 항이 사라져 정리의 형태가 됨 (<span class="math inline">\(A\)</span>가 비상수이면 <span class="math inline">\(-\mathbb E_{P_\theta}[\ln A(\mathcal X)]\)</span>가 추가됨)</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>엔트로피 = (로그분할함수) − (기대 충분통계와 자연모수의 내적)</li>
+<li>모든 결합할당을 열거하지 않고 <strong>충분통계의 기대값</strong>만 알면 됨 → 지수족에서 반복해서 나타나는 핵심 주제</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 가우시안 엔트로피">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 가우시안 엔트로피
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(X\sim\mathcal N(\mu,\sigma^2)\)</span>의 지수족 표현을 <a href="#eq-entropy-expfam" class="quarto-xref">식&nbsp;<span>7.5</span></a>에 대입함</li>
+</ul>
 <p><span class="math display">\[
 H_P(X)
 =
 \frac12\ln(2\pi\sigma^2)
 +\frac{\mu^2}{2\sigma^2}
 -\frac{\mu}{\sigma^2}\mathbb E_P[X]
-+\frac{1}{2\sigma^2}\mathbb E_P[X^2].
++\frac{1}{2\sigma^2}\mathbb E_P[X^2]
 \]</span></p>
-<p><span class="math inline">\(\mathbb E_P[X]=\mu\)</span>, <span class="math inline">\(\mathbb E_P[X^2]=\sigma^2+\mu^2\)</span>를 사용하면</p>
+<ul>
+<li><span class="math inline">\(\mathbb E_P[X]=\mu\)</span>, <span class="math inline">\(\mathbb E_P[X^2]=\sigma^2+\mu^2\)</span>를 대입하면</li>
+</ul>
 <p><span class="math display">\[
-H_P(X)
-=
-\frac12\ln(2\pi e\sigma^2)
+H_P(X)=\frac12\ln(2\pi\sigma^2)+\frac{\mu^2}{2\sigma^2}-\frac{\mu^2}{\sigma^2}+\frac{\sigma^2+\mu^2}{2\sigma^2}
+=\frac12\ln(2\pi\sigma^2)+\frac12
+=\frac12\ln(2\pi e\sigma^2)
 \]</span></p>
-<p>을 얻는다.</p>
-</blockquote>
-<p>지수족 엔트로피 공식은 마르코프 네트워크의 엔트로피에 직접 적용할 수 있다.</p>
-<blockquote class="blockquote">
-<p><strong>명제 - 마르코프 네트워크의 엔트로피</strong><br>
-<span class="math display">\[
-P(\mathcal X)=\frac{1}{Z}\prod_k\phi_k(D_k)
-\]</span> 가 마르코프 네트워크라면</p>
-<p><span class="math display">\[
+<ul>
+<li>평균과 무관하고 분산에만 의존함 (예: <span class="math inline">\(\mu=1.3\)</span>, <span class="math inline">\(\sigma^2=2\)</span>이면 공식과 닫힌형이 모두 1.7655)</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>지수족 엔트로피 공식은 마르코프 네트워크에 직접 적용됨</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="명제 — 마르코프 네트워크의 엔트로피">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>명제 — 마르코프 네트워크의 엔트로피
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P(\mathcal X)=\dfrac{1}{Z}\prod_k\phi_k(D_k)\)</span>가 마르코프 네트워크이면</li>
+</ul>
+<p><span id="eq-mn-entropy"><span class="math display">\[
 H_P(\mathcal X)
 =
 \ln Z+
-\sum_k\mathbb E_P[-\ln\phi_k(D_k)].
+\sum_k\mathbb E_P[-\ln\phi_k(D_k)]
+\tag{7.6}\]</span></span></p>
+<ul>
+<li>증명: <span class="math inline">\(-\ln P(\xi)=\ln Z-\sum_k\ln\phi_k(d_k)\)</span>의 기대값을 취함</li>
+<li><span class="math inline">\(\mathbb E_P[-\ln\phi_k(D_k)]=\sum_{d_k}P(d_k)(-\ln\phi_k(d_k))\)</span>는 <strong>범위 <span class="math inline">\(D_k\)</span>의 주변분포</strong>만 있으면 계산됨</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 두 퍼텐셜을 가진 마르코프 네트워크">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 두 퍼텐셜을 가진 마르코프 네트워크
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>퍼텐셜(<a href="#tbl-two-potentials" class="quarto-xref">표&nbsp;<span>7.2</span></a>)</li>
+</ul>
+<div id="tbl-two-potentials" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-two-potentials-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;7.2: 두 퍼텐셜의 값
+</figcaption>
+<div aria-describedby="tbl-two-potentials-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\((A,B)\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\beta_1\)</span></th>
+<th></th>
+<th><span class="math inline">\((B,C)\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\beta_2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\((a^0,b^0)\)</span></td>
+<td style="text-align: right;">2</td>
+<td></td>
+<td><span class="math inline">\((b^0,c^0)\)</span></td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((a^0,b^1)\)</span></td>
+<td style="text-align: right;">1</td>
+<td></td>
+<td><span class="math inline">\((b^0,c^1)\)</span></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\((a^1,b^0)\)</span></td>
+<td style="text-align: right;">1</td>
+<td></td>
+<td><span class="math inline">\((b^1,c^0)\)</span></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((a^1,b^1)\)</span></td>
+<td style="text-align: right;">5</td>
+<td></td>
+<td><span class="math inline">\((b^1,c^1)\)</span></td>
+<td style="text-align: right;">0.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li>분할함수: <span class="math inline">\(B\)</span>로 나누어 합하면</li>
+</ul>
+<p><span class="math display">\[
+Z=\Big(\sum_a\beta_1(a,b^0)\Big)\Big(\sum_c\beta_2(b^0,c)\Big)+\Big(\sum_a\beta_1(a,b^1)\Big)\Big(\sum_c\beta_2(b^1,c)\Big)=3\times7+6\times1.5=30
 \]</span></p>
-</blockquote>
-<p><strong>예제 - 두 퍼텐셜을 가진 마르코프 네트워크</strong><br>
-두 퍼텐셜 <span class="math inline">\(\beta_1(A,B)\)</span>와 <span class="math inline">\(\beta_2(B,C)\)</span>를 갖는 간단한 마르코프 네트워크를 생각하자.</p>
-<p>퍼텐셜 <span class="math inline">\(\beta_1(A,B)\)</span>는 다음 값을 갖는다.</p>
 <ul>
-<li><span class="math inline">\(\beta_1(a^0,b^0)=2\)</span></li>
-<li><span class="math inline">\(\beta_1(a^0,b^1)=1\)</span></li>
-<li><span class="math inline">\(\beta_1(a^1,b^0)=1\)</span></li>
-<li><span class="math inline">\(\beta_1(a^1,b^1)=5\)</span></li>
-</ul>
-<p>퍼텐셜 <span class="math inline">\(\beta_2(B,C)\)</span>는 다음 값을 갖는다.</p>
+<li>주변분포 (정확한 값)
 <ul>
-<li><span class="math inline">\(\beta_2(b^0,c^0)=6\)</span></li>
-<li><span class="math inline">\(\beta_2(b^0,c^1)=1\)</span></li>
-<li><span class="math inline">\(\beta_2(b^1,c^0)=1\)</span></li>
-<li><span class="math inline">\(\beta_2(b^1,c^1)=0.5\)</span></li>
+<li><span class="math inline">\(P(a^0,b^0)=14/30\approx0.467\)</span>, <span class="math inline">\(P(a^0,b^1)=1.5/30=0.05\)</span>, <span class="math inline">\(P(a^1,b^0)=7/30\approx0.233\)</span>, <span class="math inline">\(P(a^1,b^1)=7.5/30=0.25\)</span></li>
+<li><span class="math inline">\(P(b^0,c^0)=18/30=0.60\)</span>, <span class="math inline">\(P(b^0,c^1)=3/30=0.10\)</span>, <span class="math inline">\(P(b^1,c^0)=6/30=0.20\)</span>, <span class="math inline">\(P(b^1,c^1)=3/30=0.10\)</span></li>
+</ul></li>
+<li><a href="#eq-mn-entropy" class="quarto-xref">식&nbsp;<span>7.6</span></a>에 대입 (<span class="math inline">\(\ln1=0\)</span>인 항은 생략)</li>
 </ul>
-<p>간단한 계산으로 <span class="math inline">\(Z=30\)</span>을 얻으며, 관련 주변분포는 다음과 같다.</p>
-<ul>
-<li><span class="math inline">\(P(a^0,b^0)=0.47\)</span>, <span class="math inline">\(P(a^0,b^1)=0.05\)</span></li>
-<li><span class="math inline">\(P(a^1,b^0)=0.23\)</span>, <span class="math inline">\(P(a^1,b^1)=0.25\)</span></li>
-<li><span class="math inline">\(P(b^0,c^0)=0.60\)</span>, <span class="math inline">\(P(b^0,c^1)=0.10\)</span></li>
-<li><span class="math inline">\(P(b^1,c^0)=0.20\)</span>, <span class="math inline">\(P(b^1,c^1)=0.10\)</span></li>
-</ul>
-<p>마르코프 네트워크 엔트로피 공식을 이용하면 먼저</p>
 <p><span class="math display">\[
 H_P(A,B,C)
-=
-\ln Z+\mathbb E_P[-\ln\beta_1(A,B)]
-+\mathbb E_P[-\ln\beta_2(B,C)]
-\]</span></p>
-<p>이고, 수치를 대입하면</p>
-<p><span class="math display">\[
-H_P(A,B,C)
-=
-3.4012-0.47(0.69)-0.05(0)-0.23(0)-0.25(1.60)
+=\ln30-0.467\ln2-0.25\ln5-0.60\ln6-0.10\ln0.5
 \]</span></p>
 <p><span class="math display">\[
-\qquad-0.60(1.79)-0.10(0)-0.20(0)-0.10(-0.69)
-=1.670.
+=3.4012-0.3235-0.4024-1.0751+0.0693\approx1.670
 \]</span></p>
-<p>이 작은 예에서는 직접 모든 결합할당을 합산하는 것과 항의 수가 비슷하다. 그러나 큰 네트워크에서는 결합할당 수가 지수적으로 증가하는 반면 각 퍼텐셜의 범위는 보통 작다. 따라서 분해식은 훨씬 유리하다.</p>
-<p>다만 이 엔트로피 공식을 사용하려면 전역 분할함수 <span class="math inline">\(Z\)</span>와 각 퍼텐셜 범위의 주변분포를 계산해야 한다. 이는 전역 추론 문제이며, 특정한 네트워크 구조에서만 효율적으로 계산된다.</p>
-<p><span class="math inline">\(\mathbb E_P[-\ln\beta_k(D_k)]\)</span>는 엔트로피와 비슷해 보이지만, 일반적으로 <span class="math inline">\(D_k\)</span>의 주변분포가 퍼텐셜 <span class="math inline">\(\beta_k\)</span> 자체와 같지 않으므로 실제 엔트로피는 아니다. <span class="math inline">\(\ln Z\)</span>가 이 불일치를 보정하는 역할을 한다. 예를 들어 퍼텐셜의 모든 값을 상수 <span class="math inline">\(c\)</span>배하면 해당 기대항은 <span class="math inline">\(\ln c\)</span>만큼 감소하지만 <span class="math inline">\(\ln Z\)</span>가 같은 만큼 증가하여 전체 엔트로피는 변하지 않는다.</p>
+<ul>
+<li>검산: 8개 결합할당을 직접 열거한 엔트로피도 1.6696으로 일치함</li>
+<li>이 작은 예에서는 직접 열거와 항의 수가 비슷하지만, 큰 네트워크에서는 결합할당 수가 지수적으로 늘고 퍼텐셜 범위는 작으므로 분해식이 훨씬 유리함</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>주의할 점
+<ul>
+<li>이 공식을 쓰려면 전역 분할함수 <span class="math inline">\(Z\)</span>와 각 퍼텐셜 범위의 주변분포가 필요함 → 전역 추론 문제이며 특정 구조에서만 효율적임</li>
+<li><span class="math inline">\(\mathbb E_P[-\ln\beta_k(D_k)]\)</span>는 엔트로피처럼 보이지만 <span class="math inline">\(D_k\)</span>의 주변분포가 <span class="math inline">\(\beta_k\)</span> 자체와 같지 않으므로 실제 엔트로피가 아님</li>
+<li><span class="math inline">\(\ln Z\)</span>가 이 불일치를 보정함: 퍼텐셜을 상수 <span class="math inline">\(c\)</span>배하면 기대항은 <span class="math inline">\(\ln c\)</span>만큼 감소하고 <span class="math inline">\(\ln Z\)</span>는 <span class="math inline">\(\ln c\)</span>만큼 증가 → 전체 엔트로피 불변</li>
+</ul></li>
+</ul>
 </section>
 <section id="베이즈-네트워크의-엔트로피" class="level4" data-number="7.4.1.2">
 <h4 data-number="7.4.1.2" class="anchored" data-anchor-id="베이즈-네트워크의-엔트로피"><span class="header-section-number">7.4.1.2</span> 베이즈 네트워크의 엔트로피</h4>
-<p>베이즈 네트워크는 각 CPD가 국소적으로 정규화되어 전체 분할함수가 1이므로 엔트로피 분해가 더 간단하다.</p>
-<blockquote class="blockquote">
-<p><strong>정리 - 베이즈 네트워크 엔트로피의 분해</strong><br>
-<span class="math display">\[
-P(\mathcal X)=\prod_iP(X_i\mid\operatorname{Pa}_i^G)
-\]</span> 가 그래프 <span class="math inline">\(G\)</span>와 일치하는 베이즈 네트워크 분포라면</p>
-<p><span class="math display">\[
+<ul>
+<li>BN은 각 CPD가 국소적으로 정규화되어 전체 분할함수가 1이므로 분해가 더 간단함</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 베이즈 네트워크 엔트로피의 분해">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 베이즈 네트워크 엔트로피의 분해
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P(\mathcal X)=\prod_iP(X_i\mid\operatorname{Pa}_i^G)\)</span>이면</li>
+</ul>
+<p><span id="eq-bn-entropy"><span class="math display">\[
 H_P(\mathcal X)
 =
-\sum_i H_P(X_i\mid\operatorname{Pa}_i^G).
-\]</span></p>
-</blockquote>
-<p><strong>증명</strong></p>
+\sum_i H_P(X_i\mid\operatorname{Pa}_i^G)
+\tag{7.7}\]</span></span></p>
+<ul>
+<li>증명</li>
+</ul>
 <p><span class="math display">\[
-H_P(\mathcal X)=\mathbb E_P[-\ln P(\mathcal X)].
-\]</span></p>
-<p><span class="math display">\[
-H_P(\mathcal X)
-=\mathbb E_P\left[-\sum_i\ln P(X_i\mid\operatorname{Pa}_i^G)\right].
-\]</span></p>
-<p><span class="math display">\[
-H_P(\mathcal X)
+H_P(\mathcal X)=\mathbb E_P[-\ln P(\mathcal X)]
+=\mathbb E_P\Big[-\sum_i\ln P(X_i\mid\operatorname{Pa}_i^G)\Big]
 =\sum_i\mathbb E_P[-\ln P(X_i\mid\operatorname{Pa}_i^G)]
-=\sum_i H_P(X_i\mid\operatorname{Pa}_i^G).
+=\sum_i H_P(X_i\mid\operatorname{Pa}_i^G)
 \]</span></p>
-<p>이 결과는 BN의 엔트로피가 CPD들에서 바로 읽히는 것처럼 보이게 한다. 그러나 조건부 엔트로피는</p>
+</div>
+</div>
+<ul>
+<li>엔트로피가 CPD들에서 바로 읽히는 것처럼 보이지만 조건부 엔트로피는 가중평균임</li>
+</ul>
 <p><span class="math display">\[
 H_P(X_i\mid\operatorname{Pa}_i^G)
 =
-\sum_{pa_i^G}P(pa_i^G)
+\sum_{pa_i^G}P(pa_i^G)\,
 H_P(X_i\mid pa_i^G)
 \]</span></p>
-<p>라는 가중평균이다. 각 <span class="math inline">\(H_P(X_i\mid pa_i^G)\)</span>는 CPD만으로 계산할 수 있지만, 가중치 <span class="math inline">\(P(pa_i^G)\)</span>는 상위 네트워크 전체의 주변분포에 의존한다. 따라서 전체 엔트로피 계산에는 확률추론이 필요하다.</p>
-<p>국소 정보만으로도 전체 엔트로피의 경계를 얻을 수 있다.</p>
-<blockquote class="blockquote">
-<p><strong>명제 - 베이즈 네트워크 엔트로피의 상하한</strong><br>
-<span class="math display">\[
-P(\mathcal X)=\prod_iP(X_i\mid\operatorname{Pa}_i^G)
-\]</span> 라면</p>
+<ul>
+<li>각 <span class="math inline">\(H_P(X_i\mid pa_i^G)\)</span>는 CPD만으로 계산 가능함</li>
+<li>가중치 <span class="math inline">\(P(pa_i^G)\)</span>는 상위 네트워크 전체의 주변분포에 의존 → 전체 엔트로피 계산에는 확률추론이 필요함</li>
+<li>국소 정보만으로 경계를 얻을 수 있음</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="명제 — 베이즈 네트워크 엔트로피의 상하한">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>명제 — 베이즈 네트워크 엔트로피의 상하한
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P(\mathcal X)=\prod_iP(X_i\mid\operatorname{Pa}_i^G)\)</span>이면</li>
+</ul>
 <p><span class="math display">\[
 \sum_i\min_{pa_i^G}H_P(X_i\mid pa_i^G)
 \le
 H_P(\mathcal X)
 \le
-\sum_i\max_{pa_i^G}H_P(X_i\mid pa_i^G).
+\sum_i\max_{pa_i^G}H_P(X_i\mid pa_i^G)
 \]</span></p>
-</blockquote>
-<p>모든 CPD가 거의 결정적이라면 모든 조건부 엔트로피가 작으므로 전체 엔트로피도 작다. 반대로 모든 CPD가 높은 불확실성을 갖는다면 전체 엔트로피도 크다.</p>
+<ul>
+<li>증명: 가중평균은 최소값과 최대값 사이에 있으므로 <a href="#eq-bn-entropy" class="quarto-xref">식&nbsp;<span>7.7</span></a>의 각 항에 적용함</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 두 변수 BN의 엔트로피와 상하한">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 두 변수 BN의 엔트로피와 상하한
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(A\to B\)</span>, <span class="math inline">\(P(a^1)=0.3\)</span>, <span class="math inline">\(P(b^1\mid a^0)=0.1\)</span>, <span class="math inline">\(P(b^1\mid a^1)=0.8\)</span> (자연로그, 단위 nat)
+<ul>
+<li><span class="math inline">\(H(A)=H_b(0.3)=0.611\)</span></li>
+<li><span class="math inline">\(H(B\mid a^0)=H_b(0.1)=0.325\)</span>, <span class="math inline">\(H(B\mid a^1)=H_b(0.8)=0.500\)</span></li>
+<li><span class="math inline">\(H(B\mid A)=0.7\times0.325+0.3\times0.500=0.378\)</span></li>
+</ul></li>
+<li>전체: <span class="math inline">\(H(A,B)=0.611+0.378=0.989\)</span> (결합분포 직접 계산과 일치)</li>
+<li>상하한: <span class="math inline">\(0.611+0.325=0.936\le0.989\le0.611+0.500=1.111\)</span></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>해석: 모든 CPD가 거의 결정적이면 전체 엔트로피가 작고, 모든 CPD가 불확실하면 전체 엔트로피가 큼</li>
+</ul>
 </section>
 </section>
 <section id="상대-엔트로피" class="level3" data-number="7.4.2">
 <h3 data-number="7.4.2" class="anchored" data-anchor-id="상대-엔트로피"><span class="header-section-number">7.4.2</span> 상대 엔트로피</h3>
-<p>두 분포 사이의 <strong>상대 엔트로피(relative entropy)</strong> 또는 KL 발산은 이후 장에서 핵심적인 거리 척도로 사용된다. 일반적인 분포 <span class="math inline">\(Q\)</span>와 지수족의 분포 <span class="math inline">\(P_\theta\)</span> 사이의 상대 엔트로피는 지수족 구조를 이용해 단순화할 수 있다.</p>
-<blockquote class="blockquote">
-<p><strong>정리 - 임의 분포와 지수족 분포 사이의 KL 발산</strong><br>
-<span class="math inline">\(Q\)</span>가 임의의 분포이고 <span class="math inline">\(P_\theta\)</span>가 충분통계 <span class="math inline">\(\tau\)</span>와 자연모수 함수 <span class="math inline">\(t\)</span>로 정의된 지수족의 분포라면,</p>
+<ul>
+<li>두 분포 사이의 <strong>상대 엔트로피(relative entropy)</strong>, 즉 KL 발산</li>
+</ul>
 <p><span class="math display">\[
+D(Q\Vert P)=\sum_\xi Q(\xi)\ln\frac{Q(\xi)}{P(\xi)}\ \ge0,
+\qquad
+D(Q\Vert P)=0\Leftrightarrow Q=P
+\]</span></p>
+<ul>
+<li>이후 장의 핵심 거리 척도이지만 대칭이 아님: 일반적으로 <span class="math inline">\(D(Q\Vert P)\ne D(P\Vert Q)\)</span></li>
+<li>임의의 분포 <span class="math inline">\(Q\)</span>와 지수족 분포 <span class="math inline">\(P_\theta\)</span> 사이의 KL 발산은 지수족 구조로 단순화됨</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 임의 분포와 지수족 분포 사이의 KL 발산">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 임의 분포와 지수족 분포 사이의 KL 발산
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(Q\)</span>가 임의의 분포, <span class="math inline">\(P_\theta\)</span>가 충분통계 <span class="math inline">\(\tau\)</span>·자연모수 함수 <span class="math inline">\(t\)</span>의 지수족 분포(<span class="math inline">\(A\)</span> 상수)이면</li>
+</ul>
+<p><span id="eq-kl-general"><span class="math display">\[
 D(Q\Vert P_\theta)
 =
 -H_Q(\mathcal X)
 -\langle\mathbb E_Q[\tau(\mathcal X)],t(\theta)\rangle
-+\ln Z(\theta).
-\]</span></p>
-</blockquote>
-<p>이 식에서도 핵심적인 양은 <span class="math inline">\(Q\)</span> 아래의 충분통계 기대값과 <span class="math inline">\(P_\theta\)</span>의 분할함수이다.</p>
-<p>두 분포가 같은 지수족에 속하면 더 단순해진다.</p>
-<blockquote class="blockquote">
-<p><strong>정리 - 동일 지수족 내부의 KL 발산</strong><br>
-같은 지수족의 두 분포 <span class="math inline">\(P_{\theta_1}\)</span>과 <span class="math inline">\(P_{\theta_2}\)</span>에 대해</p>
-<p><span class="math display">\[
++\ln Z(\theta)
+\tag{7.8}\]</span></span></p>
+<ul>
+<li>증명: <span class="math inline">\(D(Q\Vert P_\theta)=\mathbb E_Q[\ln Q]-\mathbb E_Q[\ln P_\theta]\)</span>에 <span class="math inline">\(\ln P_\theta=\langle t(\theta),\tau\rangle-\ln Z(\theta)\)</span>를 대입함</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>핵심 양: <span class="math inline">\(Q\)</span> 아래의 충분통계 기대값과 <span class="math inline">\(P_\theta\)</span>의 분할함수</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 동일 지수족 내부의 KL 발산">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 동일 지수족 내부의 KL 발산
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>같은 지수족의 두 분포 <span class="math inline">\(P_{\theta_1}\)</span>, <span class="math inline">\(P_{\theta_2}\)</span>에 대해</li>
+</ul>
+<p><span id="eq-kl-same"><span class="math display">\[
 D(P_{\theta_1}\Vert P_{\theta_2})
 =
 \left\langle
@@ -960,362 +1545,625 @@ D(P_{\theta_1}\Vert P_{\theta_2})
 t(\theta_1)-t(\theta_2)
 \right\rangle
 -
-\ln\frac{Z(\theta_1)}{Z(\theta_2)}.
-\]</span></p>
-</blockquote>
-<p><strong>증명</strong><br>
-임의 분포와 지수족 분포 사이의 KL 발산 식에 지수족 엔트로피 공식을 대입하면 된다.</p>
-<p>베이즈 네트워크에서는 분할함수가 1이므로 상대 엔트로피도 국소항으로 분해된다.</p>
-<blockquote class="blockquote">
-<p><strong>정리 - 베이즈 네트워크의 상대 엔트로피</strong><br>
-<span class="math inline">\(P\)</span>가 그래프 <span class="math inline">\(G\)</span>와 일치하는 베이즈 네트워크 분포라면,</p>
+\ln\frac{Z(\theta_1)}{Z(\theta_2)}
+\tag{7.9}\]</span></span></p>
+<ul>
+<li>증명: <a href="#eq-kl-general" class="quarto-xref">식&nbsp;<span>7.8</span></a>에서 <span class="math inline">\(Q=P_{\theta_1}\)</span>로 두고 <span class="math inline">\(-H_{P_{\theta_1}}\)</span>에 <a href="#eq-entropy-expfam" class="quarto-xref">식&nbsp;<span>7.5</span></a>을 대입하면 <span class="math inline">\(-\ln Z(\theta_1)+\langle\mathbb E_{\theta_1}[\tau],t(\theta_1)\rangle\)</span>이 되어 정리됨</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 두 가우시안의 KL 발산">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 두 가우시안의 KL 발산
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P_1=\mathcal N(0,1)\)</span>, <span class="math inline">\(P_2=\mathcal N(1,2)\)</span>
+<ul>
+<li><span class="math inline">\(\mathbb E_{P_1}[\tau]=(0,1)\)</span>, <span class="math inline">\(t(\theta_1)-t(\theta_2)=(0-\tfrac12,\ -\tfrac12+\tfrac14)=(-\tfrac12,-\tfrac14)\)</span></li>
+<li>내적: <span class="math inline">\(-\tfrac14\)</span></li>
+<li><span class="math inline">\(\ln Z(\theta_1)-\ln Z(\theta_2)=\tfrac12\ln(2\pi)-\big(\tfrac12\ln(4\pi)+\tfrac14\big)=-\tfrac12\ln2-\tfrac14\)</span></li>
+</ul></li>
+<li><span class="math inline">\(D(P_1\Vert P_2)=-\tfrac14+\tfrac12\ln2+\tfrac14=\tfrac12\ln2\approx0.347\)</span></li>
+<li>잘 알려진 닫힌형 <span class="math inline">\(\tfrac12\big[\ln\tfrac{\sigma_2^2}{\sigma_1^2}+\tfrac{\sigma_1^2+(\mu_1-\mu_2)^2}{\sigma_2^2}-1\big]=\tfrac12[\ln2+1-1]\)</span>과 일치함</li>
+<li>선형 지수족에서는 <a href="#eq-kl-same" class="quarto-xref">식&nbsp;<span>7.9</span></a>이 <span class="math inline">\(\ln Z\)</span>의 <strong>브레그만 발산</strong> <span class="math inline">\(\ln Z(\theta_2)-\ln Z(\theta_1)-\langle\nabla\ln Z(\theta_1),\theta_2-\theta_1\rangle\)</span>과 같음 (<a href="#eq-lnZ-grad" class="quarto-xref">식&nbsp;<span>7.4</span></a> 이용)</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>BN에서는 분할함수가 1이므로 상대 엔트로피도 국소항으로 분해됨</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 베이즈 네트워크의 상대 엔트로피">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 베이즈 네트워크의 상대 엔트로피
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P\)</span>가 그래프 <span class="math inline">\(G\)</span>와 일치하는 BN 분포이면</li>
+</ul>
 <p><span class="math display">\[
 D(Q\Vert P)
 =
 -H_Q(\mathcal X)
 -
 \sum_i\sum_{pa_i^G}
-Q(pa_i^G)
+Q(pa_i^G)\,
 \mathbb E_{Q(X_i\mid pa_i^G)}
-[\ln P(X_i\mid pa_i^G)].
+[\ln P(X_i\mid pa_i^G)]
 \]</span></p>
-<p>또한 <span class="math inline">\(Q\)</span>도 동일한 그래프 <span class="math inline">\(G\)</span>와 일치한다면,</p>
-<p><span class="math display">\[
+<ul>
+<li><span class="math inline">\(Q\)</span>도 같은 그래프 <span class="math inline">\(G\)</span>와 일치하면</li>
+</ul>
+<p><span id="eq-bn-kl"><span class="math display">\[
 D(Q\Vert P)
 =
 \sum_i\sum_{pa_i^G}
-Q(pa_i^G)
+Q(pa_i^G)\,
 D\bigl(
 Q(X_i\mid pa_i^G)
 \Vert
 P(X_i\mid pa_i^G)
-\bigr).
-\]</span></p>
-</blockquote>
-<p>두 번째 식은 동일한 BN 구조를 갖는 두 분포의 KL 발산이 국소 조건부분포들 사이 KL 발산의 가중합으로 표현됨을 보여준다. 국소 KL 항은 두 네트워크의 CPD만으로 계산할 수 있지만, 가중치 <span class="math inline">\(Q(pa_i^G)\)</span>는 <span class="math inline">\(Q\)</span>의 결합분포에 의존한다.</p>
+\bigr)
+\tag{7.10}\]</span></span></p>
+<ul>
+<li>증명 (둘째 식): <span class="math inline">\(-H_Q=\sum_i\mathbb E_Q[\ln Q(X_i\mid\operatorname{Pa}_i)]\)</span>(<a href="#eq-bn-entropy" class="quarto-xref">식&nbsp;<span>7.7</span></a>)를 첫째 식에 대입하고 같은 <span class="math inline">\((i,pa_i)\)</span>끼리 모음</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>해석(<a href="#eq-bn-kl" class="quarto-xref">식&nbsp;<span>7.10</span></a>): 같은 BN 구조의 두 분포의 KL 발산 = 국소 조건부분포 KL의 가중합
+<ul>
+<li>국소 KL 항은 두 네트워크의 CPD만으로 계산 가능함</li>
+<li>가중치 <span class="math inline">\(Q(pa_i^G)\)</span>는 <span class="math inline">\(Q\)</span>의 결합분포(추론)에 의존함</li>
+</ul></li>
+</ul>
 </section>
 </section>
 <section id="투영" class="level2" data-number="7.5">
 <h2 data-number="7.5" class="anchored" data-anchor-id="투영"><span class="header-section-number">7.5</span> 투영</h2>
-<p>상대 엔트로피를 두 분포 사이의 비대칭적 거리로 볼 수 있다. 이를 이용하면 이후 장에서 매우 자주 등장하는 <strong>투영(projection)</strong> 연산을 정의할 수 있다. 기하학에서 한 점을 평면에 투영하듯, 어떤 분포 <span class="math inline">\(P\)</span>를 주어진 분포족 안에서 가장 가까운 분포로 근사하는 문제를 생각한다.</p>
-<p>예를 들어 정확추론이 불가능할 정도로 복잡한 분포를 추론이 쉬운 단순한 분포족으로 근사할 수 있다. 그래프모형 학습도 경험분포를 원하는 구조의 분포족으로 투영하는 문제로 볼 수 있다.</p>
-<p>분포 <span class="math inline">\(P\)</span>를 분포집합 <span class="math inline">\(\mathcal Q\)</span>의 분포 <span class="math inline">\(Q\)</span>로 근사하려고 하자. 상대 엔트로피가 대칭이 아니므로 두 방향의 근사가 가능하다.</p>
-<blockquote class="blockquote">
-<p><strong>정의 - I-투영과 M-투영</strong><br>
-<span class="math inline">\(P\)</span>가 분포이고 <span class="math inline">\(\mathcal Q\)</span>가 볼록한 분포집합이라 하자.</p>
 <ul>
-<li><p><span class="math inline">\(P\)</span>를 <span class="math inline">\(\mathcal Q\)</span>에 대한 <strong>I-투영(information projection)</strong>한 분포는 <span class="math display">\[
-Q^I
-=
-\arg\min_{Q\in\mathcal Q}
-D(Q\Vert P)
-\]</span> 이다.</p></li>
-<li><p><span class="math inline">\(P\)</span>를 <span class="math inline">\(\mathcal Q\)</span>에 대한 <strong>M-투영(moment projection)</strong>한 분포는 <span class="math display">\[
-Q^M
-=
-\arg\min_{Q\in\mathcal Q}
-D(P\Vert Q)
-\]</span> 이다.</p></li>
+<li>상대 엔트로피를 두 분포 사이의 비대칭적 거리로 보면 <strong>투영(projection)</strong> 연산을 정의할 수 있음
+<ul>
+<li>기하학에서 점을 평면에 투영하듯, 분포 <span class="math inline">\(P\)</span>를 주어진 분포족 안에서 가장 가까운 분포로 근사함</li>
+</ul></li>
+<li>응용
+<ul>
+<li>정확추론이 불가능한 복잡한 분포를 추론이 쉬운 단순 분포족으로 근사 (근사추론)</li>
+<li>그래프모형 학습 = 경험분포를 원하는 구조의 분포족으로 투영하는 문제</li>
+</ul></li>
+<li>KL이 비대칭이므로 두 방향의 근사가 가능함</li>
 </ul>
-</blockquote>
+<div class="callout callout-style-default callout-note callout-titled" title="정의 — I-투영과 M-투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>정의 — I-투영과 M-투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P\)</span>가 분포, <span class="math inline">\(\mathcal Q\)</span>가 분포집합일 때
+<ul>
+<li><span class="math inline">\(P\)</span>의 <span class="math inline">\(\mathcal Q\)</span>에 대한 <strong>I-투영(information projection)</strong></li>
+</ul></li>
+</ul>
+<p><span id="eq-iproj"><span class="math display">\[
+Q^I=\arg\min_{Q\in\mathcal Q}D(Q\Vert P)
+\tag{7.11}\]</span></span></p>
+<ul>
+<li><span class="math inline">\(P\)</span>의 <span class="math inline">\(\mathcal Q\)</span>에 대한 <strong>M-투영(moment projection)</strong></li>
+</ul>
+<p><span id="eq-mproj"><span class="math display">\[
+Q^M=\arg\min_{Q\in\mathcal Q}D(P\Vert Q)
+\tag{7.12}\]</span></span></p>
+<ul>
+<li><span class="math inline">\(\mathcal Q\)</span>가 (분포공간에서) 볼록집합이면 <span class="math inline">\(D(Q\Vert P)\)</span>가 <span class="math inline">\(Q\)</span>에 대해 순볼록이므로 I-투영은 유일함</li>
+<li>그러나 완전분해 분포족처럼 이 장에서 다루는 많은 분포족은 분포공간에서 볼록이 아님 → I-투영이 여러 개일 수 있음 (아래 이진 예제)</li>
+</ul>
+</div>
+</div>
 <section id="두-투영의-비교" class="level3" data-number="7.5.1">
 <h3 data-number="7.5.1" class="anchored" data-anchor-id="두-투영의-비교"><span class="header-section-number">7.5.1</span> 두 투영의 비교</h3>
-<p><span class="math inline">\(I\)</span>-투영과 <span class="math inline">\(M\)</span>-투영 모두 <span class="math inline">\(P\)</span>에 가장 가까운 <span class="math inline">\(\mathcal Q\)</span>의 분포라는 의미를 갖는다. <span class="math inline">\(P\in\mathcal Q\)</span>이면 두 투영 모두 <span class="math inline">\(P\)</span> 자체이다. 그러나 KL 발산이 비대칭이므로 일반적으로 두 결과는 다르다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 비가우시안 분포를 가우시안으로 투영</strong><br>
-실수축의 비가우시안 분포 <span class="math inline">\(P\)</span>를 가우시안 분포족에 투영한다고 하자. <span class="quarto-unresolved-ref">?fig-exponential-gaussian-projections은</span> 한 예에서 얻은 <span class="math inline">\(M\)</span>-투영과 <span class="math inline">\(I\)</span>-투영을 보여준다. 두 투영의 평균은 비교적 가깝지만, <span class="math inline">\(M\)</span>-투영의 분산이 <span class="math inline">\(I\)</span>-투영보다 크다.</p>
-</blockquote>
-<div id="fig-exponential-gaussian-projections" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Figure 삽입 위치">
+<ul>
+<li>공통점: 둘 다(<a href="#eq-iproj" class="quarto-xref">식&nbsp;<span>7.11</span></a>, <a href="#eq-mproj" class="quarto-xref">식&nbsp;<span>7.12</span></a>) <span class="math inline">\(P\)</span>에 가장 가까운 <span class="math inline">\(\mathcal Q\)</span>의 분포이며, <span class="math inline">\(P\in\mathcal Q\)</span>이면 둘 다 <span class="math inline">\(P\)</span> 자체임</li>
+<li>차이: KL이 비대칭이므로 일반적으로 결과가 다름</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 비가우시안 분포를 가우시안으로 투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 비가우시안 분포를 가우시안으로 투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>두 성분 가우시안 혼합 <span class="math inline">\(P\)</span>를 가우시안 분포족으로 투영함 (<a href="#fig-exponential-gaussian-projections" class="quarto-xref">그림&nbsp;<span>7.3</span></a>)</li>
+<li><ol type="a">
+<li>성분이 겹친 경우 <span class="math inline">\(P=0.65\,\mathcal N(-1,0.8^2)+0.35\,\mathcal N(2.5,1.2^2)\)</span></li>
+</ol>
+<ul>
+<li>M-투영: <span class="math inline">\(\mu=0.225\)</span>, <span class="math inline">\(\sigma=1.925\)</span> (<span class="math inline">\(P\)</span>의 평균·분산과 같음)</li>
+<li>I-투영: <span class="math inline">\(\mu=0.453\)</span>, <span class="math inline">\(\sigma=1.755\)</span></li>
+<li>두 평균은 비교적 가깝지만 M-투영의 분산이 더 큼</li>
+</ul></li>
+<li><ol start="2" type="a">
+<li>모드가 분리된 경우 <span class="math inline">\(P=0.6\,\mathcal N(-2.5,0.7^2)+0.4\,\mathcal N(2.5,0.9^2)\)</span></li>
+</ol>
+<ul>
+<li>M-투영: <span class="math inline">\(\mu=-0.50\)</span>, <span class="math inline">\(\sigma=2.57\)</span> → 두 모드 사이의 저밀도 영역에 중심을 둠</li>
+<li>I-투영: 왼쪽 모드에 집중(<span class="math inline">\(\mu\approx-2.50\)</span>, <span class="math inline">\(\sigma\approx0.71\)</span>, <span class="math inline">\(D=0.51\)</span>), 오른쪽 모드의 국소해(<span class="math inline">\(\mu\approx2.49\)</span>, <span class="math inline">\(\sigma\approx0.92\)</span>, <span class="math inline">\(D=0.91\)</span>)도 존재</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<div id="fig-exponential-gaussian-projections" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-exponential-gaussian-projections-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig-exponential-gaussian-projections.svg" class="img-fluid figure-img" alt="Figure 삽입 위치">
+<img src="figures/fig-exponential-gaussian-projections.png" class="img-fluid figure-img" style="width:95.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-exponential-gaussian-projections-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.1: 비가우시안 분포 <span class="math inline">\(P\)</span>를 가우시안 분포족에 투영한 예. <span class="math inline">\(M\)</span>-투영은 전체 지지영역을 덮기 위해 더 큰 분산을 갖고, <span class="math inline">\(I\)</span>-투영은 주된 고밀도 영역에 더 집중한다.
+Figure&nbsp;7.3: 비가우시안 분포 <span class="math inline">\(P\)</span>(회색)를 가우시안 분포족에 투영한 예. 파란 점선은 M-투영(평균·분산 일치), 주황 실선은 I-투영. (a) 성분이 겹친 혼합에서는 두 투영이 비슷하나 M-투영의 분산이 더 큼. (b) 모드가 분리된 혼합에서 M-투영은 전체 지지영역을 덮도록 넓게 퍼지고, I-투영은 한 모드에 집중함(주황 점선은 다른 모드의 국소해). <span class="math inline">\(D(Q\Vert P)\)</span>는 격자 적분과 Nelder–Mead로 최소화함.
 </figcaption>
 </figure>
 </div>
-<p><span class="math inline">\(M\)</span>-투영은</p>
+<ul>
+<li>M-투영이 최소화하는 양</li>
+</ul>
 <p><span class="math display">\[
-D(P\Vert Q)
-=-H_P(X)+\mathbb E_P[-\ln Q(X)]
+D(P\Vert Q)=-H_P(X)+\mathbb E_P[-\ln Q(X)]
 \]</span></p>
-<p>를 최소화한다. 첫 항은 <span class="math inline">\(Q\)</span>와 무관하므로, <span class="math inline">\(P\)</span>가 높은 확률을 갖는 모든 영역에서 <span class="math inline">\(Q\)</span>의 밀도를 충분히 높게 유지하려 한다. <span class="math inline">\(P(X)\)</span>가 무시할 수 없는 영역에 <span class="math inline">\(Q\)</span>가 매우 작은 밀도를 주면 큰 벌점을 받는다. 따라서 <span class="math inline">\(M\)</span>-투영은 <span class="math inline">\(P\)</span>의 주된 질량을 맞추면서도 전체 지지영역을 덮기 위해 분산을 크게 유지하는 경향이 있다.</p>
-<p>반면 <span class="math inline">\(I\)</span>-투영은</p>
+<ul>
+<li>첫 항은 <span class="math inline">\(Q\)</span>와 무관 → <span class="math inline">\(\mathbb E_P[-\ln Q]\)</span>, 즉 <span class="math inline">\(P\)</span> 아래의 교차엔트로피를 최소화함</li>
+<li><span class="math inline">\(P(x)\)</span>가 무시할 수 없는 영역에서 <span class="math inline">\(Q(x)\to0\)</span>이면 <span class="math inline">\(-\ln Q(x)\to\infty\)</span> → 큰 벌점</li>
+<li>따라서 <span class="math inline">\(P\)</span>의 주된 질량을 맞추면서 전체 지지영역을 덮도록 분산을 크게 유지하는 경향</li>
+<li>I-투영이 최소화하는 양</li>
+</ul>
 <p><span class="math display">\[
-D(Q\Vert P)
-=-H_Q(X)+\mathbb E_Q[-\ln P(X)]
+D(Q\Vert P)=-H_Q(X)+\mathbb E_Q[-\ln P(X)]
 \]</span></p>
-<p>를 최소화한다. 첫 항은 <span class="math inline">\(Q\)</span>의 엔트로피가 너무 낮아지는 것을 막고, 둘째 항은 <span class="math inline">\(P\)</span>가 큰 영역에 <span class="math inline">\(Q\)</span>의 질량을 놓도록 한다. <span class="math inline">\(P\)</span>가 매우 작은 영역에 <span class="math inline">\(Q\)</span>가 질량을 두면 큰 벌점을 받는다. 따라서 <span class="math inline">\(I\)</span>-투영은 보통 <span class="math inline">\(P\)</span>의 고확률 모드 중 하나에 집중하는 경향이 있다.</p>
-<blockquote class="blockquote">
-<p><strong>학습 보충 - mass covering과 mode seeking</strong><br>
-<span class="math inline">\(D(P\Vert Q)\)</span>를 최소화하는 <span class="math inline">\(M\)</span>-투영은 흔히 <strong>mass covering</strong>이라고 표현된다. <span class="math inline">\(P\)</span>가 지지하는 모든 중요한 영역을 빠뜨리지 않으려 한다. 반면 <span class="math inline">\(D(Q\Vert P)\)</span>를 최소화하는 <span class="math inline">\(I\)</span>-투영은 <strong>mode seeking</strong> 성향을 가지며, 여러 모드 중 하나를 선택해 집중할 수 있다. 변분 베이즈에서 자주 사용하는 <span class="math inline">\(D(Q\Vert P)\)</span>가 다봉분포의 불확실성을 과소평가할 수 있는 이유가 여기에 있다.</p>
-</blockquote>
-<blockquote class="blockquote">
-<p><strong>예제 - 상관된 이진분포를 독립분포로 투영</strong><br>
-다음 분포 <span class="math inline">\(P(A,B)\)</span>를 완전분해 분포족 <span class="math inline">\(Q(A,B)=Q(A)Q(B)\)</span>로 투영한다고 하자.</p>
+<ul>
+<li>첫 항: <span class="math inline">\(Q\)</span>의 엔트로피가 너무 낮아지는 것을 막음</li>
+<li>둘째 항: <span class="math inline">\(P\)</span>가 큰 영역에 <span class="math inline">\(Q\)</span>의 질량을 놓도록 함</li>
+<li><span class="math inline">\(P(x)\approx0\)</span>인 영역에 <span class="math inline">\(Q\)</span>가 질량을 두면 큰 벌점 → <span class="math inline">\(P\)</span>의 고확률 모드 하나에 집중하는 경향</li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="학습 보충 — mass covering과 mode seeking">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>학습 보충 — mass covering과 mode seeking
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(D(P\Vert Q)\)</span> 최소화(M-투영): <strong>mass covering</strong>, <span class="math inline">\(P\)</span>가 지지하는 모든 중요한 영역을 빠뜨리지 않으려 함 (영점 회피: <span class="math inline">\(P&gt;0\Rightarrow Q&gt;0\)</span>)</li>
+<li><span class="math inline">\(D(Q\Vert P)\)</span> 최소화(I-투영): <strong>mode seeking</strong>, 여러 모드 중 하나를 선택해 집중할 수 있음 (영점 강제: <span class="math inline">\(P=0\Rightarrow Q=0\)</span>)</li>
+<li>변분 베이즈에서 쓰는 <span class="math inline">\(D(Q\Vert P)\)</span>가 다봉분포의 불확실성을 과소평가할 수 있는 이유임</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 상관된 이진분포를 독립분포로 투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 상관된 이진분포를 독립분포로 투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>목표 분포와 투영 대상 분포족 <span class="math inline">\(Q(A,B)=Q(A)Q(B)\)</span>, <span class="math inline">\(q_a=Q(a^1)\)</span>, <span class="math inline">\(q_b=Q(b^1)\)</span></li>
+</ul>
 <p><span class="math display">\[
-P(a^0,b^0)=0.45,
-\quad
-P(a^0,b^1)=0.05,
+P(a^0,b^0)=0.45,\quad P(a^0,b^1)=0.05,\quad P(a^1,b^0)=0.05,\quad P(a^1,b^1)=0.45
 \]</span></p>
+<ul>
+<li>거의 모든 질량이 <span class="math inline">\(A=B\)</span>인 두 할당에 있음 → 독립분포로 근사하기 어려움</li>
+<li>M-투영: 두 주변분포를 보존하므로 균등분포
+<ul>
+<li><span class="math inline">\(Q^M(a,b)=0.5\times0.5=0.25\)</span> (모든 할당)</li>
+<li><span class="math inline">\(D(P\Vert Q^M)=I_P(A;B)=\ln2+0.9\ln0.9+0.1\ln0.1\approx0.368\)</span></li>
+</ul></li>
+<li>I-투영: 정류조건 유도
+<ul>
+<li><span class="math inline">\(D(Q\Vert P)\)</span>를 <span class="math inline">\(q_a\)</span>로 미분해 0으로 두면 <span class="math inline">\(\ln\dfrac{q_a}{1-q_a}=\mathbb E_{Q(B)}\Big[\ln\dfrac{P(a^1,B)}{P(a^0,B)}\Big]=q_b\ln9+(1-q_b)\ln\tfrac19=(2q_b-1)\ln9\)</span></li>
+<li>대칭해 <span class="math inline">\(q_a=q_b=q\)</span>를 대입: <span class="math inline">\(\ln\dfrac{q}{1-q}=(2q-1)\ln9\)</span></li>
+<li><span class="math inline">\(q=0.75\)</span>이면 좌변 <span class="math inline">\(\ln3\)</span>, 우변 <span class="math inline">\(0.5\ln9=\ln3\)</span> → 정확한 해</li>
+<li><span class="math inline">\(q=0.25\)</span>도 해, <span class="math inline">\(q=0.5\)</span>도 정류점이지만 안장점임 (<a href="#fig-exponential-binary-projections" class="quarto-xref">그림&nbsp;<span>7.4</span></a>의 (c))</li>
+</ul></li>
+<li><span class="math inline">\(a^1,b^1\)</span> 모드에 집중하는 I-투영</li>
+</ul>
 <p><span class="math display">\[
-P(a^1,b^0)=0.05,
-\quad
-P(a^1,b^1)=0.45.
+Q^I(a^0,b^0)=0.0625,\quad Q^I(a^0,b^1)=Q^I(a^1,b^0)=0.1875,\quad Q^I(a^1,b^1)=0.5625
 \]</span></p>
-<p><span class="math inline">\(P\)</span>는 거의 모든 질량을 <span class="math inline">\(A=B\)</span>인 두 할당에 둔다. <span class="math inline">\(A\)</span>와 <span class="math inline">\(B\)</span>가 강하게 상관되어 있으므로 독립분포로 근사하기 어려운 예이다.</p>
-</blockquote>
-<div id="fig-exponential-binary-projections" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Figure 삽입 위치">
+<ul>
+<li>다른 I-투영은 <span class="math inline">\(a^0,b^0\)</span> 모드에 대칭적으로 집중함</li>
+<li>두 투영의 비교
+<ul>
+<li><span class="math inline">\(D(Q^I\Vert P)\approx0.498&lt;D(Q^M\Vert P)\approx0.511\)</span></li>
+<li><span class="math inline">\(D(P\Vert Q^M)\approx0.368&lt;D(P\Vert Q^I)\approx0.656\)</span></li>
+<li>M-투영은 모든 할당에 적절한 확률을 주고, I-투영은 한 고확률 할당에 질량을 모으면서 적절한 엔트로피를 유지함</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<div id="fig-exponential-binary-projections" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-exponential-binary-projections-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig-exponential-binary-projections.svg" class="img-fluid figure-img" alt="Figure 삽입 위치">
+<img src="figures/fig-exponential-binary-projections.png" class="img-fluid figure-img" style="width:95.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-exponential-binary-projections-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.2: 두 이진변수 분포를 독립분포족으로 투영한 예. <span class="math inline">\(M\)</span>-투영은 균등분포가 되고, <span class="math inline">\(I\)</span>-투영은 두 모드 중 하나에 집중한다.
+Figure&nbsp;7.4: 두 이진변수 분포를 독립분포족으로 투영한 예. (a) 목표 분포 <span class="math inline">\(P\)</span>. (b) <span class="math inline">\(D(P\Vert Q)\)</span>의 지형: 유일한 최소가 균등분포 <span class="math inline">\((0.5,0.5)\)</span>인 M-투영(파랑). (c) <span class="math inline">\(D(Q\Vert P)\)</span>의 지형: 두 I-투영 <span class="math inline">\((0.75,0.75)\)</span>, <span class="math inline">\((0.25,0.25)\)</span>(주황)이 있고 <span class="math inline">\((0.5,0.5)\)</span>는 안장점. 색이 진할수록 발산이 작음(최소값부터 1.2 nat 범위). 표시된 값은 각 점에서의 발산.
 </figcaption>
 </figure>
 </div>
-<p><span class="math inline">\(M\)</span>-투영은 두 주변분포를 보존하므로 균등분포가 된다.</p>
-<p><span class="math display">\[
-Q^M(a^0,b^0)=0.5\times0.5=0.25,
-\]</span></p>
-<p><span class="math display">\[
-Q^M(a^0,b^1)=Q^M(a^1,b^0)=Q^M(a^1,b^1)=0.25.
-\]</span></p>
-<p>반면 <span class="math inline">\(I\)</span>-투영은 두 모드 가운데 하나에 집중한다. 대칭성 때문에 두 개의 <span class="math inline">\(I\)</span>-투영이 존재한다. 한쪽 모드 <span class="math inline">\(a^1,b^1\)</span>에 집중하는 해는</p>
-<p><span class="math display">\[
-Q^I(a^0,b^0)=0.25\times0.25=0.0625,
-\]</span></p>
-<p><span class="math display">\[
-Q^I(a^0,b^1)=0.25\times0.75=0.1875,
-\]</span></p>
-<p><span class="math display">\[
-Q^I(a^1,b^0)=0.75\times0.25=0.1875,
-\]</span></p>
-<p><span class="math display">\[
-Q^I(a^1,b^1)=0.75\times0.75=0.5625.
-\]</span></p>
-<p>다른 <span class="math inline">\(I\)</span>-투영은 반대 모드 <span class="math inline">\(a^0,b^0\)</span>에 대칭적으로 집중한다.</p>
-<p>이 예에서도 <span class="math inline">\(M\)</span>-투영은 모든 할당에 적절한 확률을 부여하려 하고, <span class="math inline">\(I\)</span>-투영은 <span class="math inline">\(P\)</span>의 고확률 할당 가운데 하나에 질량을 집중하면서 적절한 엔트로피를 유지한다.</p>
 </section>
 <section id="m-투영" class="level3" data-number="7.5.2">
 <h3 data-number="7.5.2" class="anchored" data-anchor-id="m-투영"><span class="header-section-number">7.5.2</span> M-투영</h3>
-<p>먼저 단순한 분포족에 대한 M-투영을 살펴보자.</p>
-<blockquote class="blockquote">
-<p><strong>명제 - 빈 그래프 분포족으로의 M-투영</strong><br>
-<span class="math inline">\(P\)</span>가 <span class="math inline">\(X_1,\ldots,X_n\)</span> 위의 분포이고 <span class="math inline">\(\mathcal Q\)</span>가 빈 그래프 <span class="math inline">\(G_\emptyset\)</span>와 일치하는 완전분해 분포들의 집합이라 하자. 그러면</p>
+<ul>
+<li>먼저 단순한 분포족에 대한 M-투영을 봄</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="명제 — 빈 그래프 분포족으로의 M-투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>명제 — 빈 그래프 분포족으로의 M-투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P\)</span>가 <span class="math inline">\(X_1,\ldots,X_n\)</span> 위의 분포이고 <span class="math inline">\(\mathcal Q\)</span>가 빈 그래프 <span class="math inline">\(G_\emptyset\)</span>와 일치하는 완전분해 분포들의 집합이면</li>
+</ul>
 <p><span class="math display">\[
-Q^M
-=
-\arg\min_{Q\models G_\emptyset}D(P\Vert Q)
+Q^M=\arg\min_{Q\models G_\emptyset}D(P\Vert Q)=P(X_1)P(X_2)\cdots P(X_n)
 \]</span></p>
-<p>는</p>
+<ul>
+<li>증명
+<ul>
+<li><span class="math inline">\(Q\models G_\emptyset\)</span>이면 <span class="math inline">\(Q=\prod_iQ(X_i)\)</span></li>
+<li><span class="math inline">\(D(P\Vert Q)=\mathbb E_P[\ln P(X_1,\ldots,X_n)]-\sum_i\mathbb E_P[\ln Q(X_i)]\)</span></li>
+<li><span class="math inline">\(\mathbb E_P[\ln Q(X_i)]=\mathbb E_{P(X_i)}[\ln P(X_i)]-D(P(X_i)\Vert Q(X_i))\)</span>를 대입하면</li>
+</ul></li>
+</ul>
 <p><span class="math display">\[
-Q^M(X_1,\ldots,X_n)
-=
-P(X_1)P(X_2)\cdots P(X_n)
+D(P\Vert Q)=D(P\Vert Q^M)+\sum_iD(P(X_i)\Vert Q(X_i))\ge D(P\Vert Q^M)
 \]</span></p>
-<p>이다.</p>
-</blockquote>
-<p><strong>증명</strong><br>
-<span class="math inline">\(Q\models G_\emptyset\)</span>이면 <span class="math inline">\(Q=\prod_iQ(X_i)\)</span>이다. 따라서</p>
+<ul>
+<li>KL의 비음성에 의해 등호는 모든 <span class="math inline">\(i\)</span>에서 <span class="math inline">\(Q(X_i)=P(X_i)\)</span>일 때만 성립함</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>즉 완전분해 분포족으로의 M-투영은 원분포의 주변분포들의 곱임</li>
+<li>더 일반적인 원리의 특수한 경우
+<ul>
+<li>완전분해 분포족의 충분통계: 각 변수의 각 값에 대한 지시함수 <span class="math inline">\(\mathbf1\{X_i=x_i\}\)</span></li>
+<li>그 기대값 = 주변확률 <span class="math inline">\(P(x_i)\)</span></li>
+<li>따라서 <span class="math inline">\(P\)</span>와 충분통계 기대값을 일치시키는 <span class="math inline">\(Q\)</span>가 M-투영</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 충분통계 기대값의 일치와 M-투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 충분통계 기대값의 일치와 M-투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P\)</span>가 <span class="math inline">\(\mathcal X\)</span> 위의 분포, <span class="math inline">\(\mathcal Q\)</span>가 충분통계 <span class="math inline">\(\tau(\xi)\)</span>·자연모수 함수 <span class="math inline">\(t(\theta)\)</span>의 지수족이라 함</li>
+<li>어떤 <span class="math inline">\(\theta\)</span>가 존재하여</li>
+</ul>
+<p><span id="eq-moment-matching"><span class="math display">\[
+\mathbb E_{Q_\theta}[\tau(\mathcal X)]=\mathbb E_P[\tau(\mathcal X)]
+\tag{7.13}\]</span></span></p>
+<p>를 만족하면 <span class="math inline">\(P\)</span>의 M-투영은 <span class="math inline">\(Q_\theta\)</span>임 - 증명 - 다른 모수 <span class="math inline">\(\theta'\)</span>에 대해 <span class="math inline">\(\ln Q_\theta-\ln Q_{\theta'}=\langle\tau,t(\theta)-t(\theta')\rangle-\ln\frac{Z(\theta)}{Z(\theta')}\)</span>이므로</p>
 <p><span class="math display">\[
-D(P\Vert Q)
-=
-\mathbb E_P\left[
-\ln P(X_1,\ldots,X_n)-\ln Q(X_1,\ldots,X_n)
-\right].
+D(P\Vert Q_{\theta'})-D(P\Vert Q_\theta)=\mathbb E_P[\ln Q_\theta-\ln Q_{\theta'}]
+=\langle\mathbb E_P[\tau],t(\theta)-t(\theta')\rangle-\ln\frac{Z(\theta)}{Z(\theta')}
 \]</span></p>
-<p><span class="math inline">\(Q=\prod_iQ(X_i)\)</span>를 사용하면</p>
+<ul>
+<li>일치조건 <span class="math inline">\(\mathbb E_P[\tau]=\mathbb E_{Q_\theta}[\tau]\)</span>를 대입하면 <a href="#eq-kl-same" class="quarto-xref">식&nbsp;<span>7.9</span></a>에 의해 이 값은 <span class="math inline">\(D(Q_\theta\Vert Q_{\theta'})\ge0\)</span></li>
+<li>따라서 <span class="math inline">\(Q_\theta\)</span>가 최소값을 줌</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>선형 지수족에서의 다른 관점
+<ul>
+<li><span class="math inline">\(D(P\Vert Q_\theta)=-H_P-\langle\mathbb E_P[\tau],\theta\rangle+\ln Z(\theta)\)</span>는 <span class="math inline">\(\theta\)</span>에 대해 볼록 (<a href="#eq-lnZ-grad" class="quarto-xref">식&nbsp;<span>7.4</span></a>)</li>
+<li>기울기 <span class="math inline">\(=-\mathbb E_P[\tau]+\mathbb E_{Q_\theta}[\tau]\)</span> → 0으로 두면 바로 <a href="#eq-moment-matching" class="quarto-xref">식&nbsp;<span>7.13</span></a></li>
+<li>경험분포 <span class="math inline">\(\hat P\)</span>에 적용하면 이것이 최대우도추정의 조건(모멘트 매칭 방정식)임</li>
+</ul></li>
+<li>모수에서 기대 충분통계로 가는 함수</li>
+</ul>
 <p><span class="math display">\[
-D(P\Vert Q)
-=
-\mathbb E_P[\ln P(X_1,\ldots,X_n)]
--
-\sum_i\mathbb E_P[\ln Q(X_i)].
+\operatorname{ess}(\theta)=\mathbb E_{Q_\theta}[\tau(\mathcal X)]
 \]</span></p>
-<p>이를 <span class="math inline">\(P\)</span>의 주변분포를 이용해 다시 쓰면</p>
-<p><span class="math display">\[
-D(P\Vert Q)
-=
-D(P\Vert Q^M)
-+
-\sum_iD(P(X_i)\Vert Q(X_i))
-\ge
-D(P\Vert Q^M).
-\]</span></p>
-<p>KL 발산의 비음성에 의해 등호는 모든 <span class="math inline">\(i\)</span>에서 <span class="math inline">\(Q(X_i)=P(X_i)\)</span>일 때만 성립한다.</p>
-<p>즉 완전분해 분포족으로의 M-투영은 원분포의 주변분포들의 곱이다.</p>
-<p>이 결과는 더 일반적인 원리의 특수한 경우이다. 완전분해 분포족의 충분통계는 각 변수의 각 값이 몇 번 나타났는지를 세는 지시함수이다. 이 충분통계의 기대값은 바로 주변확률이다. 따라서 <span class="math inline">\(P\)</span>와 충분통계 기대값을 일치시키는 <span class="math inline">\(Q\)</span>가 M-투영이 된다.</p>
-<blockquote class="blockquote">
-<p><strong>정리 - 충분통계 기대값의 일치와 M-투영</strong><br>
-<span class="math inline">\(P\)</span>가 <span class="math inline">\(\mathcal X\)</span> 위의 분포이고 <span class="math inline">\(\mathcal Q\)</span>가 충분통계 <span class="math inline">\(\tau(\xi)\)</span>와 자연모수 함수 <span class="math inline">\(t(\theta)\)</span>로 정의되는 지수족이라 하자. 어떤 <span class="math inline">\(\theta\)</span>가 존재하여</p>
-<p><span class="math display">\[
-\mathbb E_{Q_\theta}[\tau(\mathcal X)]
-=
-\mathbb E_P[\tau(\mathcal X)]
-\]</span></p>
-<p>를 만족하면, <span class="math inline">\(P\)</span>의 M-투영은 <span class="math inline">\(Q_\theta\)</span>이다.</p>
-</blockquote>
-<p><strong>증명</strong><br>
-<span class="math inline">\(\mathbb E_P[\tau]=\mathbb E_{Q_\theta}[\tau]\)</span>라 하고 다른 모수 <span class="math inline">\(\theta'\)</span>을 생각하자.</p>
-<p><span class="math display">\[
-D(P\Vert Q_{\theta'})-D(P\Vert Q_\theta)
-=
-\langle\mathbb E_P[\tau],t(\theta)-t(\theta')\rangle
--
-\ln\frac{Z(\theta)}{Z(\theta')}.
-\]</span></p>
-<p>기대 충분통계의 일치조건을 대입하면</p>
-<p><span class="math display">\[
-D(P\Vert Q_{\theta'})-D(P\Vert Q_\theta)
-=
-\langle\mathbb E_{Q_\theta}[\tau],t(\theta)-t(\theta')\rangle
--
-\ln\frac{Z(\theta)}{Z(\theta')}.
-\]</span></p>
-<p>동일한 지수족 내부의 KL 발산 공식에 의해 이 값은</p>
-<p><span class="math display">\[
-D(Q_\theta\Vert Q_{\theta'})\ge0
-\]</span></p>
-<p>이다.</p>
-<p>따라서 <span class="math inline">\(Q_\theta\)</span>가 최소값을 준다.</p>
-<p>이 정리는 분포 <span class="math inline">\(P\)</span>와 지수족 <span class="math inline">\(\mathcal Q\)</span>의 분포들을 충분통계의 기대값으로 표현할 수 있음을 보여준다. 모수에서 기대 충분통계로 가는 함수를</p>
-<p><span class="math display">\[
-\operatorname{ess}(\theta)
-=
-\mathbb E_{Q_\theta}[\tau(\mathcal X)]
-\]</span></p>
-<p>로 정의하자. 충분통계 기대값 일치 정리에 따르면 <span class="math inline">\(\mathbb E_P[\tau]\)</span>가 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속하면, M-투영은 <span class="math inline">\(P\)</span>와 기대 충분통계를 일치시키는 분포이다.</p>
-<p><span class="math display">\[
-\mathbb E_{Q^M}[\tau(\mathcal X)]
-=
-\mathbb E_P[\tau(\mathcal X)].
-\]</span></p>
-<p>이 때문에 M-투영을 <strong>모멘트 매칭(moment matching)</strong>이라고도 부른다. 많은 지수족에서 충분통계가 평균, 분산 등 분포의 적률이기 때문이다.</p>
-<div id="fig-exponential-ess-map" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Figure 삽입 위치">
+<ul>
+<li><span class="math inline">\(\mathbb E_P[\tau]\)</span>가 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속하면 M-투영은 <span class="math inline">\(P\)</span>와 기대 충분통계를 일치시키는 분포: <span class="math inline">\(\mathbb E_{Q^M}[\tau]=\mathbb E_P[\tau]\)</span></li>
+<li>세 공간의 관계는 <a href="#fig-exponential-ess-map" class="quarto-xref">그림&nbsp;<span>7.5</span></a>과 같음</li>
+<li>그래서 M-투영을 <strong>모멘트 매칭(moment matching)</strong>이라고도 부름 (많은 지수족에서 충분통계가 평균·분산 같은 적률이기 때문)</li>
+</ul>
+<div id="fig-exponential-ess-map" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-exponential-ess-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig-exponential-ess-map.svg" class="img-fluid figure-img" alt="Figure 삽입 위치">
+<img src="figures/fig-exponential-ess-map.png" class="img-fluid figure-img" style="width:95.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-exponential-ess-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.3: 모수, 분포와 기대 충분통계 사이의 관계. <span class="math inline">\(\operatorname{ess}\)</span>는 모수를 기대 충분통계로 보내며, <span class="math inline">\(P\)</span>와 <span class="math inline">\(Q_\theta\)</span>의 기대 충분통계가 일치하면 <span class="math inline">\(Q_\theta\)</span>가 <span class="math inline">\(P\)</span>의 M-투영이다.
+Figure&nbsp;7.5: 모수, 분포, 기대 충분통계 사이의 관계. (a) 개념도: <span class="math inline">\(\theta\mapsto Q_\theta\)</span>로 지수족(곡선)의 분포가 정해지고, <span class="math inline">\(\mathrm{ess}\)</span>는 모수를 기대 충분통계로 보냄. 분포족 밖의 <span class="math inline">\(P\)</span>에서 <span class="math inline">\(\mathbb E_P[\tau]\)</span>를 계산해 <span class="math inline">\(\mathrm{ess}^{-1}\)</span>을 적용하면 M-투영의 모수를 얻음. (b) 베르누이: <span class="math inline">\(\mathrm{ess}(\eta)=\sigma(\eta)\)</span>이므로 <span class="math inline">\(\mathbb E_P[\tau]=0.8\)</span>이면 <span class="math inline">\(\eta^*=\mathrm{logit}(0.8)=\ln4\)</span>.
 </figcaption>
 </figure>
 </div>
-<p><span class="math inline">\(\operatorname{ess}\)</span>가 가역이면 M-투영의 모수는 기대 충분통계에서 직접 얻어진다.</p>
-<blockquote class="blockquote">
-<p><strong>따름정리 - M-투영 함수</strong><br>
-벡터 <span class="math inline">\(s\)</span>가 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속하고 <span class="math inline">\(\operatorname{ess}\)</span>가 가역이면,</p>
+<ul>
+<li><span class="math inline">\(\operatorname{ess}\)</span>가 가역이면 M-투영의 모수는 기대 충분통계에서 직접 얻어짐</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="따름정리 — M-투영 함수">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>따름정리 — M-투영 함수
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>벡터 <span class="math inline">\(s\)</span>가 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속하고 <span class="math inline">\(\operatorname{ess}\)</span>가 가역이면</li>
+</ul>
 <p><span class="math display">\[
-\operatorname{M-project}(s)
-=
-\operatorname{ess}^{-1}(s).
+\operatorname{M-project}(s)=\operatorname{ess}^{-1}(s)
 \]</span></p>
-</blockquote>
-<p>즉 <span class="math inline">\(P\)</span>의 기대 충분통계에 <span class="math inline">\(\operatorname{ess}^{-1}\)</span>을 적용하면 M-투영 분포의 모수를 얻는다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 가우시안으로의 M-투영</strong><br>
-가우시안 분포족의 충분통계는</p>
+<ul>
+<li>즉 <span class="math inline">\(P\)</span>의 기대 충분통계에 <span class="math inline">\(\operatorname{ess}^{-1}\)</span>을 적용하면 M-투영 분포의 모수를 얻음</li>
+<li>선형 지수족에서는 <span class="math inline">\(\operatorname{ess}=\nabla\ln Z\)</span>이므로, 최소 충분통계이면 <span class="math inline">\(\ln Z\)</span>의 순볼록성에 의해 <span class="math inline">\(\operatorname{ess}\)</span>가 단사임 (<a href="#eq-lnZ-grad" class="quarto-xref">식&nbsp;<span>7.4</span></a>)</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 가우시안으로의 M-투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 가우시안으로의 M-투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>충분통계 <span class="math inline">\(\tau(x)=\langle x,x^2\rangle\)</span>, 모수 <span class="math inline">\(\theta=\langle\mu,\sigma^2\rangle\)</span></li>
+</ul>
 <p><span class="math display">\[
-\tau(x)=\langle x,x^2\rangle
+\operatorname{ess}(\langle\mu,\sigma^2\rangle)=\mathbb E_{Q_{\langle\mu,\sigma^2\rangle}}[\tau(X)]=\langle\mu,\sigma^2+\mu^2\rangle
 \]</span></p>
-<p>이다. 모수 <span class="math inline">\(\theta=\langle\mu,\sigma^2\rangle\)</span>에 대해</p>
+<ul>
+<li>역변환</li>
+</ul>
 <p><span class="math display">\[
-\operatorname{ess}(\langle\mu,\sigma^2\rangle)
-=
-\mathbb E_{Q_{\langle\mu,\sigma^2\rangle}}[\tau(X)]
-=
-\langle\mu,\sigma^2+\mu^2\rangle.
+\operatorname{M-project}(\langle s_1,s_2\rangle)=\langle s_1,s_2-s_1^2\rangle
 \]</span></p>
-<p>이를 역변환하면</p>
+<ul>
+<li><span class="math inline">\(s_1=\mathbb E_P[X]\)</span>, <span class="math inline">\(s_2=\mathbb E_P[X^2]\)</span>이므로 M-투영 가우시안의 모수는 원분포 <span class="math inline">\(P\)</span>의 평균과 분산임</li>
+<li>결론: 비가우시안 분포를 평균·분산이 같은 가우시안으로 근사하는 단순한 선택이 M-투영 의미에서 최적임 (<a href="#fig-exponential-gaussian-projections" class="quarto-xref">그림&nbsp;<span>7.3</span></a>의 파란 점선)</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 연쇄 네트워크로의 M-투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 연쇄 네트워크로의 M-투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(X_1,\ldots,X_n\)</span> 위의 분포 <span class="math inline">\(P\)</span>를 연쇄 구조 <span class="math inline">\(X_1\to X_2\to\cdots\to X_n\)</span>의 분포족 <span class="math inline">\(\mathcal Q\)</span>로 투영함</li>
+<li>각 <span class="math inline">\(Q(X_{i+1}\mid X_i)\)</span>를 표현하는 충분통계: 모든 인접 값쌍 <span class="math inline">\(\langle x_i,x_{i+1}\rangle\)</span>에 대해</li>
+</ul>
 <p><span class="math display">\[
-\operatorname{M-project}(\langle s_1,s_2\rangle)
-=
-\langle s_1,s_2-s_1^2\rangle.
+\tau_{x_i,x_{i+1}}(\xi)=\mathbf1\{X_i=x_i,X_{i+1}=x_{i+1}\}
 \]</span></p>
-<p>여기서 <span class="math inline">\(s_1=\mathbb E_P[X]\)</span>, <span class="math inline">\(s_2=\mathbb E_P[X^2]\)</span>이므로 M-투영 가우시안의 모수는 원분포 <span class="math inline">\(P\)</span>의 평균과 분산이다.</p>
-</blockquote>
-<p>따라서 비가우시안 분포를 평균과 분산이 같은 가우시안으로 근사하는 단순한 선택은 M-투영 의미에서 최적의 가우시안 근사이다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 연쇄 네트워크로의 M-투영</strong><br>
-변수 <span class="math inline">\(X_1,\ldots,X_n\)</span> 위의 분포 <span class="math inline">\(P\)</span>를 연쇄 구조</p>
+<ul>
+<li>이 통계들은 충분하지만 중복임: 인접 쌍의 주변통계가 일관되어야 함</li>
+</ul>
 <p><span class="math display">\[
-X_1\to X_2\to\cdots\to X_n
+\sum_{x_i}\tau_{x_i,x_{i+1}}(\xi)=\sum_{x_{i+2}}\tau_{x_{i+1},x_{i+2}}(\xi)\quad\forall x_{i+1}
 \]</span></p>
-<p>와 일치하는 분포족 <span class="math inline">\(\mathcal Q\)</span>로 투영한다고 하자. 각 조건부분포 <span class="math inline">\(Q(X_{i+1}\mid X_i)\)</span>를 표현하려면 다음 충분통계가 필요하다.</p>
+<ul>
+<li>양변 모두 <span class="math inline">\(\mathbf1\{X_{i+1}=x_{i+1}\}\)</span>이기 때문임</li>
+<li>기대값: <span class="math inline">\(\mathbb E_{Q_\theta}[\tau_{x_i,x_{i+1}}(\mathcal X)]=Q_\theta(x_i,x_{i+1})\)</span> → <span class="math inline">\(\operatorname{ess}\)</span>는 모수를 인접 쌍별 주변분포로 보냄</li>
+<li>역함수 구성
+<ul>
+<li><span class="math inline">\(Q(X_1,X_2)=P(X_1,X_2)\)</span>로 둠</li>
+<li>이어서 <span class="math inline">\(Q(X_{i+1}\mid X_i)=P(X_{i+1}\mid X_i)\)</span>로 둠</li>
+<li>귀납적으로 <span class="math inline">\(Q(x_i,x_{i+1})=Q(x_i)P(x_{i+1}\mid x_i)=P(x_i)P(x_{i+1}\mid x_i)=P(x_i,x_{i+1})\)</span> → 모든 인접 쌍의 주변분포가 <span class="math inline">\(P\)</span>와 일치</li>
+</ul></li>
+<li>따라서 이 <span class="math inline">\(Q\)</span>가 M-투영임</li>
+<li>인접하지 않은 변수의 주변분포까지 보존되지는 않음
+<ul>
+<li>극단적 예: <span class="math inline">\(P\)</span>에서 <span class="math inline">\(X_1=X_3\)</span>이고 둘 다 <span class="math inline">\(X_2\)</span>와 독립</li>
+<li>투영 후: <span class="math inline">\(Q(x_1,x_3)=\sum_{x_2}Q(x_1,x_2)Q(x_3\mid x_2)=\sum_{x_2}P(x_1)P(x_2)P(x_3)=P(x_1)P(x_3)\)</span></li>
+<li>원래의 <span class="math inline">\(X_1=X_3\)</span> 관계를 완전히 잃음</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>지금까지의 예에서는 임의 분포 <span class="math inline">\(P\)</span>의 기대 충분통계 벡터가 항상 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속했음 → 그렇지 않은 지수족도 있음</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="예제 — 기대 충분통계 공간이 제한되는 BN">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>예제 — 기대 충분통계 공간이 제한되는 BN
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>이진 v-구조 <span class="math inline">\(A\to C\leftarrow B\)</span>를 다시 생각함</li>
+<li>충분통계: 기준 할당 하나를 제외한 거의 모든 <span class="math inline">\((A,B,C)\)</span> 결합할당의 지시함수</li>
+<li>분포족의 모든 구성원은 <span class="math inline">\(A\perp B\)</span>를 만족해야 함 → 기대 충분통계는 비선형 제약을 만족해야 함</li>
+</ul>
 <p><span class="math display">\[
-\tau_{x_i,x_{i+1}}(\xi)
-=
-\mathbf1\{X_i=x_i,X_{i+1}=x_{i+1}\}
+Q(a^1,b^1)=Q(a^1)Q(b^1)
 \]</span></p>
-<p>모든 인접한 값쌍 <span class="math inline">\(\langle x_i,x_{i+1}\rangle\)</span>에 대해 이러한 통계를 둔다. 이 통계들은 충분하지만 중복이다. 인접 쌍의 주변통계가 일관되어야 하기 때문이다.</p>
-<p><span class="math display">\[
-\sum_{x_i}\tau_{x_i,x_{i+1}}(\xi)
-=
-\sum_{x_{i+2}}\tau_{x_{i+1},x_{i+2}}(\xi)
-\quad
-\forall x_{i+1}.
-\]</span></p>
-<p>지시함수의 기대값은 해당 사건의 주변확률이므로</p>
-<p><span class="math display">\[
-\mathbb E_{Q_\theta}[\tau_{x_i,x_{i+1}}(\mathcal X)]
-=Q_\theta(x_i,x_{i+1}).
-\]</span></p>
-<p>따라서 <span class="math inline">\(\operatorname{ess}\)</span>는 모수를 인접 변수들의 쌍별 주변분포로 보낸다. 이 함수를 역으로 구성하려면 먼저</p>
-<p><span class="math display">\[
-Q(X_1,X_2)=P(X_1,X_2)
-\]</span></p>
-<p>로 두고, 이어서</p>
-<p><span class="math display">\[
-Q(X_{i+1}\mid X_i)=P(X_{i+1}\mid X_i)
-\]</span></p>
-<p>로 둔다. 그러면 모든 인접 쌍의 주변분포가 <span class="math inline">\(P\)</span>와 일치한다. 따라서 이 <span class="math inline">\(Q\)</span>가 M-투영이다.</p>
-<p>그러나 인접하지 않은 변수의 주변분포까지 보존되는 것은 아니다. 극단적으로 <span class="math inline">\(P\)</span>에서 <span class="math inline">\(X_1=X_3\)</span>이고 둘 다 <span class="math inline">\(X_2\)</span>와 독립이라 하자. 연쇄 구조로 투영하면</p>
-<p><span class="math display">\[
-Q(x_1,x_3)
-=
-\sum_{x_2}Q(x_1,x_2)Q(x_3\mid x_2)
-=P(x_1)P(x_3),
-\]</span></p>
-<p>가 되어 원래의 <span class="math inline">\(X_1=X_3\)</span> 관계를 잃는다.</p>
-</blockquote>
-<p>지금까지의 예에서는 임의 분포 <span class="math inline">\(P\)</span>의 기대 충분통계 벡터가 항상 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속했다. 그러나 그렇지 않은 지수족도 있다.</p>
-<blockquote class="blockquote">
-<p><strong>예제 - 기대 충분통계 공간이 제한되는 BN</strong><br>
-앞에서 살펴본 이진 v-구조 <span class="math inline">\(A\to C\leftarrow B\)</span>를 다시 생각하자. 이 분포족을 표현하는 충분통계는 하나의 기준 할당을 제외한 거의 모든 <span class="math inline">\((A,B,C)\)</span> 결합할당에 대한 지시함수로 둘 수 있다. 그러나 분포족의 모든 구성원은 <span class="math inline">\(A\perp B\)</span>를 만족해야 한다. 따라서 기대 충분통계는</p>
-<p><span class="math display">\[
-Q(a^1,b^1)
-=Q(a^1)Q(b^1)
-\]</span></p>
-<p>과 같은 비선형 제약을 만족해야 한다. 이 제약은 일반적인 분포 <span class="math inline">\(P\)</span>의 기대 충분통계 벡터에는 성립하지 않는다. 따라서 임의 <span class="math inline">\(P\)</span>의 기대 충분통계가 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속하지 않을 수 있다.</p>
-</blockquote>
-<p>이러한 경우 BN으로의 투영은 단순히 <span class="math inline">\(\operatorname{ess}\)</span>를 역변환하는 것보다 복잡하다. 그래도 분석적 해가 존재한다.</p>
-<blockquote class="blockquote">
-<p><strong>정리 - 베이즈 네트워크 구조로의 M-투영</strong><br>
-<span class="math inline">\(P\)</span>가 <span class="math inline">\(X_1,\ldots,X_n\)</span> 위의 분포이고 <span class="math inline">\(G\)</span>가 베이즈 네트워크 구조라면, <span class="math inline">\(G\)</span>와 일치하는 분포족으로의 M-투영은</p>
-<p><span class="math display">\[
-Q^M(X_1,\ldots,X_n)
-=
-\prod_iP(X_i\mid\operatorname{Pa}_{X_i}^G)
-\]</span></p>
-<p>이다.</p>
-</blockquote>
-<p>이 정리는 뒤에서 다룰 베이즈 네트워크 모수학습을 유도하는 데 핵심적으로 사용된다. 즉 경험분포의 각 국소 조건부분포를 추정하여 곱한 분포가 주어진 구조 안에서 경험분포에 가장 가까운 분포이다.</p>
+<ul>
+<li>일반적인 <span class="math inline">\(P\)</span>의 기대 충분통계에는 이 제약이 성립하지 않음 → <span class="math inline">\(\mathbb E_P[\tau]\)</span>가 <span class="math inline">\(\operatorname{ess}\)</span>의 상에 속하지 않을 수 있음</li>
+</ul>
+</div>
+</div>
+<ul>
+<li>이 경우 BN으로의 투영은 <span class="math inline">\(\operatorname{ess}\)</span>의 역변환보다 복잡하지만 분석적 해가 존재함</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled" title="정리 — 베이즈 네트워크 구조로의 M-투영">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>정리 — 베이즈 네트워크 구조로의 M-투영
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><span class="math inline">\(P\)</span>가 <span class="math inline">\(X_1,\ldots,X_n\)</span> 위의 분포이고 <span class="math inline">\(G\)</span>가 BN 구조이면, <span class="math inline">\(G\)</span>와 일치하는 분포족으로의 M-투영은</li>
+</ul>
+<p><span id="eq-bn-mproj"><span class="math display">\[
+Q^M(X_1,\ldots,X_n)=\prod_iP(X_i\mid\operatorname{Pa}_{X_i}^G)
+\tag{7.14}\]</span></span></p>
+<ul>
+<li>증명 개요
+<ul>
+<li><span class="math inline">\(Q\models G\)</span>이면 <span class="math inline">\(D(P\Vert Q)=-H_P-\sum_i\mathbb E_P[\ln Q(X_i\mid\operatorname{Pa}_i)]\)</span></li>
+<li>각 항을 부모 구성별로 나누면 <span class="math inline">\(\mathbb E_P[\ln Q(X_i\mid\operatorname{Pa}_i)]=\sum_{pa_i}P(pa_i)\sum_{x_i}P(x_i\mid pa_i)\ln Q(x_i\mid pa_i)\)</span></li>
+<li>CPD들은 서로 독립적으로 선택 가능하고, 각 <span class="math inline">\((i,pa_i)\)</span>에 대해 깁스 부등식 <span class="math inline">\(\sum_xp(x)\ln q(x)\le\sum_xp(x)\ln p(x)\)</span>의 등호조건이 <span class="math inline">\(Q(\cdot\mid pa_i)=P(\cdot\mid pa_i)\)</span></li>
+<li>따라서 <span class="math inline">\(D(P\Vert Q)=D(P\Vert Q^M)+\sum_i\sum_{pa_i}P(pa_i)D\big(P(X_i\mid pa_i)\Vert Q(X_i\mid pa_i)\big)\)</span></li>
+</ul></li>
+<li>v-구조 예제에서는 <span class="math inline">\(Q^M=P(A)P(B)P(C\mid A,B)\)</span>이며 자동으로 <span class="math inline">\(Q^M(a,b)=P(a)P(b)\)</span>를 만족함</li>
+</ul>
+</div>
+</div>
+<ul>
+<li><a href="#eq-bn-mproj" class="quarto-xref">식&nbsp;<span>7.14</span></a>는 뒤에서 BN 모수학습을 유도하는 핵심 도구임
+<ul>
+<li>경험분포의 각 국소 조건부분포를 추정해 곱한 분포가 주어진 구조 안에서 경험분포에 가장 가까운 분포임 (최대우도추정 = 경험분포의 M-투영)</li>
+</ul></li>
+</ul>
 </section>
 <section id="i-투영" class="level3" data-number="7.5.3">
 <h3 data-number="7.5.3" class="anchored" data-anchor-id="i-투영"><span class="header-section-number">7.5.3</span> I-투영</h3>
-<p><span class="math inline">\(I\)</span>-투영에서는</p>
+<ul>
+<li>I-투영이 최소화하는 양</li>
+</ul>
 <p><span class="math display">\[
-D(Q\Vert P)
-=-H_Q(\mathcal X)-\mathbb E_Q[\ln P(\mathcal X)]
+D(Q\Vert P)=-H_Q(\mathcal X)-\mathbb E_Q[\ln P(\mathcal X)]
 \]</span></p>
-<p>를 최소화한다. <span class="math inline">\(Q\)</span>가 지수족에 속하면 지수족 엔트로피 공식을 이용해 엔트로피 항을 단순화할 수 있다. 그러나 <span class="math inline">\(P\)</span>가 일반적인 분포라면 두 번째 항 <span class="math inline">\(\mathbb E_Q[\ln P(\mathcal X)]\)</span>는 <span class="math inline">\(Q\)</span>의 지수족 구조만으로 단순해지지 않는다.</p>
-<p><span class="math inline">\(P\)</span>가 그래프모형처럼 분해구조를 갖는 경우에는 두 번째 항을 더 작은 항들의 합으로 분해할 수 있지만, 최적화 문제는 여전히 비자명하다. 이 문제는 뒤에서 변분추론의 관점에서 자세히 다룬다.</p>
-
-
+<ul>
+<li><span class="math inline">\(Q\)</span>가 지수족이면 <a href="#eq-entropy-expfam" class="quarto-xref">식&nbsp;<span>7.5</span></a>으로 엔트로피 항을 단순화할 수 있음</li>
+<li><span class="math inline">\(P\)</span>가 일반적인 분포이면 둘째 항 <span class="math inline">\(\mathbb E_Q[\ln P(\mathcal X)]\)</span>는 <span class="math inline">\(Q\)</span>의 구조만으로 단순해지지 않음</li>
+<li><span class="math inline">\(P\)</span>가 그래프모형처럼 분해구조 <span class="math inline">\(P=\frac1Z\prod_k\phi_k(D_k)\)</span>를 가지면</li>
+</ul>
+<p><span class="math display">\[
+D(Q\Vert P)=-H_Q(\mathcal X)-\sum_k\mathbb E_{Q}[\ln\phi_k(D_k)]+\ln Z
+\]</span></p>
+<ul>
+<li><span class="math inline">\(\ln Z\)</span>는 <span class="math inline">\(Q\)</span>와 무관한 상수 → 계산할 필요 없음</li>
+<li><span class="math inline">\(\mathbb E_Q[\ln\phi_k(D_k)]\)</span>는 <span class="math inline">\(Q\)</span>의 작은 범위 주변분포만 필요함</li>
+<li>그러나 최적화 문제는 여전히 비자명함(비볼록, 국소해) → 뒤에서 <strong>변분추론</strong>의 관점에서 자세히 다룸</li>
+</ul>
 </section>
+</section>
+<section id="요약" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="요약"><span class="header-section-number">7.6</span> 요약</h2>
+<ul>
+<li>이 장의 주요 결과를 <a href="#tbl-expfam-summary" class="quarto-xref">표&nbsp;<span>7.3</span></a>에 정리함</li>
+</ul>
+<div id="tbl-expfam-summary" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-expfam-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;7.3: 지수족 관점에서 본 주요 결과
+</figcaption>
+<div aria-describedby="tbl-expfam-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>개념</th>
+<th>핵심 식</th>
+<th>필요한 양</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>지수족</td>
+<td><span class="math inline">\(P_\theta\propto A\exp\langle t(\theta),\tau\rangle\)</span></td>
+<td>충분통계 <span class="math inline">\(\tau\)</span></td>
+</tr>
+<tr class="even">
+<td>로그분할함수</td>
+<td><span class="math inline">\(\nabla\ln Z=\mathbb E[\tau]\)</span>, <span class="math inline">\(\nabla^2\ln Z=\operatorname{Cov}[\tau]\)</span></td>
+<td>기대 충분통계</td>
+</tr>
+<tr class="odd">
+<td>엔트로피</td>
+<td><span class="math inline">\(H=\ln Z-\langle\mathbb E[\tau],t\rangle\)</span></td>
+<td><span class="math inline">\(\ln Z\)</span>, 기대 충분통계</td>
+</tr>
+<tr class="even">
+<td>MN 엔트로피</td>
+<td><span class="math inline">\(H=\ln Z+\sum_k\mathbb E[-\ln\phi_k]\)</span></td>
+<td><span class="math inline">\(Z\)</span>, 클리크 주변분포</td>
+</tr>
+<tr class="odd">
+<td>BN 엔트로피</td>
+<td><span class="math inline">\(H=\sum_iH(X_i\mid\operatorname{Pa}_i)\)</span></td>
+<td>부모 주변분포</td>
+</tr>
+<tr class="even">
+<td>M-투영</td>
+<td><span class="math inline">\(\mathbb E_{Q^M}[\tau]=\mathbb E_P[\tau]\)</span> (모멘트 매칭)</td>
+<td><span class="math inline">\(P\)</span>의 기대 충분통계</td>
+</tr>
+<tr class="odd">
+<td>I-투영</td>
+<td><span class="math inline">\(\min_Q\,-H_Q-\mathbb E_Q[\ln P]\)</span></td>
+<td>변분 최적화</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+
+
 </section>
 
 </main> <!-- /main -->
