@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Frailty 모형과 재발사건 – 생존분석</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./09-multistate.html" rel="next">
+<link href="./07-switching.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-95c4dae375c55f3754aff7ea28c217d0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-frailty.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Frailty 모형과 재발사건</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="검색" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">생존분석</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="검색"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">안내</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-survival.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">생존분석의 기초</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-nonpara.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">비모수적 생존함수 추정과 비교</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-Cox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Cox 비례위험모형</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-Competing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">경쟁위험</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-Parametric.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">모수적 모형과 가속실패시간 모형</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-flexible.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">유연 모수 모형, 완치 모형과 외삽</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-switching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">치료 전환의 보정</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-frailty.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Frailty 모형과 재발사건</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-multistate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">다상태 모형과 표준화</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-bayes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">베이지안 생존분석과 외삽</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">예측모형의 개발과 평가</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#실습-자료" id="toc-실습-자료" class="nav-link active" data-scroll-target="#실습-자료">실습 자료</a></li>
+  <li><a href="#frailty의-개념" id="toc-frailty의-개념" class="nav-link" data-scroll-target="#frailty의-개념"><span class="header-section-number">8.1</span> Frailty의 개념</a>
+  <ul class="collapse">
+  <li><a href="#단변량-frailty" id="toc-단변량-frailty" class="nav-link" data-scroll-target="#단변량-frailty"><span class="header-section-number">8.1.1</span> 단변량 frailty</a></li>
+  <li><a href="#이질성이-만드는-겉보기-현상" id="toc-이질성이-만드는-겉보기-현상" class="nav-link" data-scroll-target="#이질성이-만드는-겉보기-현상"><span class="header-section-number">8.1.2</span> 이질성이 만드는 겉보기 현상</a></li>
+  </ul></li>
+  <li><a href="#공유-frailty-모형" id="toc-공유-frailty-모형" class="nav-link" data-scroll-target="#공유-frailty-모형"><span class="header-section-number">8.2</span> 공유 frailty 모형</a>
+  <ul class="collapse">
+  <li><a href="#모형" id="toc-모형" class="nav-link" data-scroll-target="#모형"><span class="header-section-number">8.2.1</span> 모형</a></li>
+  <li><a href="#우도" id="toc-우도" class="nav-link" data-scroll-target="#우도"><span class="header-section-number">8.2.2</span> 우도</a></li>
+  <li><a href="#기저위험을-지정하지-않는-경우" id="toc-기저위험을-지정하지-않는-경우" class="nav-link" data-scroll-target="#기저위험을-지정하지-않는-경우"><span class="header-section-number">8.2.3</span> 기저위험을 지정하지 않는 경우</a></li>
+  <li><a href="#예-당뇨망막병증" id="toc-예-당뇨망막병증" class="nav-link" data-scroll-target="#예-당뇨망막병증"><span class="header-section-number">8.2.4</span> 예: 당뇨망막병증</a></li>
+  </ul></li>
+  <li><a href="#군집-자료의-다른-분석-방법" id="toc-군집-자료의-다른-분석-방법" class="nav-link" data-scroll-target="#군집-자료의-다른-분석-방법"><span class="header-section-number">8.3</span> 군집 자료의 다른 분석 방법</a>
+  <ul class="collapse">
+  <li><a href="#세-가지-접근" id="toc-세-가지-접근" class="nav-link" data-scroll-target="#세-가지-접근"><span class="header-section-number">8.3.1</span> 세 가지 접근</a></li>
+  <li><a href="#로버스트-분산" id="toc-로버스트-분산" class="nav-link" data-scroll-target="#로버스트-분산"><span class="header-section-number">8.3.2</span> 로버스트 분산</a></li>
+  <li><a href="#작은-자료에서의-주의점" id="toc-작은-자료에서의-주의점" class="nav-link" data-scroll-target="#작은-자료에서의-주의점"><span class="header-section-number">8.3.3</span> 작은 자료에서의 주의점</a></li>
+  </ul></li>
+  <li><a href="#재발사건-자료" id="toc-재발사건-자료" class="nav-link" data-scroll-target="#재발사건-자료"><span class="header-section-number">8.4</span> 재발사건 자료</a>
+  <ul class="collapse">
+  <li><a href="#첫-사건만-분석할-때의-손실" id="toc-첫-사건만-분석할-때의-손실" class="nav-link" data-scroll-target="#첫-사건만-분석할-때의-손실"><span class="header-section-number">8.4.1</span> 첫 사건만 분석할 때의 손실</a></li>
+  <li><a href="#자료-구조와-시간-척도" id="toc-자료-구조와-시간-척도" class="nav-link" data-scroll-target="#자료-구조와-시간-척도"><span class="header-section-number">8.4.2</span> 자료 구조와 시간 척도</a></li>
+  </ul></li>
+  <li><a href="#평균누적함수" id="toc-평균누적함수" class="nav-link" data-scroll-target="#평균누적함수"><span class="header-section-number">8.5</span> 평균누적함수</a>
+  <ul class="collapse">
+  <li><a href="#정의와-추정" id="toc-정의와-추정" class="nav-link" data-scroll-target="#정의와-추정"><span class="header-section-number">8.5.1</span> 정의와 추정</a></li>
+  </ul></li>
+  <li><a href="#재발사건의-회귀모형" id="toc-재발사건의-회귀모형" class="nav-link" data-scroll-target="#재발사건의-회귀모형"><span class="header-section-number">8.6</span> 재발사건의 회귀모형</a>
+  <ul class="collapse">
+  <li><a href="#andersen-gill-모형과-lwyy-모형" id="toc-andersen-gill-모형과-lwyy-모형" class="nav-link" data-scroll-target="#andersen-gill-모형과-lwyy-모형"><span class="header-section-number">8.6.1</span> Andersen-Gill 모형과 LWYY 모형</a></li>
+  <li><a href="#pwp-모형" id="toc-pwp-모형" class="nav-link" data-scroll-target="#pwp-모형"><span class="header-section-number">8.6.2</span> PWP 모형</a></li>
+  <li><a href="#wlw-모형" id="toc-wlw-모형" class="nav-link" data-scroll-target="#wlw-모형"><span class="header-section-number">8.6.3</span> WLW 모형</a></li>
+  <li><a href="#frailty-모형과-음이항-회귀" id="toc-frailty-모형과-음이항-회귀" class="nav-link" data-scroll-target="#frailty-모형과-음이항-회귀"><span class="header-section-number">8.6.4</span> Frailty 모형과 음이항 회귀</a></li>
+  <li><a href="#예-만성육아종병" id="toc-예-만성육아종병" class="nav-link" data-scroll-target="#예-만성육아종병"><span class="header-section-number">8.6.5</span> 예: 만성육아종병</a></li>
+  <li><a href="#이질성이-모형에-주는-영향" id="toc-이질성이-모형에-주는-영향" class="nav-link" data-scroll-target="#이질성이-모형에-주는-영향"><span class="header-section-number">8.6.6</span> 이질성이 모형에 주는 영향</a></li>
+  </ul></li>
+  <li><a href="#종결사건이-있을-때" id="toc-종결사건이-있을-때" class="nav-link" data-scroll-target="#종결사건이-있을-때"><span class="header-section-number">8.7</span> 종결사건이 있을 때</a>
+  <ul class="collapse">
+  <li><a href="#문제" id="toc-문제" class="nav-link" data-scroll-target="#문제"><span class="header-section-number">8.7.1</span> 문제</a></li>
+  <li><a href="#치료가-사망만-줄이는-경우" id="toc-치료가-사망만-줄이는-경우" class="nav-link" data-scroll-target="#치료가-사망만-줄이는-경우"><span class="header-section-number">8.7.2</span> 치료가 사망만 줄이는 경우</a></li>
+  </ul></li>
+  <li><a href="#모형의-선택과-결과-보고" id="toc-모형의-선택과-결과-보고" class="nav-link" data-scroll-target="#모형의-선택과-결과-보고"><span class="header-section-number">8.8</span> 모형의 선택과 결과 보고</a>
+  <ul class="collapse">
+  <li><a href="#어떤-방법을-사용할-것인가" id="toc-어떤-방법을-사용할-것인가" class="nav-link" data-scroll-target="#어떤-방법을-사용할-것인가"><span class="header-section-number">8.8.1</span> 어떤 방법을 사용할 것인가</a></li>
+  <li><a href="#흔한-오류" id="toc-흔한-오류" class="nav-link" data-scroll-target="#흔한-오류"><span class="header-section-number">8.8.2</span> 흔한 오류</a></li>
+  <li><a href="#보고-항목" id="toc-보고-항목" class="nav-link" data-scroll-target="#보고-항목"><span class="header-section-number">8.8.3</span> 보고 항목</a></li>
+  </ul></li>
+  <li><a href="#참고문헌" id="toc-참고문헌" class="nav-link" data-scroll-target="#참고문헌">참고문헌</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-chapter8" class="quarto-section-identifier"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Frailty 모형과 재발사건</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<ul>
+<li>지금까지의 방법은 관찰 간의 독립을 가정. 다음 자료에서는 성립하지 않음
+<ul>
+<li>군집 자료: 같은 병원의 환자, 한 사람의 두 눈, 가족</li>
+<li>재발사건: 한 환자에게 여러 번 일어나는 감염, 입원, 발작</li>
+</ul></li>
+<li>두 자료의 공통점은 측정되지 않은 특성을 공유하여 사건 시간이 서로 관련된다는 것. 이를 확률변수로 나타낸 것이 frailty</li>
+</ul>
+<section id="실습-자료" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="실습-자료">실습 자료</h2>
+<ul>
+<li>당뇨망막병증 자료: 197명의 한쪽 눈을 무작위로 골라 레이저로 치료하고 다른 눈을 대조로 사용 (Huster et al., 1989). <code>survival::diabetic</code>. 사건은 시력 상실 (단위: 개월)</li>
+<li>만성육아종병(CGD) 자료: 128명을 인터페론 감마와 위약에 무작위배정하고 심각한 감염을 반복 관찰한 임상시험 (International CGD Cooperative Study Group, 1991). <code>survival::cgd</code> (단위: 년)</li>
+<li>신장 카테터 자료: 휴대용 투석 환자 38명의 카테터 감염. 환자당 두 번 관찰 (McGilchrist &amp; Aisbett, 1991). <code>survival::kidney</code> (단위: 일)</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(omnisurv)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>eye <span class="ot">&lt;-</span> <span class="fu">within</span>(survival<span class="sc">::</span>diabetic, {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  trt  <span class="ot">&lt;-</span> <span class="fu">factor</span>(trt, <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="fu">c</span>(<span class="st">"Untreated"</span>, <span class="st">"Treated"</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  type <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(age <span class="sc">&lt;</span> <span class="dv">20</span>, <span class="st">"Juvenile"</span>, <span class="st">"Adult"</span>), <span class="fu">c</span>(<span class="st">"Adult"</span>, <span class="st">"Juvenile"</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>cgd <span class="ot">&lt;-</span> <span class="fu">with</span>(survival<span class="sc">::</span>cgd, <span class="fu">data.frame</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  id, <span class="at">treat =</span> <span class="fu">factor</span>(treat, <span class="fu">c</span>(<span class="st">"placebo"</span>, <span class="st">"rIFN-g"</span>), <span class="fu">c</span>(<span class="st">"Placebo"</span>, <span class="st">"IFN-g"</span>)), age,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">start =</span> tstart <span class="sc">/</span> <span class="fl">365.25</span>, <span class="at">stop =</span> tstop <span class="sc">/</span> <span class="fl">365.25</span>, status, enum))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>kid <span class="ot">&lt;-</span> <span class="fu">within</span>(survival<span class="sc">::</span>kidney, sex <span class="ot">&lt;-</span> <span class="fu">factor</span>(sex, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>)))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(eye[<span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"trt"</span>, <span class="st">"type"</span>, <span class="st">"time"</span>, <span class="st">"status"</span>)], <span class="dv">4</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  id       trt     type  time status
+1  5 Untreated    Adult 46.23      0
+2  5   Treated    Adult 46.23      0
+3 14   Treated Juvenile 42.50      0
+4 14 Untreated Juvenile 31.30      1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cgd[cgd<span class="sc">$</span>id <span class="sc">==</span> <span class="dv">1</span>, ]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  id treat age     start      stop status enum
+1  1 IFN-g  12 0.0000000 0.5995893      1    1
+2  1 IFN-g  12 0.5995893 1.0212183      1    2
+3  1 IFN-g  12 1.0212183 1.1334702      0    3</code></pre>
+</div>
+</div>
+<p><br></p>
+</section>
+<section id="frailty의-개념" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="frailty의-개념"><span class="header-section-number">8.1</span> Frailty의 개념</h2>
+<section id="단변량-frailty" class="level3" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="단변량-frailty"><span class="header-section-number">8.1.1</span> 단변량 frailty</h3>
+<ul>
+<li>대상자마다 관찰되지 않은 위험의 배수 <span class="math inline">\(u_i&gt;0\)</span>가 있다고 가정 (Vaupel et al., 1979)</li>
+</ul>
+<p><span class="math display">\[
+\lambda_i(t\mid u_i)=u_i\lambda_0(t)\exp(\boldsymbol\beta^\top\mathbf x_i),\qquad E(u_i)=1,\ Var(u_i)=\theta
+\]</span></p>
+<ul>
+<li><span class="math inline">\(u_i&gt;1\)</span>이면 취약하여(frail) 사건이 일찍 일어나고, <span class="math inline">\(u_i&lt;1\)</span>이면 늦게 일어남</li>
+<li>집단 전체의 생존함수는 <span class="math inline">\(u\)</span>에 대한 평균. <span class="math inline">\(\Lambda=\Lambda_0(t)e^{\boldsymbol\beta^\top\mathbf x}\)</span>로 쓰면 <span class="math inline">\(u\)</span>의 라플라스 변환</li>
+</ul>
+<p><span class="math display">\[
+S(t\mid\mathbf x)=E\left(e^{-u\Lambda}\right)=\mathcal L(\Lambda)
+\]</span></p>
+<ul>
+<li><span class="math inline">\(u\)</span>가 평균 1, 분산 <span class="math inline">\(\theta\)</span>인 감마분포이면</li>
+</ul>
+<p><span class="math display">\[
+S(t\mid\mathbf x)=(1+\theta\Lambda)^{-1/\theta},\qquad
+\lambda(t\mid\mathbf x)=\frac{\lambda_0(t)e^{\boldsymbol\beta^\top\mathbf x}}{1+\theta\Lambda_0(t)e^{\boldsymbol\beta^\top\mathbf x}}
+\]</span></p>
+</section>
+<section id="이질성이-만드는-겉보기-현상" class="level3" data-number="8.1.2">
+<h3 data-number="8.1.2" class="anchored" data-anchor-id="이질성이-만드는-겉보기-현상"><span class="header-section-number">8.1.2</span> 이질성이 만드는 겉보기 현상</h3>
+<ul>
+<li>취약한 사람이 먼저 사건을 겪고 빠지므로, 생존한 사람의 평균 frailty는 시간이 지날수록 감소 (선택 효과)</li>
+</ul>
+<div id="thm-h-post" class="theorem">
+<p><span class="theorem-title"><strong>정리 8.1 (생존 또는 사건이 주어졌을 때의 frailty)</strong></span> &nbsp;</p>
+<ul>
+<li><span class="math inline">\(u\)</span>가 평균 1, 분산 <span class="math inline">\(\theta\)</span>인 감마분포이면</li>
+</ul>
+<p><span class="math display">\[
+u\mid T&gt;t\ \sim\ \text{Gamma}\left(\tfrac1\theta,\ \tfrac1\theta+\Lambda\right),\qquad
+u\mid T=t\ \sim\ \text{Gamma}\left(\tfrac1\theta+1,\ \tfrac1\theta+\Lambda\right)
+\]</span></p>
+<p><span class="math display">\[
+E(u\mid T&gt;t)=\frac{1}{1+\theta\Lambda},\qquad E(u\mid T=t)=\frac{1+\theta}{1+\theta\Lambda}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>증명</em>. </span></p>
+<ul>
+<li><span class="math inline">\(u\)</span>의 밀도는 <span class="math inline">\(u^{1/\theta-1}e^{-u/\theta}\)</span>에 비례. <span class="math inline">\(P(T&gt;t\mid u)=e^{-u\Lambda}\)</span>를 곱하면 <span class="math inline">\(u^{1/\theta-1}e^{-u(1/\theta+\Lambda)}\)</span></li>
+<li><span class="math inline">\(T=t\)</span>의 밀도 <span class="math inline">\(u\lambda e^{-u\Lambda}\)</span>를 곱하면 <span class="math inline">\(u\)</span>의 지수가 하나 늘어 <span class="math inline">\(u^{1/\theta}e^{-u(1/\theta+\Lambda)}\)</span>. 감마분포의 평균은 형상모수를 비율모수로 나눈 것</li>
+</ul>
+</div>
+<ul>
+<li>사건을 겪은 사람의 평균 frailty는 같은 시점에 생존해 있는 사람의 <span class="math inline">\(1+\theta\)</span>배</li>
+<li>집단의 위험은 개인의 위험보다 낮아짐. 개인의 위험이 일정해도 집단의 위험은 감소하는 것처럼 보임</li>
+<li>개인 수준의 위험비가 <span class="math inline">\(\psi=e^\beta\)</span>로 일정해도 집단 수준의 위험비는 1에 가까워짐. <a href="03-Cox.html#thm-c-noncol" class="quarto-xref">정리&nbsp;<span>3.2</span></a>에 감마분포의 <span class="math inline">\(h(s)=1/(1+\theta s)\)</span>를 대입하면</li>
+</ul>
+<p><span class="math display">\[
+HR(t)=\psi\,\frac{1+\theta\Lambda_0(t)}{1+\theta\psi\Lambda_0(t)}\ \to\ 1
+\]</span></p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-h-selection" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-h-selection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="08-frailty_files/figure-html/fig-h-selection-1.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h-selection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.1: 개인의 위험이 0.3으로 일정하고 치료의 개인 수준 위험비가 0.5일 때, 감마 frailty의 분산에 따른 집단의 위험함수, 생존자의 평균 frailty, 집단 수준의 위험비
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>같은 현상이 <a href="03-Cox.html" class="quarto-xref"><span>3</span></a>장에서는 위험비의 비붕괴성, <a href="05-Parametric.html" class="quarto-xref"><span>5</span></a>장에서는 누락된 공변량의 문제로 나타남</li>
+<li>식별의 한계: 한 사람당 사건 시간이 하나이면, “frailty가 있는 비례위험”과 “시간에 따라 위험비가 변하는 모형”을 자료로 구분할 수 없음 (Balan &amp; Putter, 2020)
+<ul>
+<li>위의 <span class="math inline">\(S(t\mid\mathbf x)\)</span>는 하나의 생존함수일 뿐이므로, frailty 없이 <span class="math inline">\(HR(t)\)</span>가 위 식처럼 변하는 모형과 우도가 완전히 같음</li>
+<li>공변량이 있고 “개인 수준에서 비례위험”과 “<span class="math inline">\(E(u)\)</span>가 유한”을 가정하면 <span class="math inline">\(\theta\)</span>가 수학적으로는 식별됨 (Elbers &amp; Ridder, 1982). 그러나 그 근거는 자료가 아니라 비례위험 가정 자체</li>
+<li>한 사람 또는 한 군집에 여러 관찰이 있으면 관련성의 크기로부터 <span class="math inline">\(\theta\)</span>를 추정할 수 있음</li>
+</ul></li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="공유-frailty-모형" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="공유-frailty-모형"><span class="header-section-number">8.2</span> 공유 frailty 모형</h2>
+<section id="모형" class="level3" data-number="8.2.1">
+<h3 data-number="8.2.1" class="anchored" data-anchor-id="모형"><span class="header-section-number">8.2.1</span> 모형</h3>
+<ul>
+<li>군집 <span class="math inline">\(i\)</span>의 구성원 <span class="math inline">\(j\)</span>가 같은 frailty <span class="math inline">\(u_i\)</span>를 공유</li>
+</ul>
+<p><span class="math display">\[
+\lambda_{ij}(t\mid u_i)=u_i\lambda_0(t)\exp(\boldsymbol\beta^\top\mathbf x_{ij})
+\]</span></p>
+<ul>
+<li><span class="math inline">\(u_i\)</span>가 주어지면 군집 안의 사건 시간은 서로 독립. 관찰되는 관련성은 모두 <span class="math inline">\(u_i\)</span> 때문</li>
+</ul>
+<section id="군집-내-관련성의-크기" class="level4 unnumbered">
+<h4 class="unnumbered anchored" data-anchor-id="군집-내-관련성의-크기">군집 내 관련성의 크기</h4>
+<ul>
+<li>교차비(cross ratio): 짝이 <span class="math inline">\(t_2\)</span>에 사건을 겪은 사람과, <span class="math inline">\(t_2\)</span>까지 사건이 없는 사람의 <span class="math inline">\(t_1\)</span> 시점 위험의 비 (Clayton, 1978)</li>
+</ul>
+<div id="thm-h-tau" class="theorem">
+<p><span class="theorem-title"><strong>정리 8.2 (감마 frailty의 교차비와 Kendall의 타우)</strong></span> &nbsp;</p>
+<ul>
+<li>같은 감마 frailty를 공유하는 두 시간 <span class="math inline">\(T_1,T_2\)</span>에서 다음이 성립하고, 교차비는 <span class="math inline">\(t_1,t_2\)</span>에 의존하지 않는다</li>
+</ul>
+<p><span class="math display">\[
+CR=\frac{\lambda(t_1\mid T_2=t_2)}{\lambda(t_1\mid T_2&gt;t_2)}=1+\theta,\qquad \tau=\frac{\theta}{\theta+2}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>증명</em>. </span></p>
+<ul>
+<li>교차비: <span class="math inline">\(u\)</span>가 주어지면 <span class="math inline">\(T_1,T_2\)</span>는 독립이므로 <span class="math inline">\(\lambda(t_1\mid\cdot)=\lambda_1(t_1)E(u\mid T_1&gt;t_1,\cdot)\)</span>. <a href="#thm-h-post" class="quarto-xref">정리&nbsp;<span>8.1</span></a>에서 <span class="math inline">\(\Lambda\)</span>를 두 누적위험의 합으로 바꾸면 분자의 평균은 분모의 <span class="math inline">\(1+\theta\)</span>배</li>
+<li>타우: 서로 다른 두 군집 <span class="math inline">\(i,j\)</span>에서 <span class="math inline">\(\min(T_{i1},T_{j1})=a\)</span>, <span class="math inline">\(\min(T_{i2},T_{j2})=b\)</span>라 하자. 두 최솟값이 같은 군집에서 나오면 일치쌍, 다른 군집에서 나오면 불일치쌍</li>
+<li>결합생존함수를 <span class="math inline">\(S(a,b)\)</span>라 하면 일치와 불일치의 오즈는</li>
+</ul>
+<p><span class="math display">\[
+\frac{S(a,b)\,\partial_1\partial_2S(a,b)}{\partial_1S(a,b)\,\partial_2S(a,b)}=CR=1+\theta
+\]</span></p>
+<ul>
+<li><span class="math inline">\((a,b)\)</span>에 관계없이 일정하므로 <span class="math inline">\(P(\text{일치})=(1+\theta)/(2+\theta)\)</span>이고, <span class="math inline">\(\tau=2P(\text{일치})-1=\theta/(\theta+2)\)</span></li>
+</ul>
+</div>
+<ul>
+<li><span class="math inline">\(\theta\)</span>의 해석: 뒤의 당뇨망막병증 자료에서 <span class="math inline">\(\hat\theta=1.04\)</span>. 한쪽 눈이 시력을 잃은 환자의 다른 눈의 위험은 그렇지 않은 환자의 2.04배이고, <span class="math inline">\(\hat\tau=0.34\)</span></li>
+</ul>
+</section>
+</section>
+<section id="우도" class="level3" data-number="8.2.2">
+<h3 data-number="8.2.2" class="anchored" data-anchor-id="우도"><span class="header-section-number">8.2.2</span> 우도</h3>
+<ul>
+<li>군집 <span class="math inline">\(i\)</span>의 사건 수를 <span class="math inline">\(d_i=\sum_j\delta_{ij}\)</span>, 누적위험의 합을 <span class="math inline">\(\Lambda_i=\sum_j\Lambda_0(x_{ij})e^{\boldsymbol\beta^\top\mathbf x_{ij}}\)</span>라 하면</li>
+</ul>
+<p><span class="math display">\[
+L_i=\int_0^\infty\prod_j\left\{u\lambda_{ij}\right\}^{\delta_{ij}}e^{-u\Lambda_i}\,g(u)\,du
+=\left(\prod_j\lambda_{ij}^{\delta_{ij}}\right)\int_0^\infty u^{d_i}e^{-u\Lambda_i}g(u)\,du
+\]</span></p>
+<ul>
+<li>감마밀도 <span class="math inline">\(g(u)=\dfrac{(1/\theta)^{1/\theta}}{\Gamma(1/\theta)}u^{1/\theta-1}e^{-u/\theta}\)</span>를 대입하면 적분이 닫힌 식으로 나옴</li>
+</ul>
+<p><span class="math display">\[
+L_i=\left(\prod_j\lambda_{ij}^{\delta_{ij}}\right)\theta^{d_i}\,\frac{\Gamma(1/\theta+d_i)}{\Gamma(1/\theta)}\,(1+\theta\Lambda_i)^{-(1/\theta+d_i)}
+\]</span></p>
+<ul>
+<li>자료가 주어졌을 때 <span class="math inline">\(u_i\)</span>의 분포도 감마분포: <span class="math inline">\(\text{Gamma}(1/\theta+d_i,\ 1/\theta+\Lambda_i)\)</span>. 경험적 베이즈 추정값은 그 평균</li>
+</ul>
+<p><span class="math display">\[
+\hat u_i=\frac{1/\hat\theta+d_i}{1/\hat\theta+\hat\Lambda_i}
+\]</span></p>
+<ul>
+<li>관측된 사건 수와 기대되는 사건 수의 비 <span class="math inline">\(d_i/\hat\Lambda_i\)</span>를 1 쪽으로 축소한 값. <span class="math inline">\(\theta\)</span>가 작거나 군집이 작을수록 많이 축소됨</li>
+<li>로그정규 frailty는 닫힌 식이 없어 수치적분을 사용. 고정효과와 같은 척도에서 해석하기 쉬움</li>
+</ul>
+</section>
+<section id="기저위험을-지정하지-않는-경우" class="level3" data-number="8.2.3">
+<h3 data-number="8.2.3" class="anchored" data-anchor-id="기저위험을-지정하지-않는-경우"><span class="header-section-number">8.2.3</span> 기저위험을 지정하지 않는 경우</h3>
+<ul>
+<li><span class="math inline">\(\lambda_0(t)\)</span>를 지정하지 않은 모형은 <span class="math inline">\(\log u_i\)</span>를 임의효과로 보고 벌점 부분우도로 추정</li>
+<li>모수적 기저위험(Weibull, Royston-Parmar)을 쓰면 주변우도를 직접 최대화하고, <span class="math inline">\(\theta\)</span>의 신뢰구간과 <span class="math inline">\(\hat u_i\)</span>의 구간을 구할 수 있음</li>
+</ul>
+</section>
+<section id="예-당뇨망막병증" class="level3" data-number="8.2.4">
+<h3 data-number="8.2.4" class="anchored" data-anchor-id="예-당뇨망막병증"><span class="header-section-number">8.2.4</span> 예: 당뇨망막병증</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>f_eye <span class="ot">&lt;-</span> <span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fr_eye <span class="ot">&lt;-</span> <span class="fu">fit_frailty</span>(f_eye, eye, <span class="at">cluster =</span> <span class="st">"id"</span>, <span class="at">baseline =</span> <span class="st">"weibullph"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_model</span>(fr_eye)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Hazard ratio: Weibull (PH), gamma frailty
+
+ Variable     Level   N Events      HR (95% CI) p-value
+      trt Untreated 197    101        Reference        
+            Treated 197     54 0.38 (0.27–0.55)  &lt;0.001
+
+Estimates are conditional on the frailty (cluster-specific).</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_frailty</span>(fr_eye)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Frailty: Weibull (PH), gamma frailty
+
+ Distribution Clusters          Theta (CI) Kendall's tau LR statistic p-value
+        gamma      197 1.040 (0.559–1.935)         0.342        17.27  &lt;0.001
+
+Theta: variance of the frailty. p-value: likelihood ratio test of theta = 0 with a 50:50 mixture of
+chi-square(0) and chi-square(1).</code></pre>
+</div>
+</div>
+<ul>
+<li>치료한 눈의 시력 상실 위험은 같은 환자의 치료하지 않은 눈의 0.38배</li>
+<li>frailty의 분산이 0보다 큼. 한쪽 눈이 일찍 시력을 잃은 환자는 다른 눈도 일찍 잃는 경향</li>
+<li><span class="math inline">\(\theta=0\)</span>은 모수공간의 경계이므로, 우도비 통계량의 귀무분포는 <span class="math inline">\(\frac12\chi^2_0+\frac12\chi^2_1\)</span>. 보통의 <span class="math inline">\(\chi^2_1\)</span>로 계산한 <span class="math inline">\(p\)</span>값의 절반
+<ul>
+<li><span class="math inline">\(\theta\)</span>의 추정량은 제약이 없다면 0을 중심으로 대칭인 정규분포에 가까움. 절반의 표본에서는 음수가 되어야 하는데 0으로 막히므로 통계량이 0이고, 나머지 절반에서는 보통의 <span class="math inline">\(\chi^2_1\)</span></li>
+</ul></li>
+<li>우도와 경험적 베이즈 추정값의 직접 계산</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>cf  <span class="ot">&lt;-</span> <span class="fu">coef</span>(fr_eye)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>th  <span class="ot">&lt;-</span> fr_eye<span class="sc">$</span>frailty<span class="sc">$</span>theta</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>p   <span class="ot">&lt;-</span> <span class="fu">exp</span>(cf[[<span class="st">"log(shape)"</span>]])</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>lam <span class="ot">&lt;-</span> <span class="fu">exp</span>(cf[[<span class="st">"log(lambda)"</span>]] <span class="sc">+</span> cf[[<span class="st">"trtTreated"</span>]] <span class="sc">*</span> (eye<span class="sc">$</span>trt <span class="sc">==</span> <span class="st">"Treated"</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>H   <span class="ot">&lt;-</span> <span class="fu">tapply</span>(lam <span class="sc">*</span> eye<span class="sc">$</span>time<span class="sc">^</span>p, eye<span class="sc">$</span>id, sum)                    <span class="co"># 환자별 누적위험의 합</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>d_i <span class="ot">&lt;-</span> <span class="fu">tapply</span>(eye<span class="sc">$</span>status, eye<span class="sc">$</span>id, sum)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>log_h <span class="ot">&lt;-</span> <span class="fu">tapply</span>(eye<span class="sc">$</span>status <span class="sc">*</span> <span class="fu">log</span>(lam <span class="sc">*</span> p <span class="sc">*</span> eye<span class="sc">$</span>time<span class="sc">^</span>(p <span class="sc">-</span> <span class="dv">1</span>)), eye<span class="sc">$</span>id, sum)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ll <span class="ot">&lt;-</span> <span class="fu">sum</span>(log_h <span class="sc">+</span> d_i <span class="sc">*</span> <span class="fu">log</span>(th) <span class="sc">+</span> <span class="fu">lgamma</span>(<span class="dv">1</span> <span class="sc">/</span> th <span class="sc">+</span> d_i) <span class="sc">-</span> <span class="fu">lgamma</span>(<span class="dv">1</span> <span class="sc">/</span> th) <span class="sc">-</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            (<span class="dv">1</span> <span class="sc">/</span> th <span class="sc">+</span> d_i) <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">1</span> <span class="sc">+</span> th <span class="sc">*</span> H))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">by_hand =</span> ll, <span class="at">fit_frailty =</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(fr_eye))), <span class="dv">3</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    by_hand fit_frailty 
+   -827.744    -827.744 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>u_hand <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">/</span> th <span class="sc">+</span> d_i) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">/</span> th <span class="sc">+</span> H)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">as.numeric</span>(u_hand))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+ 0.2917  0.4156  0.8712  1.0000  1.3293  2.8864 </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_frailty</span>(fr_eye)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-h-frailty" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-h-frailty-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="08-frailty_files/figure-html/fig-h-frailty-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h-frailty-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.2: 환자별 frailty의 경험적 베이즈 추정값과 95% 구간
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>개별 환자의 구간은 넓음. 환자당 두 눈밖에 없어 개인의 frailty를 정확히 알 수 없음. 병원처럼 군집이 큰 자료에서는 병원 간 비교에 활용</li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="군집-자료의-다른-분석-방법" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="군집-자료의-다른-분석-방법"><span class="header-section-number">8.3</span> 군집 자료의 다른 분석 방법</h2>
+<section id="세-가지-접근" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="세-가지-접근"><span class="header-section-number">8.3.1</span> 세 가지 접근</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">주변모형</th>
+<th style="text-align: left;">공유 frailty 모형</th>
+<th style="text-align: left;">층화 모형</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">군집 효과의 처리</td>
+<td style="text-align: left;">모형에 넣지 않고 분산만 보정</td>
+<td style="text-align: left;">확률변수</td>
+<td style="text-align: left;">군집마다 다른 기저위험</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">위험비의 의미</td>
+<td style="text-align: left;">집단 평균의 비교</td>
+<td style="text-align: left;">같은 frailty를 가진 대상의 비교</td>
+<td style="text-align: left;">같은 군집 안의 비교</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">군집 수준 변수의 효과</td>
+<td style="text-align: left;">추정 가능</td>
+<td style="text-align: left;">추정 가능</td>
+<td style="text-align: left;">추정 불가능</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">추가 가정</td>
+<td style="text-align: left;">없음</td>
+<td style="text-align: left;">frailty의 분포, 공변량과의 독립</td>
+<td style="text-align: left;">없음</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">적합한 상황</td>
+<td style="text-align: left;">집단 수준의 효과가 목적</td>
+<td style="text-align: left;">이질성의 크기나 예측이 관심</td>
+<td style="text-align: left;">군집 효과가 공변량과 관련될 때</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="로버스트-분산" class="level3" data-number="8.3.2">
+<h3 data-number="8.3.2" class="anchored" data-anchor-id="로버스트-분산"><span class="header-section-number">8.3.2</span> 로버스트 분산</h3>
+<ul>
+<li>군집 내 관련성을 무시하고 Cox 모형을 적합해도 <span class="math inline">\(\hat{\boldsymbol\beta}\)</span>는 주변모형의 모수를 일치추정. 분산만 잘못됨 (Lee et al., 1992)</li>
+<li>샌드위치 분산: 대상자별 점수 잔차를 군집별로 더한 뒤 계산. <span class="math inline">\(\mathbf U_i=\sum_j\mathbf U_{ij}\)</span></li>
+</ul>
+<p><span class="math display">\[
+\widehat{Var}(\hat{\boldsymbol\beta})=\mathcal I^{-1}\left(\sum_i\mathbf U_i\mathbf U_i^\top\right)\mathcal I^{-1}
+\]</span></p>
+<ul>
+<li>유도: <span class="math inline">\(\hat{\boldsymbol\beta}-\boldsymbol\beta\approx\mathcal I^{-1}\sum_i\mathbf U_i\)</span>이고, 서로 다른 군집은 독립이므로 <span class="math inline">\(Var(\sum_i\mathbf U_i)=\sum_iE(\mathbf U_i\mathbf U_i^\top)\)</span>. 군집 안의 상관은 <span class="math inline">\(\mathbf U_i\)</span>를 먼저 더하는 것으로 자동으로 반영됨. 군집이 독립이라는 것 이외의 가정이 필요 없음</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> <span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> type</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Cox, naive SE</span><span class="st">`</span>  <span class="ot">=</span> <span class="fu">fit_cox</span>(f2, eye),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Cox, robust SE</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">fit_cox</span>(f2, eye, <span class="at">cluster =</span> <span class="st">"id"</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Gamma frailty</span><span class="st">`</span>  <span class="ot">=</span> <span class="fu">fit_frailty</span>(f2, eye, <span class="at">cluster =</span> <span class="st">"id"</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Stratified</span><span class="st">`</span>     <span class="ot">=</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> <span class="fu">strata</span>(id), eye))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>one <span class="ot">&lt;-</span> <span class="cf">function</span>(m, v) <span class="cf">if</span> (v <span class="sc">%in%</span> <span class="fu">names</span>(<span class="fu">coef</span>(m)))</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(m)[[v]]), <span class="fu">sqrt</span>(<span class="fu">vcov</span>(m)[v, v])) <span class="cf">else</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="cn">NA</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">t</span>(<span class="fu">sapply</span>(fits, <span class="cf">function</span>(m) <span class="fu">c</span>(<span class="at">HR_trt =</span> <span class="fu">one</span>(m, <span class="st">"trtTreated"</span>)[<span class="dv">1</span>], <span class="at">SE_trt =</span> <span class="fu">one</span>(m, <span class="st">"trtTreated"</span>)[<span class="dv">2</span>],</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                             <span class="at">HR_type =</span> <span class="fu">one</span>(m, <span class="st">"typeJuvenile"</span>)[<span class="dv">1</span>], <span class="at">SE_type =</span> <span class="fu">one</span>(m, <span class="st">"typeJuvenile"</span>)[<span class="dv">2</span>]))) <span class="sc">|&gt;</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               HR_trt SE_trt HR_type SE_type
+Cox, naive SE   0.459  0.169   0.948   0.162
+Cox, robust SE  0.459  0.149   0.948   0.179
+Gamma frailty   0.402  0.175   0.960   0.221
+Stratified      0.382  0.202      NA      NA</code></pre>
+</div>
+</div>
+<ul>
+<li>표준오차가 달라지는 방향은 변수에 따라 다름
+<ul>
+<li>치료(군집 안에서 변하는 변수): 관련성을 무시하면 표준오차가 너무 큼. 같은 사람 안의 비교라는 장점을 활용하지 못함</li>
+<li>당뇨 유형(군집 안에서 같은 변수): 관련성을 무시하면 표준오차가 너무 작음. 두 눈을 독립된 두 사람으로 세기 때문</li>
+</ul></li>
+<li>위험비의 크기: frailty 모형과 층화 모형은 개인 수준의 효과이므로 주변모형보다 1에서 더 멂. 어느 쪽이 틀린 것이 아니라 추정대상이 다름</li>
+</ul>
+</section>
+<section id="작은-자료에서의-주의점" class="level3" data-number="8.3.3">
+<h3 data-number="8.3.3" class="anchored" data-anchor-id="작은-자료에서의-주의점"><span class="header-section-number">8.3.3</span> 작은 자료에서의 주의점</h3>
+<ul>
+<li>신장 카테터 자료에서 21번 환자를 포함할 때와 제외할 때의 비교</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>km2 <span class="ot">&lt;-</span> <span class="cf">function</span>(d) <span class="fu">fit_frailty</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> sex, d, <span class="at">cluster =</span> <span class="st">"id"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>all_pt <span class="ot">&lt;-</span> <span class="fu">km2</span>(kid)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>no_21  <span class="ot">&lt;-</span> <span class="fu">km2</span>(<span class="fu">subset</span>(kid, id <span class="sc">!=</span> <span class="dv">21</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">all =</span> <span class="fu">c</span>(<span class="at">theta =</span> all_pt<span class="sc">$</span>frailty<span class="sc">$</span>theta, <span class="at">HR_female =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(all_pt)[[<span class="st">"sexFemale"</span>]])),</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">without_21 =</span> <span class="fu">c</span>(no_21<span class="sc">$</span>frailty<span class="sc">$</span>theta, <span class="fu">exp</span>(<span class="fu">coef</span>(no_21)[[<span class="st">"sexFemale"</span>]]))) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           theta HR_female
+all        0.408     0.205
+without_21 0.000     0.189</code></pre>
+</div>
+</div>
+<ul>
+<li>한 환자를 제외하면 frailty의 증거가 사라짐. 군집의 수가 적고 군집이 작으면 <span class="math inline">\(\theta\)</span>의 추정이 소수의 이상값에 좌우되므로 영향 분석이 필요</li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="재발사건-자료" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="재발사건-자료"><span class="header-section-number">8.4</span> 재발사건 자료</h2>
+<section id="첫-사건만-분석할-때의-손실" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="첫-사건만-분석할-때의-손실"><span class="header-section-number">8.4.1</span> 첫 사건만 분석할 때의 손실</h3>
+<ul>
+<li>첫 사건까지의 시간만 분석하면 이후의 사건을 버림. 질병 부담이나 의료 이용량을 알 수 없음</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(<span class="at">events =</span> status, <span class="at">py =</span> stop <span class="sc">-</span> start) <span class="sc">~</span> id <span class="sc">+</span> treat, cgd, sum)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(total, <span class="fu">table</span>(treat, events))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         events
+treat      0  1  2  3  4  5  7
+  Placebo 35 18  5  4  1  1  1
+  IFN-g   49  9  4  1  0  0  0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(events, <span class="at">first =</span> events <span class="sc">&gt;</span> <span class="dv">0</span>, py) <span class="sc">~</span> treat, total, sum)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    treat events first       py
+1 Placebo     56    30 50.71595
+2   IFN-g     20    14 51.89049</code></pre>
+</div>
+</div>
+</section>
+<section id="자료-구조와-시간-척도" class="level3" data-number="8.4.2">
+<h3 data-number="8.4.2" class="anchored" data-anchor-id="자료-구조와-시간-척도"><span class="header-section-number">8.4.2</span> 자료 구조와 시간 척도</h3>
+<ul>
+<li>한 환자가 사건마다 한 행을 가지는 계수과정 형식 <code>Surv(start, stop, status)</code>. 위험 구간은 (start, stop]</li>
+<li>1번 환자는 219일과 373일에 감염되고 414일까지 추적. 모형에 따라 같은 자료를 다르게 구성</li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-h-layout" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-h-layout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="08-frailty_files/figure-html/fig-h-layout-1.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h-layout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.3: 1번 환자의 위험 구간. 색은 층(사건의 순서), ×는 사건, ○는 중도절단. 총시간은 등록 시점부터, 간격시간은 직전 사건부터 잰 시간
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>위험집합: 사건이 진행 중이어서 새로운 사건이 일어날 수 없는 기간은 위험집합에서 제외. 재입원 연구에서 입원 기간이 그 예</li>
+<li>연속된 기록을 한 사건으로 볼지 정의가 필요. 청구자료의 입원은 며칠 안에 이어진 기록을 하나의 에피소드로 묶는 기준을 미리 정함</li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="평균누적함수" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="평균누적함수"><span class="header-section-number">8.5</span> 평균누적함수</h2>
+<section id="정의와-추정" class="level3" data-number="8.5.1">
+<h3 data-number="8.5.1" class="anchored" data-anchor-id="정의와-추정"><span class="header-section-number">8.5.1</span> 정의와 추정</h3>
+<ul>
+<li><span class="math inline">\(N_i(t)\)</span>: 대상자 <span class="math inline">\(i\)</span>가 <span class="math inline">\(t\)</span>까지 겪은 사건 수. 평균누적함수(mean cumulative function, MCF)는 1인당 기대 사건 수</li>
+</ul>
+<p><span class="math display">\[
+\mu(t)=E\{N(t)\}
+\]</span></p>
+<ul>
+<li>추정량: 각 사건 시점에서 사건 수를 위험집합의 크기로 나누어 누적. <span class="math inline">\(Y(t_j)\)</span>는 <span class="math inline">\(t_j\)</span>에 관찰 중인 사람 수</li>
+</ul>
+<p><span class="math display">\[
+\hat\mu(t)=\sum_{t_j\le t}\frac{d_j}{Y(t_j)}
+\]</span></p>
+<ul>
+<li>Nelson-Aalen 추정량과 같은 모양이지만, 사건을 겪은 사람도 위험집합에 남음. 1보다 클 수 있음</li>
+<li>중도절단이 사건 발생과 독립이면, 한 사람 안의 사건들이 서로 관련되어도 타당. 분산은 대상자 단위로 계산한 로버스트 분산을 사용</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>mcf <span class="ot">&lt;-</span> <span class="fu">fit_mcf</span>(<span class="fu">Surv</span>(start, stop, status) <span class="sc">~</span> treat, cgd, <span class="at">id =</span> <span class="st">"id"</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_mcf</span>(mcf, <span class="at">times =</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="dv">1</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Mean cumulative function
+
+ Group   Subjects Events Time Mean events per subject (CI)
+ Placebo       65     56 0.25             0.23 (0.13–0.40)
+ Placebo       65     56  0.5             0.41 (0.26–0.64)
+ Placebo       65     56 0.75             0.74 (0.49–1.12)
+ Placebo       65     56    1             1.26 (0.85–1.87)
+ IFN-g         63     20 0.25             0.03 (0.01–0.12)
+ IFN-g         63     20  0.5             0.13 (0.06–0.27)
+ IFN-g         63     20 0.75             0.25 (0.15–0.44)
+ IFN-g         63     20    1             0.42 (0.22–0.80)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>pl <span class="ot">&lt;-</span> <span class="fu">subset</span>(cgd, treat <span class="sc">==</span> <span class="st">"Placebo"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>tj <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(pl<span class="sc">$</span>stop[pl<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> pl<span class="sc">$</span>stop <span class="sc">&lt;=</span> <span class="dv">1</span>]))</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">sapply</span>(tj, <span class="cf">function</span>(t) <span class="fu">sum</span>(pl<span class="sc">$</span>stop <span class="sc">==</span> t <span class="sc">&amp;</span> pl<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(pl<span class="sc">$</span>start <span class="sc">&lt;</span> t <span class="sc">&amp;</span> pl<span class="sc">$</span>stop <span class="sc">&gt;=</span> t)))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.262658</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_mcf</span>(mcf, <span class="at">xlab =</span> <span class="st">"Years since randomisation"</span>, <span class="at">ylab =</span> <span class="st">"Mean infections per patient"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-h-mcf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-h-mcf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="08-frailty_files/figure-html/fig-h-mcf-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h-mcf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;8.4: 1인당 평균 누적 감염 횟수
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>1년까지 위약군은 평균 1.26회, 인터페론군은 0.42회 감염. 곡선의 차이는 치료로 예방한 1인당 감염 횟수(약 0.8회)</li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="재발사건의-회귀모형" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="재발사건의-회귀모형"><span class="header-section-number">8.6</span> 재발사건의 회귀모형</h2>
+<section id="andersen-gill-모형과-lwyy-모형" class="level3" data-number="8.6.1">
+<h3 data-number="8.6.1" class="anchored" data-anchor-id="andersen-gill-모형과-lwyy-모형"><span class="header-section-number">8.6.1</span> Andersen-Gill 모형과 LWYY 모형</h3>
+<ul>
+<li>Andersen-Gill(AG) 모형: 과거의 사건 이력이 주어졌을 때의 강도(intensity)를 모형화 (Andersen &amp; Gill, 1982)</li>
+</ul>
+<p><span class="math display">\[
+\lambda_i(t\mid\mathcal H_i(t^-))=\lambda_0(t)\exp(\boldsymbol\beta^\top\mathbf x_i)
+\]</span></p>
+<ul>
+<li>모든 사건이 같은 기저위험을 가지고, 공변량이 주어지면 과거의 사건이 미래의 사건에 영향을 주지 않는다고 가정</li>
+<li>LWYY 모형: 이력에 대한 가정 없이 평균 발생률만 모형화 (Lin et al., 2000)</li>
+</ul>
+<p><span class="math display">\[
+E\{dN_i(t)\mid\mathbf x_i\}=\exp(\boldsymbol\beta^\top\mathbf x_i)\,d\mu_0(t)
+\quad\Rightarrow\quad
+\mu(t\mid\mathbf x)=\mu_0(t)\exp(\boldsymbol\beta^\top\mathbf x)
+\]</span></p>
+<ul>
+<li>두 모형의 점추정값은 같음. LWYY는 로버스트 분산을 사용하며, <span class="math inline">\(e^\beta\)</span>는 평균 사건 수의 비(발생률비)</li>
+</ul>
+<div id="thm-h-lwyy" class="theorem">
+<p><span class="theorem-title"><strong>정리 8.3 (평균 발생률 모형의 타당성)</strong></span> &nbsp;</p>
+<ul>
+<li>중도절단이 <span class="math inline">\(\mathbf x\)</span>가 주어졌을 때 <span class="math inline">\(N(\cdot)\)</span>과 독립이고 <span class="math inline">\(E\{dN_i(t)\mid\mathbf x_i\}=e^{\boldsymbol\beta^\top\mathbf x_i}d\mu_0(t)\)</span>이면, 한 사람 안의 사건들이 어떻게 관련되어 있든 <span class="math inline">\(E\{\mathbf U(\boldsymbol\beta)\}\approx\mathbf 0\)</span>이다. 여기서</li>
+</ul>
+<p><span class="math display">\[
+\mathbf U(\boldsymbol\beta)=\sum_i\int\{\mathbf x_i-\bar{\mathbf x}(t)\}\,Y_i(t)\,dN_i(t)
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>증명</em>. </span></p>
+<ul>
+<li><span class="math inline">\(dD_i(t)=Y_i(t)\{dN_i(t)-e^{\boldsymbol\beta^\top\mathbf x_i}d\mu_0(t)\}\)</span>. <span class="math inline">\(\bar{\mathbf x}\)</span>의 정의에서 <span class="math inline">\(\sum_i\{\mathbf x_i-\bar{\mathbf x}\}Y_ie^{\boldsymbol\beta^\top\mathbf x_i}=\mathbf 0\)</span>이므로 <span class="math inline">\(\mathbf U=\sum_i\int\{\mathbf x_i-\bar{\mathbf x}(t)\}dD_i(t)\)</span></li>
+<li>대표본에서 <span class="math inline">\(\bar{\mathbf x}(t)\)</span>는 상수로 수렴하고, 가정에 의해 <span class="math inline">\(E\{dD_i(t)\mid\mathbf x_i\}=0\)</span></li>
+</ul>
+</div>
+<ul>
+<li>AG 모형과 다른 점: <span class="math inline">\(dD_i\)</span>는 이력이 주어졌을 때의 평균이 0이라는 보장이 없어 마팅게일이 아님. 한 사람의 증분이 서로 상관되므로 <a href="03-Cox.html#thm-c-score" class="quarto-xref">정리&nbsp;<span>3.3</span></a>의 분산 공식을 쓸 수 없고, 사람별로 더한 <span class="math inline">\(\mathbf U_i\)</span>로 계산한 로버스트 분산이 필요</li>
+<li>이질성이 있어도 발생률비는 변하지 않음: <span class="math inline">\(E(u)=1\)</span>이므로 <span class="math inline">\(E\{N(t)\mid x\}=E(u)\,\mu_0(t)e^{\beta x}=\mu_0(t)e^{\beta x}\)</span>. 위험비와 달리 붕괴 가능</li>
+</ul>
+</section>
+<section id="pwp-모형" class="level3" data-number="8.6.2">
+<h3 data-number="8.6.2" class="anchored" data-anchor-id="pwp-모형"><span class="header-section-number">8.6.2</span> PWP 모형</h3>
+<ul>
+<li>사건의 순서 <span class="math inline">\(k\)</span>를 층으로 하여, 순서마다 다른 기저위험을 허용 (Prentice et al., 1981). <span class="math inline">\(k\)</span>번째 사건의 위험집합에는 <span class="math inline">\(k-1\)</span>번째 사건을 이미 겪은 사람만 포함
+<ul>
+<li>총시간(PWP-TT): <span class="math inline">\(\lambda_{ik}(t)=\lambda_{0k}(t)\exp(\boldsymbol\beta^\top\mathbf x_i)\)</span></li>
+<li>간격시간(PWP-GT): <span class="math inline">\(\lambda_{ik}(t)=\lambda_{0k}(t-t_{k-1})\exp(\boldsymbol\beta^\top\mathbf x_i)\)</span></li>
+</ul></li>
+<li>사건이 일어난 뒤 다음 사건의 위험이 달라지는 자료에 적합</li>
+<li>효과의 의미는 “<span class="math inline">\(k-1\)</span>번째 사건을 겪은 사람 중에서의 비교”. 두 번째 사건부터는 무작위배정의 비교가능성이 유지되지 않음</li>
+</ul>
+</section>
+<section id="wlw-모형" class="level3" data-number="8.6.3">
+<h3 data-number="8.6.3" class="anchored" data-anchor-id="wlw-모형"><span class="header-section-number">8.6.3</span> WLW 모형</h3>
+<ul>
+<li><span class="math inline">\(k\)</span>번째 사건까지의 시간을 각각 등록 시점부터 재고, 모든 사람이 처음부터 모든 순서의 사건에 대해 위험집합에 있다고 봄 (Wei et al., 1989)</li>
+<li>서로 다른 종류의 사건(예: 재발, 전이, 사망)을 함께 분석할 때 유용. 재발사건에서는 첫 번째 사건을 겪지 않은 사람이 세 번째 사건의 위험집합에 포함되어 해석하기 어려움</li>
+</ul>
+</section>
+<section id="frailty-모형과-음이항-회귀" class="level3" data-number="8.6.4">
+<h3 data-number="8.6.4" class="anchored" data-anchor-id="frailty-모형과-음이항-회귀"><span class="header-section-number">8.6.4</span> Frailty 모형과 음이항 회귀</h3>
+<ul>
+<li>환자를 군집으로 보는 공유 frailty 모형: <span class="math inline">\(\lambda_i(t\mid u_i)=u_i\lambda_0(t)\exp(\boldsymbol\beta^\top\mathbf x_i)\)</span>. 환자 간 이질성을 직접 추정</li>
+<li>위험이 일정하면 <span class="math inline">\(N_i\mid u_i\sim\text{Poisson}(u_i\lambda e^{\boldsymbol\beta^\top\mathbf x_i}C_i)\)</span>이고, 감마분포로 적분하면 음이항분포. 분산은 <span class="math inline">\(\mu_i+\theta\mu_i^2\)</span></li>
+</ul>
+<p><span class="math display">\[
+P(N_i=k)=\int_0^\infty\frac{(u\mu_i)^ke^{-u\mu_i}}{k!}\,g(u)\,du=\frac{\Gamma(1/\theta+k)}{\Gamma(1/\theta)\,k!}\left(\frac{1}{1+\theta\mu_i}\right)^{1/\theta}\left(\frac{\theta\mu_i}{1+\theta\mu_i}\right)^k
+\]</span></p>
+<p><span class="math display">\[
+Var(N_i)=E\{Var(N_i\mid u)\}+Var\{E(N_i\mid u)\}=E(u\mu_i)+Var(u\mu_i)=\mu_i+\theta\mu_i^2
+\]</span></p>
+<pre><code>-   사건의 시점이 없고 횟수와 추적 기간만 있는 자료에서도 같은 발생률비를 추정할 수 있음</code></pre>
+</section>
+<section id="예-만성육아종병" class="level3" data-number="8.6.5">
+<h3 data-number="8.6.5" class="anchored" data-anchor-id="예-만성육아종병"><span class="header-section-number">8.6.5</span> 예: 만성육아종병</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>s_cgd <span class="ot">&lt;-</span> <span class="fu">Surv</span>(start, stop, status) <span class="sc">~</span> treat</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>nb <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">glm.nb</span>(events <span class="sc">~</span> treat <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(py)), <span class="at">data =</span> total)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">`</span><span class="at">First event</span><span class="st">`</span>   <span class="ot">=</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(stop, status) <span class="sc">~</span> treat, <span class="fu">subset</span>(cgd, enum <span class="sc">==</span> <span class="dv">1</span>)),</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">AG              =</span> <span class="fu">fit_recurrent</span>(s_cgd, cgd, <span class="st">"id"</span>, <span class="st">"AG"</span>),</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">LWYY            =</span> <span class="fu">fit_recurrent</span>(s_cgd, cgd, <span class="st">"id"</span>, <span class="st">"LWYY"</span>),</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">PWP-TT</span><span class="st">`</span>        <span class="ot">=</span> <span class="fu">fit_recurrent</span>(s_cgd, cgd, <span class="st">"id"</span>, <span class="st">"PWP-TT"</span>, <span class="at">max_event =</span> <span class="dv">3</span>),</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">PWP-GT</span><span class="st">`</span>        <span class="ot">=</span> <span class="fu">fit_recurrent</span>(s_cgd, cgd, <span class="st">"id"</span>, <span class="st">"PWP-GT"</span>, <span class="at">max_event =</span> <span class="dv">3</span>),</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">Gamma frailty</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">fit_frailty</span>(s_cgd, cgd, <span class="at">cluster =</span> <span class="st">"id"</span>))</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>b  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">sapply</span>(m, <span class="cf">function</span>(f) <span class="fu">coef</span>(f)[[<span class="dv">1</span>]]), <span class="st">`</span><span class="at">Negative binomial</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">coef</span>(nb)[[<span class="dv">2</span>]])</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">sapply</span>(m, <span class="cf">function</span>(f) <span class="fu">sqrt</span>(<span class="fu">vcov</span>(f)[<span class="dv">1</span>, <span class="dv">1</span>])), <span class="fu">sqrt</span>(<span class="fu">vcov</span>(nb)[<span class="dv">2</span>, <span class="dv">2</span>]))</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">data.frame</span>(<span class="at">ratio =</span> <span class="fu">exp</span>(b), <span class="at">lower =</span> <span class="fu">exp</span>(b <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se), <span class="at">upper =</span> <span class="fu">exp</span>(b <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se), <span class="at">SE =</span> se), <span class="dv">3</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  ratio lower upper    SE
+First event       0.335 0.174 0.645 0.335
+AG                0.334 0.201 0.558 0.261
+LWYY              0.334 0.181 0.616 0.312
+PWP-TT            0.415 0.240 0.719 0.280
+PWP-GT            0.407 0.239 0.692 0.271
+Gamma frailty     0.348 0.189 0.640 0.311
+Negative binomial 0.357 0.193 0.659 0.314</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(events <span class="sc">~</span> treat, total, <span class="cf">function</span>(x) <span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">variance =</span> <span class="fu">var</span>(x)))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    treat events.mean events.variance
+1 Placebo   0.8615385       1.8086538
+2   IFN-g   0.3174603       0.4459805</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">frailty_Cox =</span> m<span class="sc">$</span><span class="st">`</span><span class="at">Gamma frailty</span><span class="st">`</span><span class="sc">$</span>frailty<span class="sc">$</span>theta, <span class="at">negative_binomial =</span> <span class="dv">1</span> <span class="sc">/</span> nb<span class="sc">$</span>theta), <span class="dv">2</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      frailty_Cox negative_binomial 
+             0.83              0.91 </code></pre>
+</div>
+</div>
+<ul>
+<li>모든 모형에서 인터페론이 감염을 줄임. 발생률비 0.33은 감염 횟수가 67% 적다는 뜻</li>
+<li>AG의 표준오차가 가장 작지만 믿을 수 없음. 환자별 감염 횟수의 분산이 평균보다 커서 독립 가정이 맞지 않음. LWYY의 표준오차는 약 20% 큼</li>
+<li>frailty 모형과 음이항 회귀의 <span class="math inline">\(\hat\theta\)</span>가 비슷</li>
+<li>PWP의 추정값은 1에 더 가까움. 이유는 다음 절에서 확인</li>
+</ul>
+</section>
+<section id="이질성이-모형에-주는-영향" class="level3" data-number="8.6.6">
+<h3 data-number="8.6.6" class="anchored" data-anchor-id="이질성이-모형에-주는-영향"><span class="header-section-number">8.6.6</span> 이질성이 모형에 주는 영향</h3>
+<ul>
+<li>군당 약 100명, 참 발생률비 0.7. 환자의 이질성이 없는 경우(<span class="math inline">\(\theta=0\)</span>)와 있는 경우(<span class="math inline">\(\theta=1\)</span>)를 200번씩 반복</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>sim_rec <span class="ot">&lt;-</span> <span class="cf">function</span>(n, theta, <span class="at">rr =</span> <span class="fl">0.7</span>) {</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  trt <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  u   <span class="ot">&lt;-</span> <span class="cf">if</span> (theta <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">rgamma</span>(n, <span class="dv">1</span> <span class="sc">/</span> theta, <span class="dv">1</span> <span class="sc">/</span> theta) <span class="cf">else</span> <span class="fu">rep</span>(<span class="dv">1</span>, n)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  ci  <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="fl">0.5</span>, <span class="dv">2</span>)</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  N   <span class="ot">&lt;-</span> <span class="fu">rpois</span>(n, u <span class="sc">*</span> rr<span class="sc">^</span>trt <span class="sc">*</span> ci)</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(n), <span class="cf">function</span>(i) {</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    ti <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">runif</span>(N[i], <span class="dv">0</span>, ci[i]))</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(<span class="at">id =</span> i, <span class="at">trt =</span> trt[i], <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">0</span>, ti), <span class="at">stop =</span> <span class="fu">c</span>(ti, ci[i]),</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">status =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">0</span>, <span class="fu">c</span>(N[i], <span class="dv">1</span>)), <span class="at">enum =</span> <span class="fu">seq_len</span>(N[i] <span class="sc">+</span> <span class="dv">1</span>))</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>fit_all <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">Surv</span>(start, stop, status) <span class="sc">~</span> trt</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>  fits <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">list</span>(<span class="at">First =</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(stop, status) <span class="sc">~</span> trt, d[d<span class="sc">$</span>enum <span class="sc">==</span> <span class="dv">1</span>, ])),</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"AG"</span>, <span class="st">"LWYY"</span>, <span class="st">"PWP-TT"</span>, <span class="st">"PWP-GT"</span>), <span class="cf">function</span>(k)</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>              <span class="fu">fit_recurrent</span>(f, d, <span class="st">"id"</span>, k, <span class="at">max_event =</span> <span class="dv">4</span>), <span class="at">simplify =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sapply</span>(fits, <span class="cf">function</span>(m) {</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>    b <span class="ot">&lt;-</span> <span class="fu">coef</span>(m)[[<span class="st">"trt"</span>]]; s <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">vcov</span>(m)[<span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(b, <span class="fu">abs</span>(b <span class="sc">-</span> <span class="fu">log</span>(<span class="fl">0.7</span>)) <span class="sc">&lt;</span> <span class="fl">1.96</span> <span class="sc">*</span> s)</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="st">`</span><span class="at">theta = 0</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">`</span><span class="at">theta = 1</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">1</span>), <span class="cf">function</span>(k) <span class="fu">replicate</span>(<span class="dv">200</span>, <span class="fu">fit_all</span>(<span class="fu">sim_rec</span>(<span class="dv">200</span>, k))))</span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(res, <span class="cf">function</span>(r) <span class="fu">exp</span>(<span class="fu">rowMeans</span>(r[<span class="dv">1</span>, , ]))) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">2</span>)      <span class="co"># 추정한 비(참값 0.7)</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       theta = 0 theta = 1
+First       0.71      0.76
+AG          0.70      0.71
+LWYY        0.70      0.71
+PWP-TT      0.70      0.78
+PWP-GT      0.70      0.78</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(res, <span class="cf">function</span>(r) <span class="fu">rowMeans</span>(r[<span class="dv">2</span>, , ])) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">2</span>)           <span class="co"># 95% 신뢰구간의 포함확률</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       theta = 0 theta = 1
+First       0.94      0.91
+AG          0.94      0.75
+LWYY        0.94      0.94
+PWP-TT      0.94      0.80
+PWP-GT      0.95      0.83</code></pre>
+</div>
+</div>
+<ul>
+<li>이질성이 없으면 모든 모형이 같은 값을 추정하고 포함확률도 적절</li>
+<li>이질성이 있으면
+<ul>
+<li>AG: 점추정값은 맞지만 신뢰구간이 너무 좁아 포함확률이 크게 낮아짐</li>
+<li>LWYY: 편향이 없고 포함확률도 0.95에 가까움</li>
+<li>PWP: 효과가 1 쪽으로 치우침. 두 번째 사건의 위험집합에는 첫 사건을 이미 겪은 사람만 있고, 치료를 받고도 사건을 겪은 사람은 frailty가 큰 사람이기 때문
+<ul>
+<li><a href="#thm-h-post" class="quarto-xref">정리&nbsp;<span>8.1</span></a>에서 <span class="math inline">\(t\)</span>에 첫 사건을 겪은 사람의 평균 frailty는 <span class="math inline">\((1+\theta)/(1+\theta\Lambda)\)</span>. 치료군은 <span class="math inline">\(\Lambda\)</span>가 작으므로 평균 frailty가 더 큼</li>
+<li>첫 사건 직후의 위험비는 <span class="math inline">\(r(1+\theta\Lambda_0)/(1+\theta r\Lambda_0)\)</span>. <span class="math inline">\(\theta=1\)</span>, <span class="math inline">\(r=0.7\)</span>, <span class="math inline">\(\Lambda_0=1\)</span>이면 0.82</li>
+</ul></li>
+<li>첫 사건: 위험비도 1 쪽으로 치우침. 앞에서 본 선택 효과</li>
+</ul></li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="종결사건이-있을-때" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="종결사건이-있을-때"><span class="header-section-number">8.7</span> 종결사건이 있을 때</h2>
+<section id="문제" class="level3" data-number="8.7.1">
+<h3 data-number="8.7.1" class="anchored" data-anchor-id="문제"><span class="header-section-number">8.7.1</span> 문제</h3>
+<ul>
+<li>사망하면 이후에 사건이 일어날 수 없음. 사망을 중도절단으로 처리한 MCF는 “사망이 없다면 겪었을 사건 수”에 해당하며, 실제로 겪는 사건 수보다 큼 (<a href="04-Competing.html" class="quarto-xref"><span>4</span></a>장의 <span class="math inline">\(1-KM\)</span>과 같은 문제)</li>
+<li>사망을 고려한 평균 사건 수 (Ghosh &amp; Lin, 2000). <span class="math inline">\(S(t)\)</span>는 사망에 대한 생존함수, <span class="math inline">\(dR(t)=E\{dN(t)\mid D\ge t\}\)</span>는 생존자 중의 사건 발생률
+<ul>
+<li>사망한 뒤에는 <span class="math inline">\(dN(t)=0\)</span>이므로 <span class="math inline">\(E\{dN(t)\}=P(D\ge t)\,E\{dN(t)\mid D\ge t\}=S(t^-)dR(t)\)</span>. 적분하면</li>
+</ul></li>
+</ul>
+<p><span class="math display">\[
+\mu(t)=\int_0^tS(u^-)\,dR(u),\qquad \hat\mu(t)=\sum_{t_j\le t}\hat S(t_j^-)\frac{d_j}{Y(t_j)}
+\]</span></p>
+</section>
+<section id="치료가-사망만-줄이는-경우" class="level3" data-number="8.7.2">
+<h3 data-number="8.7.2" class="anchored" data-anchor-id="치료가-사망만-줄이는-경우"><span class="header-section-number">8.7.2</span> 치료가 사망만 줄이는 경우</h3>
+<ul>
+<li>생존자 중의 입원 발생률은 두 군이 연 1회로 같고, 치료는 사망률만 연 0.4에서 0.2로 낮춤</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>n   <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>trt <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>death <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n, <span class="fu">ifelse</span>(trt <span class="sc">==</span> <span class="dv">1</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span>))</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>ci  <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="dv">3</span>, <span class="dv">6</span>)</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>end <span class="ot">&lt;-</span> <span class="fu">pmin</span>(death, ci)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>N   <span class="ot">&lt;-</span> <span class="fu">rpois</span>(n, end)</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>hosp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">trt =</span> <span class="fu">rep</span>(trt, N), <span class="at">t =</span> <span class="fu">runif</span>(<span class="fu">sum</span>(N)) <span class="sc">*</span> <span class="fu">rep</span>(end, N))</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>mean_events <span class="ot">&lt;-</span> <span class="cf">function</span>(k, tau) {</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>  rate <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.2</span>)[k <span class="sc">+</span> <span class="dv">1</span>]                                  <span class="co"># 사망률</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>  tj <span class="ot">&lt;-</span> <span class="fu">sort</span>(hosp<span class="sc">$</span>t[hosp<span class="sc">$</span>trt <span class="sc">==</span> k <span class="sc">&amp;</span> hosp<span class="sc">$</span>t <span class="sc">&lt;=</span> tau])</span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>  Y  <span class="ot">&lt;-</span> <span class="fu">sapply</span>(tj, <span class="cf">function</span>(t) <span class="fu">sum</span>(end[trt <span class="sc">==</span> k] <span class="sc">&gt;=</span> t))</span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>  sf <span class="ot">&lt;-</span> survival<span class="sc">::</span><span class="fu">survfit</span>(<span class="fu">Surv</span>(end, death <span class="sc">&lt;=</span> ci) <span class="sc">~</span> <span class="dv">1</span>, <span class="at">subset =</span> trt <span class="sc">==</span> k)</span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>  S  <span class="ot">&lt;-</span> <span class="fu">stepfun</span>(sf<span class="sc">$</span>time, <span class="fu">c</span>(<span class="dv">1</span>, sf<span class="sc">$</span>surv))(tj)</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">death_as_censoring =</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> Y), <span class="at">Ghosh_Lin =</span> <span class="fu">sum</span>(S <span class="sc">/</span> Y),</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">truth =</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>rate <span class="sc">*</span> tau)) <span class="sc">/</span> rate, <span class="at">alive =</span> sf<span class="sc">$</span>surv[<span class="fu">sum</span>(sf<span class="sc">$</span>time <span class="sc">&lt;=</span> tau)])</span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb38-19"><a href="#cb38-19" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">Control =</span> <span class="fu">mean_events</span>(<span class="dv">0</span>, <span class="dv">3</span>), <span class="at">Treated =</span> <span class="fu">mean_events</span>(<span class="dv">1</span>, <span class="dv">3</span>)) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        death_as_censoring Ghosh_Lin truth alive
+Control               2.91      1.71  1.75  0.32
+Treated               3.10      2.34  2.26  0.55</code></pre>
+</div>
+</div>
+<ul>
+<li>사망을 중도절단으로 처리하면 두 군의 입원 횟수가 비슷함(약 3회). 실제로는 치료군이 더 오래 살아서 더 많이 입원함</li>
+<li>입원이 늘어난 것이 해로운 것은 아님. 재발사건의 결과만 보고하면 잘못 해석할 수 있으므로 사망의 결과를 반드시 함께 제시</li>
+<li>대안
+<ul>
+<li>생존자 중의 발생률비(LWYY, 사망은 중도절단)와 사망의 위험비를 함께 보고</li>
+<li>Ghosh-Lin의 평균 사건 수</li>
+<li>공동 frailty 모형(joint frailty model): 재발사건과 사망이 같은 frailty를 공유</li>
+<li>재발사건과 사망을 합친 복합 사건의 평균 횟수. 심부전 임상시험에서 자주 사용</li>
+</ul></li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="모형의-선택과-결과-보고" class="level2" data-number="8.8">
+<h2 data-number="8.8" class="anchored" data-anchor-id="모형의-선택과-결과-보고"><span class="header-section-number">8.8</span> 모형의 선택과 결과 보고</h2>
+<section id="어떤-방법을-사용할-것인가" class="level3" data-number="8.8.1">
+<h3 data-number="8.8.1" class="anchored" data-anchor-id="어떤-방법을-사용할-것인가"><span class="header-section-number">8.8.1</span> 어떤 방법을 사용할 것인가</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">질문</th>
+<th style="text-align: left;">방법</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">치료가 전체 사건 부담을 줄이는가</td>
+<td style="text-align: left;">MCF, LWYY, 음이항 회귀</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">첫 사건을 늦추는가</td>
+<td style="text-align: left;">첫 사건에 대한 Cox 모형</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">이전 사건을 겪은 사람에서 다음 사건의 위험은</td>
+<td style="text-align: left;">PWP (간격시간 또는 총시간)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">환자 간 이질성의 크기, 개인별 위험은</td>
+<td style="text-align: left;">Frailty 모형</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">군집 자료에서 집단 수준의 효과는</td>
+<td style="text-align: left;">로버스트 분산의 Cox 모형</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">군집 간 차이의 크기는 (병원 간 변이)</td>
+<td style="text-align: left;">Frailty 모형</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">사망이 흔한 집단의 사건 부담은</td>
+<td style="text-align: left;">Ghosh-Lin의 평균 사건 수와 사망 분석</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>무작위배정 임상시험에서 치료의 전체 효과가 목적이면 LWYY 또는 음이항 회귀가 적절. PWP는 배정 이후의 사건에 조건을 두므로 주분석에 적합하지 않음 (모형별 비교는 Amorim &amp; Cai, 2015 참조)</li>
+</ul>
+</section>
+<section id="흔한-오류" class="level3" data-number="8.8.2">
+<h3 data-number="8.8.2" class="anchored" data-anchor-id="흔한-오류"><span class="header-section-number">8.8.2</span> 흔한 오류</h3>
+<ul>
+<li>재발사건 자료를 독립된 행으로 보고 모형 기반 분산을 사용</li>
+<li>한 환자의 여러 입원을 여러 환자로 세어 Kaplan-Meier 곡선을 그림</li>
+<li>frailty 모형의 위험비를 주변모형의 위험비와 직접 비교</li>
+<li>단변량 자료에서 추정한 frailty를 이질성의 증거로 해석</li>
+<li>사망률이 다른 집단에서 재발사건의 횟수만 비교</li>
+</ul>
+</section>
+<section id="보고-항목" class="level3" data-number="8.8.3">
+<h3 data-number="8.8.3" class="anchored" data-anchor-id="보고-항목"><span class="header-section-number">8.8.3</span> 보고 항목</h3>
+<ul>
+<li>사건의 정의, 새 사건으로 세는 기준, 위험집합에서 제외한 기간</li>
+<li>환자별 사건 횟수의 분포, 총 추적 기간, 군별 사건 수와 발생률</li>
+<li>MCF 그림과 정해진 시점의 1인당 평균 사건 수</li>
+<li>모형의 종류, 시간 척도, 분산 추정 방법. PWP는 합친 층의 기준</li>
+<li>frailty 모형: 분포, <span class="math inline">\(\hat\theta\)</span>와 신뢰구간, 군집의 수와 크기</li>
+<li>사망 등 종결사건의 수와 처리 방법</li>
+</ul>
+<p><br></p>
+</section>
+</section>
+<section id="참고문헌" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="참고문헌">참고문헌</h2>
+<ul>
+<li>Amorim LD, Cai J. Modelling recurrent events: a tutorial for analysis in epidemiology. <em>Int J Epidemiol</em>. 2015;44(1):324-333. doi:10.1093/ije/dyu222</li>
+<li>Andersen PK, Gill RD. Cox’s regression model for counting processes: a large sample study. <em>Ann Stat</em>. 1982;10(4):1100-1120. doi:10.1214/aos/1176345976</li>
+<li>Balan TA, Putter H. A tutorial on frailty models. <em>Stat Methods Med Res</em>. 2020;29(11):3424-3454. doi:10.1177/0962280220921889</li>
+<li>Clayton DG. A model for association in bivariate life tables and its application in epidemiological studies of familial tendency in chronic disease incidence. <em>Biometrika</em>. 1978;65(1):141-151.</li>
+<li>Elbers C, Ridder G. True and spurious duration dependence: the identifiability of the proportional hazard model. <em>Rev Econ Stud</em>. 1982;49(3):403-409.</li>
+<li>Ghosh D, Lin DY. Nonparametric analysis of recurrent events and death. <em>Biometrics</em>. 2000;56(2):554-562.</li>
+<li>Huster WJ, Brookmeyer R, Self SG. Modelling paired survival data with covariates. <em>Biometrics</em>. 1989;45(1):145-156. doi:10.2307/2532041</li>
+<li>International Chronic Granulomatous Disease Cooperative Study Group. A controlled trial of interferon gamma to prevent infection in chronic granulomatous disease. <em>N Engl J Med</em>. 1991;324(8):509-516. doi:10.1056/NEJM199102213240801</li>
+<li>Lee EW, Wei LJ, Amato DA. Cox-type regression analysis for large numbers of small groups of correlated failure time observations. In: Klein JP, Goel PK, eds.&nbsp;<em>Survival Analysis: State of the Art</em>. Springer; 1992:237-247. doi:10.1007/978-94-015-7983-4_14</li>
+<li>Lin DY, Wei LJ, Yang I, Ying Z. Semiparametric regression for the mean and rate functions of recurrent events. <em>J R Stat Soc Series B</em>. 2000;62(4):711-730. doi:10.1111/1467-9868.00259</li>
+<li>McGilchrist CA, Aisbett CW. Regression with frailty in survival analysis. <em>Biometrics</em>. 1991;47:461-466.</li>
+<li>Prentice RL, Williams BJ, Peterson AV. On the regression analysis of multivariate failure time data. <em>Biometrika</em>. 1981;68(2):373-379. doi:10.2307/2335582</li>
+<li>Vaupel JW, Manton KG, Stallard E. The impact of heterogeneity in individual frailty on the dynamics of mortality. <em>Demography</em>. 1979;16(3):439-454. doi:10.2307/2061224</li>
+<li>Wei LJ, Lin DY, Weissfeld L. Regression analysis of multivariate incomplete failure time data by modeling marginal distributions. <em>J Am Stat Assoc</em>. 1989;84(408):1065-1073.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./07-switching.html" class="pagination-link" aria-label="치료 전환의 보정">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">치료 전환의 보정</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./09-multistate.html" class="pagination-link" aria-label="다상태 모형과 표준화">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">다상태 모형과 표준화</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
