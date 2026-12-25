@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; 누적메타분석과 민감도분석 – 메타분석</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-nma-basics.html" rel="next">
+<link href="./05-publication-bias.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-95c4dae375c55f3754aff7ea28c217d0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-cumulative-sensitivity.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">누적메타분석과 민감도분석</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="사이드바 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="검색" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">메타분석</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="검색"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">메타분석 강의록</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-meta-analysis-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">메타분석 개요</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-effect-size.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">효과크기 계산</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-fixed-random-effects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">고정효과모형과 랜덤효과모형</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-moderator-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">조절효과분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-publication-bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">출판 비뚤림 분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-cumulative-sensitivity.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">누적메타분석과 민감도분석</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-nma-basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">네트워크 메타분석의 기초</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-nma-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">네트워크 메타분석의 모형과 추정</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-nma-inconsistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">네트워크의 이질성과 비일관성</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-nma-interpretation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">네트워크 메타분석 결과의 해석과 근거의 확실성</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-nma-extensions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">네트워크 메타분석의 확장</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#누적메타분석" id="toc-누적메타분석" class="nav-link active" data-scroll-target="#누적메타분석"><span class="header-section-number">6.1</span> 누적메타분석</a>
+  <ul class="collapse">
+  <li><a href="#갱신식" id="toc-갱신식" class="nav-link" data-scroll-target="#갱신식"><span class="header-section-number">6.1.1</span> 갱신식</a></li>
+  <li><a href="#예제-시간-순서에-따른-누적메타분석" id="toc-예제-시간-순서에-따른-누적메타분석" class="nav-link" data-scroll-target="#예제-시간-순서에-따른-누적메타분석"><span class="header-section-number">6.1.2</span> 예제: 시간 순서에 따른 누적메타분석</a></li>
+  <li><a href="#반복-검정과-제1종-오류" id="toc-반복-검정과-제1종-오류" class="nav-link" data-scroll-target="#반복-검정과-제1종-오류"><span class="header-section-number">6.1.3</span> 반복 검정과 제1종 오류</a></li>
+  <li><a href="#예제-정밀도-순서에-따른-누적메타분석" id="toc-예제-정밀도-순서에-따른-누적메타분석" class="nav-link" data-scroll-target="#예제-정밀도-순서에-따른-누적메타분석"><span class="header-section-number">6.1.4</span> 예제: 정밀도 순서에 따른 누적메타분석</a></li>
+  </ul></li>
+  <li><a href="#민감도분석" id="toc-민감도분석" class="nav-link" data-scroll-target="#민감도분석"><span class="header-section-number">6.2</span> 민감도분석</a>
+  <ul class="collapse">
+  <li><a href="#예제-자료" id="toc-예제-자료" class="nav-link" data-scroll-target="#예제-자료"><span class="header-section-number">6.2.1</span> 예제 자료</a></li>
+  <li><a href="#연구를-하나씩-제외하는-분석" id="toc-연구를-하나씩-제외하는-분석" class="nav-link" data-scroll-target="#연구를-하나씩-제외하는-분석"><span class="header-section-number">6.2.2</span> 연구를 하나씩 제외하는 분석</a></li>
+  <li><a href="#영향력-진단" id="toc-영향력-진단" class="nav-link" data-scroll-target="#영향력-진단"><span class="header-section-number">6.2.3</span> 영향력 진단</a></li>
+  <li><a href="#여러-조건의-비교" id="toc-여러-조건의-비교" class="nav-link" data-scroll-target="#여러-조건의-비교"><span class="header-section-number">6.2.4</span> 여러 조건의 비교</a></li>
+  <li><a href="#이상치를-다루는-원칙" id="toc-이상치를-다루는-원칙" class="nav-link" data-scroll-target="#이상치를-다루는-원칙"><span class="header-section-number">6.2.5</span> 이상치를 다루는 원칙</a></li>
+  </ul></li>
+  <li><a href="#해석할-때의-주의점" id="toc-해석할-때의-주의점" class="nav-link" data-scroll-target="#해석할-때의-주의점"><span class="header-section-number">6.3</span> 해석할 때의 주의점</a></li>
+  <li><a href="#참고문헌" id="toc-참고문헌" class="nav-link" data-scroll-target="#참고문헌">참고문헌</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="chapter6" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">누적메타분석과 민감도분석</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(omnimeta)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">width =</span> <span class="dv">78</span>, <span class="at">knitr.kable.NA =</span> <span class="st">""</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>) <span class="sc">+</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>()))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>메타분석의 결론이 얼마나 안정적인지 확인하는 두 가지 방법
+<ul>
+<li><strong>누적메타분석</strong>: 연구를 하나씩 <strong>추가</strong>하면서 결과의 변화를 관찰</li>
+<li><strong>민감도분석</strong>: 연구, 모형, 가정을 <strong>바꾸어</strong> 결과의 변화를 관찰</li>
+</ul></li>
+</ul>
+<section id="누적메타분석" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="누적메타분석"><span class="header-section-number">6.1</span> 누적메타분석</h2>
+<ul>
+<li><strong>누적메타분석(cumulative meta-analysis)</strong>: 연구를 일정한 순서로 하나씩 추가하며 메타분석을 반복하는 방법 (Lau et al., 1992)</li>
+</ul>
+<div id="tbl-ch6-order" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[30,70]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch6-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.1: 누적메타분석의 순서와 목적
+</figcaption>
+<div aria-describedby="tbl-ch6-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">추가하는 순서</th>
+<th style="text-align: left;">답하는 질문</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">시간 (출판연도)</td>
+<td style="text-align: left;">근거가 언제부터 충분했으며, 효과의 추정값이 시간에 따라 달라졌는가</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">정밀도 (표준오차)</td>
+<td style="text-align: left;">작은 연구를 추가할 때 추정값이 한 방향으로 이동하는가</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">그 밖의 변수</td>
+<td style="text-align: left;">질, 용량, 기저위험 등에 따라 추정값이 달라지는가</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="갱신식" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="갱신식"><span class="header-section-number">6.1.1</span> 갱신식</h3>
+<ul>
+<li><span class="math inline">\(k\)</span>번째 연구까지의 고정효과모형 추정값 <span class="math inline">\(M_k\)</span>, 누적 가중값 <span class="math inline">\(W_k=\sum_{i=1}^kw_i\)</span>, <span class="math inline">\(w_i=1/V_i\)</span></li>
+</ul>
+<p><span id="eq-ch6-update"><span class="math display">\[
+M_k=M_{k-1}+\frac{w_k}{W_k}\,(Y_k-M_{k-1}),\qquad \operatorname{Var}(M_k)=\frac{1}{W_k}
+\tag{6.1}\]</span></span></p>
+<ul>
+<li><strong>증명</strong>: <span class="math inline">\(W_kM_k=W_{k-1}M_{k-1}+w_kY_k\)</span>이고 <span class="math inline">\(W_{k-1}=W_k-w_k\)</span>이므로</li>
+</ul>
+<p><span class="math display">\[
+M_k=\frac{(W_k-w_k)M_{k-1}+w_kY_k}{W_k}=M_{k-1}+\frac{w_k}{W_k}(Y_k-M_{k-1})\qquad\blacksquare
+\]</span></p>
+<ul>
+<li>해석
+<ul>
+<li>새로운 연구가 추정값을 바꾸는 정도는 <strong>가중값의 비율</strong> <span class="math inline">\(w_k/W_k\)</span>와 <strong>기존 추정값과의 차이</strong> <span class="math inline">\(Y_k-M_{k-1}\)</span>의 곱</li>
+<li>누적 가중값이 커질수록 추정값은 잘 변하지 않음: 안정된 것처럼 보이는 모양에는 이런 산술적 이유도 있음</li>
+<li><span class="math inline">\(M_{k-1}\)</span>을 사전분포, <span class="math inline">\(Y_k\)</span>를 새로운 자료로 보면 정규분포의 <strong>베이지안 갱신식</strong>과 같음</li>
+</ul></li>
+<li>랜덤효과모형에서는 연구를 추가할 때마다 <span class="math inline">\(\tau^2\)</span>을 다시 추정하므로 모든 가중값이 바뀜
+<ul>
+<li>연구가 2~3건인 초기 단계에서는 <span class="math inline">\(\hat\tau^2\)</span>이 매우 불안정</li>
+</ul></li>
+</ul>
+</section>
+<section id="예제-시간-순서에-따른-누적메타분석" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="예제-시간-순서에-따른-누적메타분석"><span class="header-section-number">6.1.2</span> 예제: 시간 순서에 따른 누적메타분석</h3>
+<ul>
+<li>일차진료에서 우울증의 협력적 치료(collaborative care)와 통상적 치료를 비교한 무작위배정 임상시험 (Gilbody et al., 2006)
+<ul>
+<li>효과크기: 표준화 평균차(SMD), 양수이면 협력적 치료의 효과가 더 큼</li>
+<li><code>yi</code>: SMD, <code>vi</code>: 분산, 비교 35개</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dep <span class="ot">&lt;-</span> <span class="fu">read.table</span>(<span class="at">header =</span> <span class="cn">TRUE</span>, <span class="at">text =</span> <span class="st">"</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="st">study              yi    vi    year</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="st">'Wilkinson 1993'   -0.29 0.066 1993</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">'Callahan 1994'    0.05  0.073 1994</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="st">'Blanchard 1995'   0.43  0.050 1995</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="st">'Katon 1995'       0.19  0.024 1995</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">'Katon 1996'       0.49  0.034 1996</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="st">'Mann 1998'        -0.08 0.011 1998</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="st">'Coleman 1999'     -0.14 0.040 1999</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="st">'Katon 1999'       0.31  0.023 1999</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="st">'Peveler 1999'     0.21  0.027 1999</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="st">'Hunkeler 2000'    0.28  0.016 2000</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="st">'Katzelnick 2000'  0.43  0.011 2000</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="st">'Simon 2000'       0.30  0.013 2000</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="st">'Wells 2000 (med)' 0.22  0.015 2000</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="st">'Wells 2000 (psy)' 0.22  0.014 2000</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="st">'Whooley 2000'     0.16  0.036 2000</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="st">'Katon 2001'       0.11  0.011 2001</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="st">'Rost 2001a'       0.20  0.023 2001</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="st">'Rost 2001b'       0.29  0.029 2001</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="st">'Unutzer 2002'     0.405 0.002 2002</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="st">'Akerblad 2003'    0.26  0.009 2003</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="st">'Araya 2003'       1.13  0.030 2003</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="st">'Brook 2003'       0.00  0.030 2003</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="st">'Datto 2003'       0.42  0.082 2003</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="st">'Finley 2003'      -0.30 0.075 2003</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="st">'Oslin 2003'       0.61  0.072 2003</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="st">'Swindle 2003'     0.18  0.060 2003</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="st">'Adler 2004'       0.19  0.010 2004</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="st">'Bruce 2004'       0.30  0.013 2004</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="st">'Capoccia 2004'    0.17  0.079 2004</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="st">'Dietrich 2004'    0.16  0.014 2004</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="st">'Jarjoura 2004'    0.42  0.044 2004</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="st">'Katon 2004'       0.24  0.019 2004</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="st">'Simon 2004a'      0.18  0.021 2004</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="st">'Simon 2004b'      0.33  0.021 2004</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="st">'Rickles 2005'     0.25  0.100 2005"</span>)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>dep<span class="sc">$</span>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(dep<span class="sc">$</span>vi)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>es_dep  <span class="ot">&lt;-</span> <span class="fu">es_calc</span>(dep, <span class="st">"GEN"</span>, <span class="at">study =</span> study, <span class="at">te =</span> yi, <span class="at">se =</span> se)</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>fit_dep <span class="ot">&lt;-</span> <span class="fu">ma</span>(es_dep, <span class="at">method =</span> <span class="st">"DL"</span>, <span class="at">ci =</span> <span class="st">"z"</span>)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>fit_dep</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Frequentist meta-analysis: Effect estimate, 35 studies
+
+ Model          Effect (95% CI)     p     
+ Common effect  0.28 (0.23 to 0.32) &lt;0.001
+ Random effects 0.25 (0.18 to 0.32) &lt;0.001
+95% prediction interval: -0.06 to 0.55
+
+Heterogeneity: tau2 = 0.0213, I2 = 54.1%, Q = 74.10 (df = 34, p &lt; 0.001)
+Random effects: inverse variance, tau² by DL</code></pre>
+</div>
+</div>
+<ul>
+<li>랜덤효과모형의 결과는 SMD 0.25 (95% CI 0.18–0.32)로 원 논문과 일치</li>
+<li><code>cumulative()</code>에 순서를 정하는 변수를 지정</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cum_year <span class="ot">&lt;-</span> <span class="fu">cumulative</span>(fit_dep, <span class="at">order =</span> <span class="st">"year"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_forest</span>(cum_year, <span class="at">favours =</span> <span class="fu">c</span>(<span class="st">"Usual care"</span>, <span class="st">"Collaborative care"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-cum-year" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-cum-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-cum-year-1.png" class="img-fluid figure-img" width="816">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-cum-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.1: 출판연도 순서의 누적메타분석 (랜덤효과모형). 각 행은 그 연구까지 통합한 결과
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>같은 해에 출판된 연구의 순서는 임의적이므로, <strong>연도별로 묶어</strong> 그 해까지의 결과를 정리</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>last <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">duplicated</span>(dep<span class="sc">$</span>year, <span class="at">fromLast =</span> <span class="cn">TRUE</span>)          <span class="co"># 각 연도의 마지막 연구</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(e, l, u) <span class="fu">sprintf</span>(<span class="st">"%.2f (%.2f, %.2f)"</span>, e, l, u)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>by_year <span class="ot">&lt;-</span> <span class="fu">with</span>(cum_year[last, ], <span class="fu">data.frame</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Year =</span> dep<span class="sc">$</span>year[last], <span class="at">Studies =</span> k,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Common =</span> <span class="fu">f</span>(est_common, lower_common, upper_common),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Random =</span> <span class="fu">f</span>(est, lower, upper), <span class="at">tau2 =</span> <span class="fu">round</span>(tau2, <span class="dv">3</span>)))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(by_year, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-ch6-by-year" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch6-by-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.2: 해당 연도까지의 연구를 통합한 결과
+</figcaption>
+<div aria-describedby="tbl-ch6-by-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Year</th>
+<th style="text-align: right;">Studies</th>
+<th style="text-align: left;">Common</th>
+<th style="text-align: left;">Random</th>
+<th style="text-align: right;">tau2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1993</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">-0.29 (-0.79, 0.21)</td>
+<td style="text-align: left;">-0.29 (-0.79, 0.21)</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1994</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">-0.13 (-0.49, 0.24)</td>
+<td style="text-align: left;">-0.13 (-0.49, 0.24)</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1995</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">0.14 (-0.06, 0.35)</td>
+<td style="text-align: left;">0.13 (-0.14, 0.39)</td>
+<td style="text-align: right;">0.027</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1996</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">0.23 (0.05, 0.41)</td>
+<td style="text-align: left;">0.21 (-0.04, 0.46)</td>
+<td style="text-align: right;">0.037</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1998</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">0.09 (-0.04, 0.23)</td>
+<td style="text-align: left;">0.14 (-0.10, 0.37)</td>
+<td style="text-align: right;">0.047</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1999</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">0.12 (0.01, 0.23)</td>
+<td style="text-align: left;">0.14 (-0.03, 0.30)</td>
+<td style="text-align: right;">0.030</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2000</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">0.21 (0.14, 0.29)</td>
+<td style="text-align: left;">0.21 (0.11, 0.31)</td>
+<td style="text-align: right;">0.015</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2001</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: left;">0.21 (0.14, 0.27)</td>
+<td style="text-align: left;">0.20 (0.12, 0.29)</td>
+<td style="text-align: right;">0.010</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2002</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: left;">0.28 (0.22, 0.33)</td>
+<td style="text-align: left;">0.22 (0.14, 0.31)</td>
+<td style="text-align: right;">0.017</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2003</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: left;">0.29 (0.24, 0.34)</td>
+<td style="text-align: left;">0.25 (0.15, 0.34)</td>
+<td style="text-align: right;">0.032</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2004</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: left;">0.28 (0.23, 0.32)</td>
+<td style="text-align: left;">0.25 (0.17, 0.32)</td>
+<td style="text-align: right;">0.022</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2005</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: left;">0.28 (0.23, 0.32)</td>
+<td style="text-align: left;">0.25 (0.18, 0.32)</td>
+<td style="text-align: right;">0.021</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>1999년까지는 랜덤효과모형의 신뢰구간이 0을 포함: 추정값도 <span class="math inline">\(-0.29\)</span>에서 0.21까지 크게 변동</li>
+<li>2000년에 6개 비교가 추가되면서 0.21 (95% CI 0.11–0.31)로 처음 유의해졌고, 이후 0.20–0.25에서 안정
+<ul>
+<li>2000년까지 충분한 근거가 쌓였다는 원 논문의 결론과 일치</li>
+</ul></li>
+<li>고정효과모형은 1996년에 이미 유의(0.23, 95% CI 0.05–0.41)했으나 1998년 연구가 추가되자 유의성이 사라짐(0.09, 95% CI <span class="math inline">\(-0.04\)</span>, 0.23): 적은 근거로 일찍 결론을 내리면 위험함을 보여 줌</li>
+</ul></li>
+<li>자료의 한계
+<ul>
+<li>Rost 2001, Simon 2004, Wells 2000은 한 논문에서 두 개의 비교가 나온 것으로, 대조군을 공유하면 서로 독립이 아님</li>
+</ul></li>
+</ul>
+</section>
+<section id="반복-검정과-제1종-오류" class="level3" data-number="6.1.3">
+<h3 data-number="6.1.3" class="anchored" data-anchor-id="반복-검정과-제1종-오류"><span class="header-section-number">6.1.3</span> 반복 검정과 제1종 오류</h3>
+<ul>
+<li>누적메타분석은 자료가 쌓일 때마다 검정을 <strong>반복</strong>하는 것과 같음</li>
+<li>효과가 없어도 매번 유의수준 5%로 검정하면, 한 번이라도 유의하게 나올 확률은 5%보다 커짐</li>
+<li><strong>누적 <span class="math inline">\(Z\)</span> 통계량의 구조</strong>: 고정효과모형의 귀무가설에서 <span class="math inline">\(Z_k=M_k\sqrt{W_k}\)</span>라 하면</li>
+</ul>
+<p><span id="eq-ch6-corr"><span class="math display">\[
+\operatorname{Corr}(Z_j,Z_k)=\sqrt{W_j/W_k}\qquad(j\le k)
+\tag{6.2}\]</span></span></p>
+<ul>
+<li><strong>증명</strong>
+<ul>
+<li><span class="math inline">\(S_k=\sum_{i\le k}w_iY_i=Z_k\sqrt{W_k}\)</span>는 독립인 항의 합이고 <span class="math inline">\(\operatorname{Var}(S_k)=\sum_{i\le k}w_i^2V_i=W_k\)</span></li>
+<li><span class="math inline">\(\operatorname{Cov}(S_j,S_k)=\operatorname{Var}(S_j)=W_j\)</span>이므로 상관계수는 <span class="math inline">\(W_j/\sqrt{W_jW_k}\)</span> <span class="math inline">\(\blacksquare\)</span></li>
+</ul></li>
+<li>따라서 <span class="math inline">\(S_k\)</span>는 정보량 <span class="math inline">\(W_k\)</span>를 시간으로 하는 <strong>브라운 운동</strong>의 관측값과 같으며, 임상시험의 중간분석 이론을 그대로 적용할 수 있음</li>
+</ul>
+<section id="보정된-유의성-경계" class="level4" data-number="6.1.3.1">
+<h4 data-number="6.1.3.1" class="anchored" data-anchor-id="보정된-유의성-경계"><span class="header-section-number">6.1.3.1</span> 보정된 유의성 경계</h4>
+<ul>
+<li>목표 정보량 <span class="math inline">\(I_{\max}\)</span>를 정하고 정보 분율 <span class="math inline">\(t_k=W_k/I_{\max}\)</span>를 정의하면, <span class="math inline">\(B(t_k)=Z_k\sqrt{t_k}\)</span>는 표준 브라운 운동</li>
+<li><strong>반사 원리(reflection principle)</strong>에 의해</li>
+</ul>
+<p><span id="eq-ch6-reflect"><span class="math display">\[
+\Pr\Big(\max_{0\le t\le1}|B(t)|&gt;c\Big)\le4\{1-\Phi(c)\}
+\tag{6.3}\]</span></span></p>
+<ul>
+<li>오른쪽을 0.05로 두면 <span class="math inline">\(c=\Phi^{-1}(0.9875)=2.24\)</span>이므로, 다음 기준은 <strong>몇 번을 검정하더라도</strong> 제1종 오류를 5% 이하로 유지 (O’Brien–Fleming 형태의 경계)</li>
+</ul>
+<p><span id="eq-ch6-bound"><span class="math display">\[
+|Z_k|&gt;\frac{2.24}{\sqrt{t_k}}\qquad(t_k\le1)
+\tag{6.4}\]</span></span></p>
+<ul>
+<li>근거가 적은 초기에는 매우 엄격하고, 목표 정보량에 가까워질수록 완화</li>
+<li>모의실험: 효과가 없을 때 한 번이라도 유의하게 나올 확률</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ever_significant <span class="ot">&lt;-</span> <span class="cf">function</span>(K, <span class="at">R =</span> <span class="dv">20000</span>) {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  Z <span class="ot">&lt;-</span> <span class="fu">apply</span>(<span class="fu">matrix</span>(<span class="fu">rnorm</span>(K <span class="sc">*</span> R), K), <span class="dv">2</span>, cumsum) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">seq_len</span>(K))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  bound <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="fl">0.9875</span>) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">seq_len</span>(K) <span class="sc">/</span> K)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">looks =</span> K, <span class="at">naive =</span> <span class="fu">mean</span>(<span class="fu">colSums</span>(<span class="fu">abs</span>(Z) <span class="sc">&gt;</span> <span class="fl">1.96</span>) <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">adjusted =</span> <span class="fu">mean</span>(<span class="fu">colSums</span>(<span class="fu">abs</span>(Z) <span class="sc">&gt;</span> bound) <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">40</span>), ever_significant)), <span class="dv">3</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     looks naive adjusted
+[1,]     2 0.082    0.026
+[2,]     5 0.147    0.032
+[3,]    10 0.192    0.032
+[4,]    20 0.248    0.036
+[5,]    40 0.302    0.041</code></pre>
+</div>
+</div>
+<ul>
+<li>보정하지 않으면(<code>naive</code>) 5번 검정할 때 약 15%, 40번이면 30%까지 증가</li>
+<li>보정된 경계(<code>adjusted</code>)는 검정 횟수와 관계없이 5% 이하</li>
+</ul>
+</section>
+<section id="필요한-정보량" class="level4" data-number="6.1.3.2">
+<h4 data-number="6.1.3.2" class="anchored" data-anchor-id="필요한-정보량"><span class="header-section-number">6.1.3.2</span> 필요한 정보량</h4>
+<ul>
+<li>효과 <span class="math inline">\(\delta\)</span>를 검정력 <span class="math inline">\(1-\beta\)</span>로 찾는 데 필요한 정보량(분산의 역수)</li>
+</ul>
+<p><span id="eq-ch6-info"><span class="math display">\[
+I_{\max}=\left(\frac{z_{1-\alpha/2}+z_{1-\beta}}{\delta}\right)^2
+\tag{6.5}\]</span></span></p>
+<ul>
+<li>랜덤효과모형의 정보량은 <span class="math inline">\(I_k=\sum_{i\le k}1/(V_i+\tau^2)\)</span>
+<ul>
+<li>각 항이 <span class="math inline">\(1/\tau^2\)</span>보다 작으므로 <span class="math inline">\(I_k&lt;k/\tau^2\)</span>: 연구당 표본이 아무리 커도 <strong>연구 수가 <span class="math inline">\(\tau^2I_{\max}\)</span>보다 많아야</strong> 목표에 도달</li>
+</ul></li>
+<li>우울증 예제에 적용: 임상적으로 의미 있는 최소 효과를 SMD 0.2, 검정력을 90%로 가정</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>info_max <span class="ot">&lt;-</span> ((<span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.90</span>)) <span class="sc">/</span> <span class="fl">0.2</span>)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>se_k <span class="ot">&lt;-</span> (cum_year<span class="sc">$</span>upper <span class="sc">-</span> cum_year<span class="sc">$</span>lower) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fl">1.96</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>seq_tab <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">year =</span> dep<span class="sc">$</span>year, <span class="at">z =</span> cum_year<span class="sc">$</span>est <span class="sc">/</span> se_k,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                      <span class="at">t =</span> <span class="dv">1</span> <span class="sc">/</span> se_k<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> info_max)[last, ]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>seq_tab<span class="sc">$</span>bound <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="fl">0.9875</span>) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">pmin</span>(seq_tab<span class="sc">$</span>t, <span class="dv">1</span>))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">info_max =</span> info_max, <span class="at">min_studies =</span> fit_dep<span class="sc">$</span>tau2 <span class="sc">*</span> info_max), <span class="dv">1</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   info_max min_studies 
+      262.7         5.6 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(seq_tab, <span class="dv">2</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> year     z    t bound
+ 1993 -1.13 0.06  9.33
+ 1994 -0.69 0.11  6.76
+ 1995  0.91 0.20  4.98
+ 1996  1.61 0.23  4.66
+ 1998  1.14 0.27  4.30
+ 1999  1.65 0.54  3.05
+ 2000  4.07 1.45  2.24
+ 2001  4.83 2.12  2.24
+ 2002  5.02 1.90  2.24
+ 2003  5.17 1.68  2.24
+ 2004  6.70 2.80  2.24
+ 2005  6.80 2.87  2.24</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(seq_tab, <span class="fu">aes</span>(<span class="fu">factor</span>(year), z, <span class="at">group =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">1.96</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">colour =</span> <span class="st">"#666666"</span>) <span class="sc">+</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> bound), <span class="at">colour =</span> <span class="st">"#f47230"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> <span class="st">"#257de0"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">"#257de0"</span>, <span class="at">size =</span> <span class="fl">2.2</span>) <span class="sc">+</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">4.2</span>, <span class="at">y =</span> <span class="fl">7.4</span>, <span class="at">label =</span> <span class="st">"Adjusted boundary"</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">colour =</span> <span class="st">"#c3420a"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.6</span>) <span class="sc">+</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">9.6</span>, <span class="at">y =</span> <span class="fl">1.55</span>, <span class="at">label =</span> <span class="st">"1.96"</span>, <span class="at">size =</span> <span class="fl">3.4</span>) <span class="sc">+</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">11</span>)) <span class="sc">+</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Studies published up to"</span>, <span class="at">y =</span> <span class="st">"Cumulative Z"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-tsa" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-tsa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-tsa-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-tsa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.2: 누적 Z 통계량과 보정된 유의성 경계
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>목표 정보량은 263이고, 이질성(<span class="math inline">\(\hat\tau^2=0.021\)</span>)을 고려하면 최소 6건의 연구가 필요</li>
+<li>1999년까지는 정보량이 목표의 54%이고 <span class="math inline">\(Z=1.65\)</span>로 경계 3.05에 미치지 못함</li>
+<li>2000년에 목표 정보량을 넘었고 <span class="math inline">\(Z=4.07\)</span>로 보정된 경계 2.24도 넘음: 반복 검정을 고려해도 결론이 같음</li>
+</ul></li>
+<li>한계: 연구를 추가할 때마다 <span class="math inline">\(\hat\tau^2\)</span>이 바뀌므로 랜덤효과모형에서는 정보량이 줄어들 수도 있으며(예: 2001~2003년), 이때 브라운 운동의 성질은 근사적으로만 성립</li>
+<li>이와 같은 분석을 시험순차분석(trial sequential analysis, TSA)이라 함 (Wetterslev et al., 2017)
+<ul>
+<li>Cochrane은 일반적인 갱신 메타분석의 주된 분석이나 결론에 TSA를 사용하지 않도록 권고 (Thomas et al., Cochrane Handbook 22장)</li>
+<li>미리 계획한 일련의 임상시험을 통합하는 전향적 메타분석에서는 사용할 수 있음</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="예제-정밀도-순서에-따른-누적메타분석" class="level3" data-number="6.1.4">
+<h3 data-number="6.1.4" class="anchored" data-anchor-id="예제-정밀도-순서에-따른-누적메타분석"><span class="header-section-number">6.1.4</span> 예제: 정밀도 순서에 따른 누적메타분석</h3>
+<ul>
+<li>간접흡연과 폐암의 연구 37건 (Hackshaw et al., 1997)을 표준오차가 작은 연구부터 추가</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>ets <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">strip.white =</span> <span class="cn">TRUE</span>, <span class="at">text =</span> <span class="st">"</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="st">study,rr,lower,upper</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="st">Garfinkel 1981,1.18,0.90,1.54</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="st">Hirayama 1984,1.45,1.02,2.08</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="st">Butler 1988,2.02,0.48,8.56</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="st">Cardenas 1997,1.20,0.80,1.60</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="st">Chan 1982,0.75,0.43,1.30</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="st">Correa 1983,2.07,0.81,5.25</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="st">Trichopoulos 1983,2.13,1.19,3.83</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="st">Buffler 1984,0.80,0.34,1.90</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="st">Kabat 1984,0.79,0.25,2.45</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="st">Lam 1985,2.01,1.09,3.72</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="st">Garfinkel 1985,1.23,0.81,1.87</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="st">Wu 1985,1.20,0.50,3.30</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="st">Akiba 1986,1.52,0.87,2.63</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="st">Lee 1986,1.03,0.41,2.55</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="st">Koo 1987,1.55,0.90,2.67</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="st">Pershagen 1987,1.03,0.61,1.74</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="st">Humble 1987,2.34,0.81,6.75</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="st">Lam 1987,1.65,1.16,2.35</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="st">Gao 1987,1.19,0.82,1.73</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="st">Brownson 1987,1.52,0.39,5.96</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="st">Geng 1988,2.16,1.08,4.29</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="st">Shimizu 1988,1.08,0.64,1.82</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="st">Inoue 1988,2.55,0.74,8.78</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="st">Kalandidi 1990,1.62,0.90,2.91</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="st">Sobue 1990,1.06,0.74,1.52</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="st">Wu-Williams 1990,0.79,0.62,1.02</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="st">Liu 1991,0.74,0.32,1.69</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a><span class="st">Jockel 1991,2.27,0.75,6.82</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="st">Brownson 1992,0.97,0.78,1.21</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a><span class="st">Stockwell 1992,1.60,0.80,3.00</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a><span class="st">Du 1993,1.19,0.66,2.13</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a><span class="st">Liu 1993,1.66,0.73,3.78</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a><span class="st">Fontham 1994,1.26,1.04,1.54</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a><span class="st">Kabat 1995,1.10,0.62,1.96</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="st">Zaridze 1995,1.66,1.12,2.45</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a><span class="st">Sun 1996,1.16,0.80,1.69</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="st">Wang 1996,1.11,0.67,1.84"</span>)</span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>ets <span class="ot">&lt;-</span> ets[<span class="fu">order</span>(<span class="fu">log</span>(ets<span class="sc">$</span>upper <span class="sc">/</span> ets<span class="sc">$</span>lower)), ]         <span class="co"># 정밀한 연구부터</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>es_ets  <span class="ot">&lt;-</span> <span class="fu">es_calc</span>(ets, <span class="st">"GENR"</span>, <span class="at">study =</span> study, <span class="at">est =</span> rr, <span class="at">lower =</span> lower,</span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>                   <span class="at">upper =</span> upper)</span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>fit_ets <span class="ot">&lt;-</span> <span class="fu">ma</span>(es_ets, <span class="at">method =</span> <span class="st">"DL"</span>, <span class="at">ci =</span> <span class="st">"z"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cum_prec <span class="ot">&lt;-</span> <span class="fu">cumulative</span>(fit_ets)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_forest</span>(cum_prec, <span class="at">favours =</span> <span class="fu">c</span>(<span class="st">"Lower risk"</span>, <span class="st">"Higher risk"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-cum-prec" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-cum-prec-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-cum-prec-1.png" class="img-fluid figure-img" width="816">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-cum-prec-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.3: 정밀도 순서의 누적메타분석 (랜덤효과모형)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>큰 연구 22건(가중값의 약 90%)과 작은 연구 15건을 비교</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> es_ets<span class="sc">$</span>.sei<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>rr <span class="ot">&lt;-</span> <span class="cf">function</span>(rows, model) {</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">ma</span>(es_ets[rows, ], <span class="at">method =</span> <span class="st">"DL"</span>, <span class="at">ci =</span> <span class="st">"z"</span>)[[model]]</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">exp</span>(<span class="fu">c</span>(<span class="at">RR =</span> r<span class="sc">$</span>est, <span class="at">lower =</span> r<span class="sc">$</span>lower, <span class="at">upper =</span> r<span class="sc">$</span>upper))</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="st">`</span><span class="at">largest 5, random</span><span class="st">`</span>   <span class="ot">=</span> <span class="fu">rr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="st">"random"</span>),</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">largest 22, common</span><span class="st">`</span>  <span class="ot">=</span> <span class="fu">rr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">22</span>, <span class="st">"common"</span>),</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">all 37, common</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">rr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">37</span>, <span class="st">"common"</span>),</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">largest 22, random</span><span class="st">`</span>  <span class="ot">=</span> <span class="fu">rr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">22</span>, <span class="st">"random"</span>),</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">all 37, random</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">rr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">37</span>, <span class="st">"random"</span>),</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">smallest 15, common</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">rr</span>(<span class="dv">23</span><span class="sc">:</span><span class="dv">37</span>, <span class="st">"common"</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                      RR lower upper
+largest 5, random   1.06  0.89  1.27
+largest 22, common  1.17  1.09  1.27
+all 37, common      1.20  1.12  1.30
+largest 22, random  1.20  1.08  1.32
+all 37, random      1.24  1.13  1.36
+smallest 15, common 1.53  1.22  1.93</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sum</span>(w[<span class="dv">1</span><span class="sc">:</span><span class="dv">22</span>]) <span class="sc">/</span> <span class="fu">sum</span>(w), <span class="dv">3</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.899</code></pre>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>고정효과모형에서는 작은 연구 15건을 더해도 RR이 1.17에서 1.20으로 조금만 변함</li>
+<li>그러나 이것이 작은 연구 효과가 없다는 근거는 아님
+<ul>
+<li>작은 연구 15건의 가중값은 합쳐서 10%뿐이므로, <a href="#eq-ch6-update" class="quarto-xref">방정식&nbsp;<span>6.1</span></a>에 따라 결과가 크게 변할 수 없음</li>
+<li>작은 연구만 통합하면 RR 1.53 (95% CI 1.22–1.93)으로 큰 연구 22건의 1.17보다 <strong>뚜렷하게 큼</strong></li>
+</ul></li>
+<li>작은 연구에 상대적으로 큰 가중값을 주는 랜덤효과모형에서는 1.06(5건), 1.20(22건), 1.24(37건)로 계속 증가</li>
+<li>따라서 “작은 연구가 고정효과모형의 추정값을 크게 바꾸지는 않지만, 작은 연구 효과는 존재한다”가 적절한 결론</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="민감도분석" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="민감도분석"><span class="header-section-number">6.2</span> 민감도분석</h2>
+<ul>
+<li><strong>민감도분석(sensitivity analysis)</strong>: 분석 과정에서 내린 결정을 바꾸었을 때 결론이 유지되는지 확인하는 방법</li>
+<li>하위그룹 분석과의 차이
+<ul>
+<li>하위그룹 분석: 각 그룹의 효과를 추정하고 그룹 간에 <strong>비교</strong></li>
+<li>민감도분석: 분석을 바꾸어 다시 추정하고 <strong>결론이 같은지</strong> 확인, 제외한 연구의 효과를 따로 추정하지 않음</li>
+</ul></li>
+</ul>
+<div id="tbl-ch6-decisions" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[24,76]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch6-decisions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.3: 민감도분석에서 바꾸어 보는 결정
+</figcaption>
+<div aria-describedby="tbl-ch6-decisions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 76%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">결정</th>
+<th style="text-align: left;">바꾸어 보는 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">연구의 포함</td>
+<td style="text-align: left;">비뚤림 위험이 높은 연구, 미출판 연구, 대상자나 중재의 정의가 모호한 연구의 제외</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">개별 연구의 영향</td>
+<td style="text-align: left;">연구를 하나씩 제외, 이상치와 영향력이 큰 연구의 제외</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">효과크기</td>
+<td style="text-align: left;">RR 또는 OR, MD 또는 SMD, 최종값 또는 변화량</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">통계 모형</td>
+<td style="text-align: left;">고정효과 또는 랜덤효과, <span class="math inline">\(\tau^2\)</span> 추정법, 신뢰구간 계산법</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">결측 자료</td>
+<td style="text-align: left;">추적 소실자의 결과에 대한 가정, 추정하여 넣은 표준편차나 상관계수</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">누락된 연구</td>
+<td style="text-align: left;">trim-and-fill, 선택모형 등 출판 비뚤림의 보정</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="예제-자료" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="예제-자료"><span class="header-section-number">6.2.1</span> 예제 자료</h3>
+<ul>
+<li>대학생의 지각된 스트레스에 대한 제3세대 인지행동치료의 무작위배정 임상시험 18건 (Harrer et al., 2021)
+<ul>
+<li>R 패키지 dmetar의 교육용 자료 <code>ThirdWave</code>: 실제 메타분석의 자료를 일부 수정한 것이므로 임상적 결론에는 사용하지 않음</li>
+<li><code>TE</code>: SMD(Hedges’ g), 양수이면 중재군의 스트레스가 더 낮음, <code>rob</code>: 비뚤림 위험</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>stress <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">strip.white =</span> <span class="cn">TRUE</span>, <span class="at">text =</span> <span class="st">"</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="st">study,TE,seTE,rob</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="st">Call,0.7091,0.2608,high</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="st">Cavanagh,0.3549,0.1964,low</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="st">Danitz &amp; Orsillo,1.7912,0.3456,high</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="st">de Vibe,0.1825,0.1178,low</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="st">Frazier,0.4219,0.1448,low</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="st">Frogeli,0.6300,0.1960,low</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="st">Gallego,0.7249,0.2247,high</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="st">Hazlett-Stevens &amp; Oren,0.5287,0.2105,low</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="st">Hintz,0.2840,0.1680,low</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="st">Kang,1.2751,0.3372,low</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="st">Kuhlmann,0.1036,0.1947,high</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="st">Lever Taylor,0.3884,0.2308,low</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="st">Phang,0.5407,0.2443,low</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="st">Rasanen,0.4262,0.2579,low</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="st">Ratanasiripong,0.5154,0.3513,high</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="st">Shapiro,1.4797,0.3153,high</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="st">Song &amp; Lindquist,0.6126,0.2267,high</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="st">Warnecke,0.6000,0.2490,low"</span>)</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>es_st  <span class="ot">&lt;-</span> <span class="fu">es_calc</span>(stress, <span class="st">"GEN"</span>, <span class="at">study =</span> study, <span class="at">te =</span> TE, <span class="at">se =</span> seTE)</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>fit_st <span class="ot">&lt;-</span> <span class="fu">ma</span>(es_st)</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_forest</span>(fit_st, <span class="at">sort =</span> <span class="st">"effect"</span>, <span class="at">favours =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Intervention"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-stress" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-stress-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-stress-1.png" class="img-fluid figure-img" width="864">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-stress-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.4: 제3세대 인지행동치료와 지각된 스트레스의 forest plot
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>랜덤효과모형(REML, Hartung–Knapp): SMD 0.58 (95% CI 0.38–0.78)</li>
+<li><span class="math inline">\(\hat\tau^2=0.082\)</span>, <span class="math inline">\(I^2=63\%\)</span>, 예측구간 <span class="math inline">\(-0.06\)</span>~1.21</li>
+</ul>
+</section>
+<section id="연구를-하나씩-제외하는-분석" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="연구를-하나씩-제외하는-분석"><span class="header-section-number">6.2.2</span> 연구를 하나씩 제외하는 분석</h3>
+<ul>
+<li><strong>Leave-one-out 분석</strong>: 연구 <span class="math inline">\(i\)</span>를 제외한 추정값 <span class="math inline">\(M_{(-i)}\)</span>를 모든 연구에 대해 계산</li>
+<li><strong>유도 (고정효과모형)</strong>: <span class="math inline">\(W=\sum w_i\)</span>라 하면 <span class="math inline">\((W-w_i)M_{(-i)}=WM-w_iY_i\)</span>이므로</li>
+</ul>
+<p><span id="eq-ch6-loo"><span class="math display">\[
+M-M_{(-i)}=\frac{w_i}{W-w_i}\,(Y_i-M)
+\tag{6.6}\]</span></span></p>
+<ul>
+<li>영향력 = <strong>가중값</strong>의 비율 × 평균으로부터의 <strong>거리</strong>
+<ul>
+<li>멀리 떨어진 연구라도 가중값이 작으면 영향이 작고, 큰 연구라도 평균 근처에 있으면 영향이 작음</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>loo <span class="ot">&lt;-</span> <span class="fu">leave_one_out</span>(fit_st)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_forest</span>(loo, <span class="at">favours =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Intervention"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-loo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-loo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-loo-1.png" class="img-fluid figure-img" width="816">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-loo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.5: 연구를 하나씩 제외한 결과
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><span class="math inline">\(\tau^2\)</span>과 <span class="math inline">\(I^2\)</span>의 변화도 함께 확인</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>loo[<span class="fu">order</span>(loo<span class="sc">$</span>est), <span class="fu">c</span>(<span class="st">"label"</span>, <span class="st">"est"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"tau2"</span>, <span class="st">"I2"</span>)] <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     label  est lower upper  tau2   I2
+ Omitting Danitz &amp; Orsillo 0.51  0.35  0.67 0.035 0.48
+          Omitting Shapiro 0.52  0.34  0.70 0.047 0.55
+             Omitting Kang 0.54  0.35  0.74 0.065 0.60</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">range</span>(loo<span class="sc">$</span>est), <span class="dv">2</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.51 0.61</code></pre>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>어떤 연구를 제외해도 추정값은 0.51~0.61이고 신뢰구간은 0을 포함하지 않음: 효과가 있다는 결론은 유지</li>
+<li>Danitz &amp; Orsillo를 제외하면 <span class="math inline">\(\hat\tau^2\)</span>이 0.082에서 0.035로 <strong>절반 이하</strong>가 됨: 이질성의 상당 부분이 이 연구에서 발생</li>
+</ul></li>
+</ul>
+</section>
+<section id="영향력-진단" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="영향력-진단"><span class="header-section-number">6.2.3</span> 영향력 진단</h3>
+<ul>
+<li>회귀진단의 통계량을 메타분석으로 확장 (Viechtbauer &amp; Cheung, 2010)</li>
+<li><strong>외적 스튜던트화 잔차(externally studentized residual)</strong>: 연구 <span class="math inline">\(i\)</span>를 제외하고 예측한 값과의 차이</li>
+</ul>
+<p><span id="eq-ch6-rstudent"><span class="math display">\[
+t_i=\frac{Y_i-M^*_{(-i)}}{\sqrt{V_i+\hat\tau^2_{(-i)}+\operatorname{Var}(M^*_{(-i)})}}
+\tag{6.7}\]</span></span></p>
+<ul>
+<li><strong>Cook의 거리</strong>: 연구 <span class="math inline">\(i\)</span>를 제외할 때 평균효과크기가 움직이는 거리</li>
+</ul>
+<p><span id="eq-ch6-cook"><span class="math display">\[
+D_i=\frac{\left(M^*-M^*_{(-i)}\right)^2}{\operatorname{Var}(M^*)}
+\tag{6.8}\]</span></span></p>
+<div id="tbl-ch6-influence" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[24,44,32]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch6-influence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.4: 영향력 진단 통계량 (조절변수가 없는 모형)
+</figcaption>
+<div aria-describedby="tbl-ch6-influence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 44%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">통계량</th>
+<th style="text-align: left;">의미</th>
+<th style="text-align: left;">주의할 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">스튜던트화 잔차</td>
+<td style="text-align: left;">다른 연구들과의 차이 (이상치)</td>
+<td style="text-align: left;">절댓값이 1.96보다 큼</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DFFITS</td>
+<td style="text-align: left;">자신을 제외할 때 예측값의 변화(표준오차 단위)</td>
+<td style="text-align: left;">절댓값이 <span class="math inline">\(3\sqrt{1/(K-1)}\)</span>보다 큼</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cook의 거리</td>
+<td style="text-align: left;">평균효과크기의 변화</td>
+<td style="text-align: left;"><span class="math inline">\(\chi^2_1\)</span>의 중앙값 0.455보다 큼</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">공분산비</td>
+<td style="text-align: left;">제외할 때 분산의 변화</td>
+<td style="text-align: left;">1보다 작으면 제외 시 정밀도 증가</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hat 값</td>
+<td style="text-align: left;">가중값의 비율</td>
+<td style="text-align: left;"><span class="math inline">\(3/K\)</span>보다 큼</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>이상치</strong>(다른 연구와 동떨어진 연구)와 <strong>영향력이 큰 연구</strong>(결과를 바꾸는 연구)는 다른 개념</li>
+<li><span class="math inline">\(K\)</span>건 중 약 5%는 우연히 1.96을 넘으므로 기준을 넘었다는 이유만으로 제외하지 않음</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_influence</span>(fit_st)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-influence" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-influence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-influence-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-influence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.6: 영향력 진단. 점선은 기준값 또는 전체 연구의 값
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>스튜던트화 잔차: Danitz &amp; Orsillo 3.21, Shapiro 2.46으로 두 연구가 이상치에 해당</li>
+<li>DFFITS와 Cook의 거리까지 기준을 넘는 연구는 Danitz &amp; Orsillo 하나</li>
+</ul></li>
+</ul>
+<section id="baujat-plot" class="level4" data-number="6.2.3.1">
+<h4 data-number="6.2.3.1" class="anchored" data-anchor-id="baujat-plot"><span class="header-section-number">6.2.3.1</span> Baujat plot</h4>
+<ul>
+<li>가로축은 이질성 <span class="math inline">\(Q\)</span>에 기여한 정도, 세로축은 평균효과크기에 준 영향 (Baujat et al., 2002)</li>
+</ul>
+<p><span id="eq-ch6-baujat"><span class="math display">\[
+x_i=w_i(Y_i-M)^2,\qquad
+y_i=\frac{(M-M_{(-i)})^2}{\operatorname{Var}(M_{(-i)})}
+\tag{6.9}\]</span></span></p>
+<ul>
+<li><strong>두 축의 관계</strong>: <span class="math inline">\(\operatorname{Var}(M_{(-i)})=1/(W-w_i)\)</span>와 <a href="#eq-ch6-loo" class="quarto-xref">방정식&nbsp;<span>6.6</span></a>를 대입하면</li>
+</ul>
+<p><span class="math display">\[
+y_i=\frac{w_i^2(Y_i-M)^2}{W-w_i}=x_i\cdot\frac{w_i}{W-w_i}\qquad\blacksquare
+\]</span></p>
+<ul>
+<li>즉 이질성에 같은 정도로 기여해도 가중값이 큰 연구일수록 위쪽에 위치</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_baujat</span>(fit_st)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-baujat" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-baujat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-baujat-1.png" class="img-fluid figure-img" width="652">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-baujat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.7: Baujat plot
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>Danitz &amp; Orsillo와 Shapiro: 가장 오른쪽에 위치하여 이질성의 주된 원인</li>
+<li>de Vibe: 이질성 기여는 이들보다 작지만 가중값이 가장 커서 평균효과크기에 준 영향은 가장 큼</li>
+</ul></li>
+</ul>
+</section>
+<section id="gosh-plot" class="level4" data-number="6.2.3.2">
+<h4 data-number="6.2.3.2" class="anchored" data-anchor-id="gosh-plot"><span class="header-section-number">6.2.3.2</span> GOSH plot</h4>
+<ul>
+<li><strong>GOSH(graphical display of study heterogeneity)</strong>: 가능한 모든 부분집합에 메타분석을 적용한 결과의 분포 (Olkin et al., 2012)
+<ul>
+<li>연구가 <span class="math inline">\(K\)</span>건이면 부분집합은 <span class="math inline">\(2^K-1\)</span>개, 많으면 무작위로 일부만 추출</li>
+<li>점의 구름이 하나이면 동질적, 둘 이상으로 나뉘면 이질적인 하위그룹이나 이상치를 의심</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_gosh</span>(<span class="fu">gosh_ma</span>(fit_st), <span class="at">highlight =</span> <span class="st">"Danitz &amp; Orsillo"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-ch6-gosh" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch6-gosh-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-cumulative-sensitivity_files/figure-html/fig-ch6-gosh-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch6-gosh-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6.8: GOSH plot. 주황색은 Danitz &amp; Orsillo를 포함한 부분집합
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>Danitz &amp; Orsillo를 포함한 부분집합은 <span class="math inline">\(I^2\)</span>의 중앙값이 70%, 제외한 부분집합은 47%</li>
+<li>포함한 부분집합의 점들이 위쪽에 몰려 있어, 이 연구가 이질성의 주된 원인임을 다시 확인</li>
+<li>두 이상치를 모두 제외한 부분집합의 <span class="math inline">\(I^2\)</span> 중앙값은 20%</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="여러-조건의-비교" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="여러-조건의-비교"><span class="header-section-number">6.2.4</span> 여러 조건의 비교</h3>
+<ul>
+<li>통계 방법, 연구의 포함 기준을 바꾼 결과를 하나의 표로 정리</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Danitz &amp; Orsillo"</span>, <span class="st">"Shapiro"</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>scen <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Primary: REML, Hartung-Knapp"</span> <span class="ot">=</span> fit_st,</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"DerSimonian-Laird, z"</span>         <span class="ot">=</span> <span class="fu">ma</span>(es_st, <span class="at">method =</span> <span class="st">"DL"</span>, <span class="at">ci =</span> <span class="st">"z"</span>),</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Sidik-Jonkman, Hartung-Knapp"</span> <span class="ot">=</span> <span class="fu">ma</span>(es_st, <span class="at">method =</span> <span class="st">"SJ"</span>),</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Without Danitz &amp; Orsillo"</span>     <span class="ot">=</span> <span class="fu">ma</span>(es_st[stress<span class="sc">$</span>study <span class="sc">!=</span> out[<span class="dv">1</span>], ]),</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Without both outliers"</span>        <span class="ot">=</span> <span class="fu">ma</span>(es_st[<span class="sc">!</span>stress<span class="sc">$</span>study <span class="sc">%in%</span> out, ]),</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Low risk of bias only"</span>        <span class="ot">=</span> <span class="fu">ma</span>(es_st[stress<span class="sc">$</span>rob <span class="sc">==</span> <span class="st">"low"</span>, ]))</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(scen, <span class="cf">function</span>(m) <span class="fu">c</span>(</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Studies =</span> m<span class="sc">$</span>k,</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">SMD =</span> <span class="fu">with</span>(m<span class="sc">$</span>random, <span class="fu">sprintf</span>(<span class="st">"%.2f (%.2f, %.2f)"</span>, est, lower, upper)),</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">PI =</span> <span class="fu">sprintf</span>(<span class="st">"%.2f, %.2f"</span>, m<span class="sc">$</span>pred[<span class="dv">1</span>], m<span class="sc">$</span>pred[<span class="dv">2</span>]),</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">tau2 =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m<span class="sc">$</span>tau2), <span class="at">I2 =</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> m<span class="sc">$</span>I2))))</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">rbind</span>(tab, <span class="st">"Common effect"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">18</span>, <span class="fu">with</span>(fit_st<span class="sc">$</span>common,</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sprintf</span>(<span class="st">"%.2f (%.2f, %.2f)"</span>, est, lower, upper)), <span class="st">""</span>, <span class="st">""</span>, <span class="st">""</span>))</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(tab, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Studies"</span>, <span class="st">"SMD (95% CI)"</span>, <span class="st">"95% PI"</span>,</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"tau²"</span>, <span class="st">"I²"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-ch6-scenarios" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch6-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표&nbsp;6.5: 조건에 따른 결과의 비교
+</figcaption>
+<div aria-describedby="tbl-ch6-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 37%">
+<col style="width: 10%">
+<col style="width: 23%">
+<col style="width: 15%">
+<col style="width: 7%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Studies</th>
+<th style="text-align: left;">SMD (95% CI)</th>
+<th style="text-align: left;">95% PI</th>
+<th style="text-align: left;">tau²</th>
+<th style="text-align: left;">I²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Primary: REML, Hartung-Knapp</td>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;">0.58 (0.38, 0.78)</td>
+<td style="text-align: left;">-0.06, 1.21</td>
+<td style="text-align: left;">0.082</td>
+<td style="text-align: left;">63%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DerSimonian-Laird, z</td>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;">0.57 (0.41, 0.74)</td>
+<td style="text-align: left;">-0.03, 1.18</td>
+<td style="text-align: left;">0.075</td>
+<td style="text-align: left;">63%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sidik-Jonkman, Hartung-Knapp</td>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;">0.59 (0.39, 0.80)</td>
+<td style="text-align: left;">-0.20, 1.39</td>
+<td style="text-align: left;">0.134</td>
+<td style="text-align: left;">63%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Without Danitz &amp; Orsillo</td>
+<td style="text-align: left;">17</td>
+<td style="text-align: left;">0.51 (0.35, 0.67)</td>
+<td style="text-align: left;">0.08, 0.94</td>
+<td style="text-align: left;">0.035</td>
+<td style="text-align: left;">48%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Without both outliers</td>
+<td style="text-align: left;">16</td>
+<td style="text-align: left;">0.45 (0.33, 0.58)</td>
+<td style="text-align: left;">0.17, 0.73</td>
+<td style="text-align: left;">0.014</td>
+<td style="text-align: left;">25%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Low risk of bias only</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">0.43 (0.28, 0.58)</td>
+<td style="text-align: left;">0.16, 0.70</td>
+<td style="text-align: left;">0.010</td>
+<td style="text-align: left;">25%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Common effect</td>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;">0.48 (0.38, 0.58)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<ul>
+<li>해석
+<ul>
+<li>모든 조건에서 SMD는 0.43~0.59이고 신뢰구간이 0보다 큼: <strong>효과의 방향과 존재</strong>에 대한 결론은 강건</li>
+<li><strong>효과의 크기</strong>는 민감: 두 이상치를 제외하면 0.45, 비뚤림 위험이 낮은 연구만 통합하면 0.43으로 주된 분석보다 20~25% 작음</li>
+<li>두 이상치는 모두 비뚤림 위험이 높은 연구: 통계적 진단과 질 평가의 결과가 같은 방향</li>
+<li>주된 분석의 예측구간은 0을 포함하지만, 연구를 제외한 세 조건에서는 포함하지 않음: <span class="math inline">\(\hat\tau^2\)</span>이 크게 감소했기 때문</li>
+<li><span class="math inline">\(\tau^2\)</span> 추정법의 영향은 상대적으로 작음</li>
+</ul></li>
+</ul>
+</section>
+<section id="이상치를-다루는-원칙" class="level3" data-number="6.2.5">
+<h3 data-number="6.2.5" class="anchored" data-anchor-id="이상치를-다루는-원칙"><span class="header-section-number">6.2.5</span> 이상치를 다루는 원칙</h3>
+<ul>
+<li>먼저 <strong>자료의 오류</strong>를 확인: 표준오차를 표준편차로 입력, 효과의 방향, 단위, 소수점</li>
+<li>오류가 아니면 대상자, 중재, 설계, 비뚤림 위험에서 다른 연구와의 차이를 확인</li>
+<li>통계적 기준만으로 주된 분석에서 제외하지 않음
+<ul>
+<li>효과가 큰 연구만 골라 제외하면 새로운 비뚤림이 생기고 <span class="math inline">\(\tau^2\)</span>이 과소추정됨</li>
+</ul></li>
+<li>모든 연구를 포함한 결과를 주된 분석으로 하고, 제외한 결과를 민감도분석으로 함께 보고</li>
+</ul>
+</section>
+</section>
+<section id="해석할-때의-주의점" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="해석할-때의-주의점"><span class="header-section-number">6.3</span> 해석할 때의 주의점</h2>
+<ul>
+<li>민감도분석의 항목은 <strong>프로토콜에 미리 지정</strong>, 자료를 본 뒤 추가한 분석은 사후 분석으로 표시</li>
+<li>결론의 강건성(robustness)은 <span class="math inline">\(p\)</span>값이 0.05를 넘는지가 아니라 <strong>효과의 크기와 신뢰구간, 임상적 결론</strong>이 유지되는지로 판단</li>
+<li>결과가 달라지면 원하는 결과를 고르지 않고, 달라진다는 사실과 그 이유를 보고</li>
+<li>모든 분석에 공통된 비뚤림은 민감도분석으로 드러나지 않음: 일관된 결과가 타당한 결과를 보장하지 않음</li>
+<li>연도순 누적메타분석의 추세에는 대상자, 중재, 대조군의 변화와 시간 지연 비뚤림이 섞여 있을 수 있음</li>
+<li>보고할 사항: 분석별 연구 수, 효과크기와 신뢰구간, <span class="math inline">\(\tau^2\)</span>, 제외한 연구와 그 이유, 사전 지정 여부</li>
+</ul>
+</section>
+<section id="참고문헌" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="참고문헌">참고문헌</h2>
+<ul>
+<li>Baujat B, Mahé C, Pignon JP, Hill C. A graphical method for exploring heterogeneity in meta-analyses: application to a meta-analysis of 65 trials. <em>Stat Med</em>. 2002;21(18):2641–2652.</li>
+<li>Gilbody S, Bower P, Fletcher J, Richards D, Sutton AJ. Collaborative care for depression: a cumulative meta-analysis and review of longer-term outcomes. <em>Arch Intern Med</em>. 2006;166(21):2314–2321.</li>
+<li>Hackshaw AK, Law MR, Wald NJ. The accumulated evidence on lung cancer and environmental tobacco smoke. <em>BMJ</em>. 1997;315(7114):980–988.</li>
+<li>Harrer M, Cuijpers P, Furukawa TA, Ebert DD. <em>Doing Meta-Analysis with R: A Hands-On Guide</em>. Chapman &amp; Hall/CRC; 2021.</li>
+<li>Lau J, Antman EM, Jimenez-Silva J, Kupelnick B, Mosteller F, Chalmers TC. Cumulative meta-analysis of therapeutic trials for myocardial infarction. <em>N Engl J Med</em>. 1992;327(4):248–254.</li>
+<li>Olkin I, Dahabreh IJ, Trikalinos TA. GOSH – a graphical display of study heterogeneity. <em>Res Synth Methods</em>. 2012;3(3):214–223.</li>
+<li>Thomas J, Askie LM, Berlin JA, et al.&nbsp;Chapter 22: Prospective approaches to accumulating evidence. In: <em>Cochrane Handbook for Systematic Reviews of Interventions</em>. Cochrane.</li>
+<li>Viechtbauer W, Cheung MWL. Outlier and influence diagnostics for meta-analysis. <em>Res Synth Methods</em>. 2010;1(2):112–125.</li>
+<li>Wetterslev J, Jakobsen JC, Gluud C. Trial Sequential Analysis in systematic reviews with meta-analysis. <em>BMC Med Res Methodol</em>. 2017;17:39.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-publication-bias.html" class="pagination-link" aria-label="출판 비뚤림 분석">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">출판 비뚤림 분석</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-nma-basics.html" class="pagination-link" aria-label="네트워크 메타분석의 기초">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">네트워크 메타분석의 기초</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
