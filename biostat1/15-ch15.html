@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>15&nbsp; 반복측정 분산분석 – 바이오통계</title>
+<title>15&nbsp; 반복측정 분산분석 – Biostatistics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -169,7 +169,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">바이오통계</a> 
+      <a href="./">Biostatistics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -419,7 +419,7 @@ window.Quarto = {
 <li>자료의 두 가지 형식
 <ul>
 <li><strong>넓은 형식(wide)</strong>: 대상자 한 명이 한 행, 시점별 측정값이 열 → 고전적 반복측정 분산분석, 다변량 분석</li>
-<li><strong>긴 형식(long)</strong>: 측정값 하나가 한 행 (대상자 번호, 시점, 값) → 혼합모형, 그림, <code>aov()</code></li>
+<li><strong>긴 형식(long)</strong>: 측정값 하나가 한 행 (대상자 번호, 시점, 값) → 혼합모형, 그림, <code>fit_rm_anova()</code></li>
 </ul></li>
 </ul>
 <table class="caption-top table">
@@ -512,35 +512,36 @@ window.Quarto = {
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1111</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n_per_group <span class="ot">&lt;-</span> <span class="dv">60</span>; n <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n_per_group</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>time_points <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">each =</span> n_per_group), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>))</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>b0 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">10</span>)                        <span class="co"># 대상자별 수준</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>b1 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.8</span>)                       <span class="co"># 대상자별 변화 속도</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">sapply</span>(time_points, <span class="cf">function</span>(tt)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dv">150</span> <span class="sc">-</span> <span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="fl">0.3</span>, <span class="fl">1.3</span>) <span class="sc">*</span> tt <span class="sc">+</span> b0 <span class="sc">+</span> b1 <span class="sc">*</span> tt <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">5</span>))</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(Y) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"week"</span>, time_points)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span>n, group, Y)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(wide, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(omnibio)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1111</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>n_per_group <span class="ot">&lt;-</span> <span class="dv">60</span>; n <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n_per_group</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>time_points <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">each =</span> n_per_group), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>b0 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">10</span>)                        <span class="co"># 대상자별 수준</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>b1 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.8</span>)                       <span class="co"># 대상자별 변화 속도</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">sapply</span>(time_points, <span class="cf">function</span>(tt)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="dv">150</span> <span class="sc">-</span> <span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="fl">0.3</span>, <span class="fl">1.3</span>) <span class="sc">*</span> tt <span class="sc">+</span> b0 <span class="sc">+</span> b1 <span class="sc">*</span> tt <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">5</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(Y) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"week"</span>, time_points)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span>n, group, Y)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(wide, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  id   group    week0    week4    week8   week12
 1  1 Control 146.2665 131.5525 128.0027 121.0611
 2  2 Control 160.6011 169.5963 169.8359 170.1341
 3  3 Control 155.0677 155.5150 167.7402 177.6572</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">reshape</span>(wide, <span class="at">varying =</span> <span class="fu">colnames</span>(Y), <span class="at">v.names =</span> <span class="st">"sbp"</span>, <span class="at">timevar =</span> <span class="st">"week"</span>,</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">times =</span> time_points, <span class="at">direction =</span> <span class="st">"long"</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> long[<span class="fu">order</span>(long<span class="sc">$</span>id, long<span class="sc">$</span>week), ]</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="fu">factor</span>(long<span class="sc">$</span>id); long<span class="sc">$</span>week_f <span class="ot">&lt;-</span> <span class="fu">factor</span>(long<span class="sc">$</span>week)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(long, <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">to_long</span>(wide, <span class="at">measures =</span> <span class="fu">colnames</span>(Y), <span class="at">id =</span> <span class="st">"id"</span>, <span class="at">times =</span> time_points,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">value =</span> <span class="st">"sbp"</span>, <span class="at">visit =</span> <span class="st">"visit"</span>, <span class="at">time =</span> <span class="st">"week"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>long<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="fu">factor</span>(long<span class="sc">$</span>id); long<span class="sc">$</span>week_f <span class="ot">&lt;-</span> <span class="fu">factor</span>(long<span class="sc">$</span>week)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(long, <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>     id   group week      sbp week_f
-1.0   1 Control    0 146.2665      0
-1.4   1 Control    4 131.5525      4
-1.8   1 Control    8 128.0027      8
-1.12  1 Control   12 121.0611     12
-2.0   2 Control    0 160.6011      0</code></pre>
+<pre><code>  id   group  visit week      sbp week_f
+1  1 Control  week0    0 146.2665      0
+2  1 Control  week4    4 131.5525      4
+3  1 Control  week8    8 128.0027      8
+4  1 Control week12   12 121.0611     12
+5  2 Control  week0    0 160.6011      0</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">aggregate</span>(Y, <span class="fu">list</span>(<span class="at">group =</span> group), mean)[, <span class="sc">-</span><span class="dv">1</span>], <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -593,36 +594,50 @@ Var(\bar Y_{i\cdot}) = \frac{\sigma_Y^2}{t}\{1 + (t - 1)\rho\}, \qquad Var(Y_{ij
 <li>반복측정 분석은 두 종류의 비교를 서로 다른 오차로 검정함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_naive <span class="ot">&lt;-</span> <span class="fu">lm</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">data =</span> long)                   <span class="co"># 독립을 잘못 가정</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_rm    <span class="ot">&lt;-</span> <span class="fu">aov</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> week_f), <span class="at">data =</span> long)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_naive)<span class="sc">$</span>coefficients[<span class="fu">c</span>(<span class="st">"groupTreatment"</span>, <span class="st">"week_f12"</span>), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_naive <span class="ot">&lt;-</span> <span class="fu">fit_anova</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, long)                   <span class="co"># 독립을 잘못 가정</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_rm    <span class="ot">&lt;-</span> <span class="fu">fit_rm_anova</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, long, <span class="at">id =</span> <span class="st">"id"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fit_naive<span class="sc">$</span>tables<span class="sc">$</span>ANOVA</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                Estimate Std. Error
-groupTreatment  3.063284   2.425956
-week_f12       -1.811258   2.425956</code></pre>
+<pre><code>ANOVA (Type III)
+Source              SS  df       MS      F p_value
+group         2397.080   1 2397.080 13.577  &lt;0.001
+week_f        5130.325   3 1710.108  9.686  &lt;0.001
+group:week_f  3808.439   3 1269.480  7.190  &lt;0.001
+Residual     83335.294 472  176.558</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_rm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_rm</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-Error: id
-           Df Sum Sq Mean Sq F value Pr(&gt;F)  
-group       1   2397    2397   4.022 0.0472 *
-Residuals 118  70326     596                 
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+<pre><code>Repeated measures ANOVA: sbp
+----------------------------
+Means
+group     week_f  N    Mean     SD   Lower   Upper
+Control   0      60 150.650 12.821 147.338 153.962
+Control   4      60 150.288 13.547 146.788 153.788
+Control   8      60 150.991 12.971 147.641 154.342
+Control   12     60 148.838 15.491 144.837 152.840
+Treatment 0      60 153.713 11.877 150.645 156.781
+Treatment 4      60 149.095 11.622 146.092 152.097
+Treatment 8      60 141.846 13.143 138.451 145.242
+Treatment 12     60 138.236 14.404 134.515 141.957
 
-Error: id:week_f
-              Df Sum Sq Mean Sq F value Pr(&gt;F)    
-week_f         3   5130  1710.1   46.54 &lt;2e-16 ***
-group:week_f   3   3808  1269.5   34.55 &lt;2e-16 ***
-Residuals    354  13009    36.7                   
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+ANOVA
+Source             SS df1  SS_error df2      F p_value   p_GG   p_HF
+group        2397.080   1 70326.453 118  4.022   0.047
+week_f       5130.325   3 13008.841 354 46.536  &lt;0.001 &lt;0.001 &lt;0.001
+group:week_f 3808.439   3 13008.841 354 34.545  &lt;0.001 &lt;0.001 &lt;0.001
+
+Sphericity
+Mauchly_W Chi_squared df p_value GG_epsilon HF_epsilon
+    0.610      57.768  5  &lt;0.001      0.733      0.748
+
+Note: 120 participants with complete data.
+Note: Sphericity is rejected: use p_GG or p_HF.
+More tables in $tables: Effect size</code></pre>
 </div>
 </div>
 <ul>
-<li>독립을 가정한 <code>lm()</code>은 모든 효과를 같은 잔차 평균제곱(대상자 간 변동과 대상자 내 변동이 섞인 값)으로 검정함</li>
-<li>반복측정 분산분석은 군 효과를 <strong>대상자 오차층(<code>Error: id</code>)</strong>에서, 시간과 상호작용을 <strong>대상자 내 오차층(<code>Error: id:week_f</code>)</strong>에서 검정함
+<li>독립을 가정한 <code>fit_anova()</code>는 모든 효과를 같은 잔차 평균제곱(대상자 간 변동과 대상자 내 변동이 섞인 값)으로 검정함</li>
+<li>반복측정 분산분석은 군 효과를 <strong>대상자 간 오차</strong>(<code>group</code> 행의 <code>SS_error</code>, 자유도 118)로, 시간과 상호작용을 <strong>대상자 내 오차</strong>(<code>week_f</code>와 <code>group:week_f</code> 행의 <code>SS_error</code>, 자유도 354)로 검정함
 <ul>
 <li>대상자 간 오차 평균제곱 596은 대상자 내 오차 평균제곱 36.7의 약 16배임</li>
 </ul></li>
@@ -645,14 +660,8 @@ Figure&nbsp;15.1: 왼쪽: 무작위로 고른 대상자의 개인별 궤적. 오
 </figure>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>mean_tab <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(sbp <span class="sc">~</span> group <span class="sc">+</span> week, <span class="at">data =</span> long, <span class="at">FUN =</span> mean)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="cn">NA</span>, <span class="at">xlim =</span> <span class="fu">range</span>(time_points), <span class="at">ylim =</span> <span class="fu">range</span>(mean_tab<span class="sc">$</span>sbp) <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>),</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Week"</span>, <span class="at">ylab =</span> <span class="st">"Mean SBP"</span>, <span class="at">main =</span> <span class="st">"Profile plot"</span>)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) {</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  tmp <span class="ot">&lt;-</span> mean_tab[mean_tab<span class="sc">$</span>group <span class="sc">==</span> <span class="fu">levels</span>(group)[k], ]</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lines</span>(tmp<span class="sc">$</span>week, tmp<span class="sc">$</span>sbp, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> k)</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomleft"</span>, <span class="at">legend =</span> <span class="fu">levels</span>(group), <span class="at">col =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">pch =</span> <span class="dv">19</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_profile</span>(long, <span class="at">time =</span> <span class="st">"week"</span>, <span class="at">outcome =</span> <span class="st">"sbp"</span>, <span class="at">group =</span> <span class="st">"group"</span>, <span class="at">id =</span> <span class="st">"id"</span>,</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">xlab =</span> <span class="st">"Week"</span>, <span class="at">ylab =</span> <span class="st">"Mean SBP"</span>, <span class="at">title =</span> <span class="st">"Profile plot"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -793,31 +802,23 @@ Var(Y_{ij}) = \sigma_s^2 + \sigma^2, \qquad Cov(Y_{ij}, Y_{ik}) = \sigma_s^2 \;\
 33228.8342  8777.3773  5494.9332    94.2441     0.0000 </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>treat_long <span class="ot">&lt;-</span> long[long<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"Treatment"</span>, ]</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(sbp <span class="sc">~</span> week_f <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> week_f), <span class="at">data =</span> treat_long))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_rm_anova</span>(sbp <span class="sc">~</span> week_f, treat_long, <span class="at">id =</span> <span class="st">"id"</span>)<span class="sc">$</span>tables<span class="sc">$</span>ANOVA</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-Error: id
-          Df Sum Sq Mean Sq F value Pr(&gt;F)
-Residuals 59  33229   563.2               
-
-Error: id:week_f
-           Df Sum Sq Mean Sq F value Pr(&gt;F)    
-week_f      3   8777    2926   94.24 &lt;2e-16 ***
-Residuals 177   5495      31                   
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+<pre><code>ANOVA
+Source       SS df1 SS_error df2      F p_value   p_GG   p_HF
+week_f 8777.377   3 5494.933 177 94.244  &lt;0.001 &lt;0.001 &lt;0.001</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(sbp <span class="sc">~</span> week_f, <span class="at">data =</span> treat_long))          <span class="co"># 독립 집단으로 잘못 분석</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_anova</span>(sbp <span class="sc">~</span> week_f, treat_long)<span class="sc">$</span>tables<span class="sc">$</span>ANOVA       <span class="co"># 독립 집단으로 잘못 분석</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
-week_f        3   8777  2925.8   17.83 1.82e-10 ***
-Residuals   236  38724   164.1                     
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+<pre><code>ANOVA
+Source          SS  df       MS      F p_value
+week_f    8777.377   3 2925.792 17.831  &lt;0.001
+Residual 38723.767 236  164.084
+Total    47501.145 239</code></pre>
 </div>
 </div>
 <ul>
-<li>직접 계산한 제곱합과 <span class="math inline">\(F\)</span>가 <code>aov()</code>와 같음</li>
+<li>직접 계산한 제곱합과 <span class="math inline">\(F\)</span>가 <code>fit_rm_anova()</code>와 같음</li>
 <li>시점을 독립 집단으로 잘못 분석하면 대상자 간 변동이 오차에 섞여 시간 효과의 <span class="math inline">\(F\)</span> 값이 훨씬 작아짐</li>
 </ul>
 </section>
@@ -892,11 +893,12 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <li>대상자 내 층은 각 대상자의 평균을 뺀 편차 <span class="math inline">\(Y_{ij} - \bar Y_{i\cdot}\)</span>의 분석이며, 대상자 효과가 소거됨</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>subj_mean <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(Y)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">F_group_aov =</span> <span class="fu">summary</span>(fit_rm)[[<span class="st">"Error: id"</span>]][[<span class="dv">1</span>]]<span class="sc">$</span><span class="st">`</span><span class="at">F value</span><span class="st">`</span>[<span class="dv">1</span>],</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">t2_subject_mean =</span> <span class="fu">unname</span>(<span class="fu">t.test</span>(subj_mean <span class="sc">~</span> group, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>statistic<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>F_of <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, source) <span class="fu">with</span>(fit<span class="sc">$</span>tables<span class="sc">$</span>ANOVA, F[Source <span class="sc">==</span> source])</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>t2_of <span class="ot">&lt;-</span> <span class="cf">function</span>(y, g) <span class="fu">test_t</span>(y <span class="sc">~</span> g, <span class="fu">data.frame</span>(y, g))<span class="sc">$</span>tables<span class="sc">$</span>Test<span class="sc">$</span>t[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span>       <span class="co"># 둘째 행이 등분산 t-test</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">F_group =</span> <span class="fu">F_of</span>(fit_rm, <span class="st">"group"</span>), <span class="at">t2_subject_mean =</span> <span class="fu">t2_of</span>(<span class="fu">rowMeans</span>(Y), group))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    F_group_aov t2_subject_mean 
+<pre><code>        F_group t2_subject_mean 
        4.022035        4.022035 </code></pre>
 </div>
 </div>
@@ -997,16 +999,15 @@ Figure&nbsp;15.2: 세 효과의 전형적 모양. 시간 효과만 있으면 두
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>two <span class="ot">&lt;-</span> long[long<span class="sc">$</span>week <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">12</span>), ]; two<span class="sc">$</span>week_f <span class="ot">&lt;-</span> <span class="fu">droplevels</span>(two<span class="sc">$</span>week_f)</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>s2 <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">aov</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> week_f), <span class="at">data =</span> two))</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>F_int <span class="ot">&lt;-</span> s2[[<span class="st">"Error: id:week_f"</span>]][[<span class="dv">1</span>]][<span class="st">"group:week_f"</span>, <span class="st">"F value"</span>]</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>d12 <span class="ot">&lt;-</span> wide<span class="sc">$</span>week12 <span class="sc">-</span> wide<span class="sc">$</span>week0</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">F_interaction =</span> F_int, <span class="at">t2_change =</span> <span class="fu">unname</span>(<span class="fu">t.test</span>(d12 <span class="sc">~</span> group, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>statistic<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>fit_two <span class="ot">&lt;-</span> <span class="fu">fit_rm_anova</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, two, <span class="at">id =</span> <span class="st">"id"</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">F_interaction =</span> <span class="fu">F_of</span>(fit_two, <span class="st">"group:week_f"</span>), <span class="at">t2_change =</span> <span class="fu">t2_of</span>(wide<span class="sc">$</span>week12 <span class="sc">-</span> wide<span class="sc">$</span>week0, group))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>F_interaction     t2_change 
      41.81526      41.81526 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">F_time_treat =</span> <span class="fu">summary</span>(<span class="fu">aov</span>(sbp <span class="sc">~</span> week_f <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> week_f), <span class="at">data =</span> two[two<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"Treatment"</span>, ]))[[<span class="dv">2</span>]][[<span class="dv">1</span>]]<span class="sc">$</span><span class="st">`</span><span class="at">F value</span><span class="st">`</span>[<span class="dv">1</span>],</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">t2_paired =</span> <span class="fu">unname</span>(<span class="fu">t.test</span>(wide<span class="sc">$</span>week12[group <span class="sc">==</span> <span class="st">"Treatment"</span>], wide<span class="sc">$</span>week0[group <span class="sc">==</span> <span class="st">"Treatment"</span>], <span class="at">paired =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>statistic<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fit_two_trt <span class="ot">&lt;-</span> <span class="fu">fit_rm_anova</span>(sbp <span class="sc">~</span> week_f, two[two<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"Treatment"</span>, ], <span class="at">id =</span> <span class="st">"id"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>paired_trt  <span class="ot">&lt;-</span> <span class="fu">test_t</span>(<span class="at">data =</span> wide[wide<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"Treatment"</span>, ], <span class="at">paired =</span> <span class="fu">c</span>(<span class="st">"week12"</span>, <span class="st">"week0"</span>))</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">F_time_treat =</span> <span class="fu">F_of</span>(fit_two_trt, <span class="st">"week_f"</span>), <span class="at">t2_paired =</span> paired_trt<span class="sc">$</span>tables<span class="sc">$</span>Test<span class="sc">$</span>t<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>F_time_treat    t2_paired 
     140.5992     140.5992 </code></pre>
@@ -1151,53 +1152,36 @@ Figure&nbsp;15.4: AR(1) 상관에서 시간 효과가 없을 때(<span class="ma
 <section id="r에서-구형성-검정과-보정" class="level3" data-number="15.3.3">
 <h3 data-number="15.3.3" class="anchored" data-anchor-id="r에서-구형성-검정과-보정"><span class="header-section-number">15.3.3</span> R에서 구형성 검정과 보정</h3>
 <ul>
-<li>기본 R의 다변량 선형모형(<code>lm()</code>에 행렬 결과변수)으로 Mauchly 검정과 GG·HF 보정을 할 수 있음
-<ul>
-<li><code>X = ~1</code>: “시간에 대해 상수인 부분을 뺀 대비”, 즉 대상자 내 효과를 검정한다는 뜻</li>
-<li>출력의 <code>(Intercept)</code> 행이 시간 효과, <code>group</code> 행이 군 × 시간 상호작용임</li>
-</ul></li>
+<li><code>fit_rm_anova()</code>의 <code>Sphericity</code> 표에 Mauchly 검정과 <span class="math inline">\(\hat\epsilon\)</span>이, <code>ANOVA</code> 표의 <code>p_GG</code>와 <code>p_HF</code>에 보정한 p-value가 있음</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_mlm <span class="ot">&lt;-</span> <span class="fu">lm</span>(Y <span class="sc">~</span> group)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mauchly.test</span>(fit_mlm, <span class="at">X =</span> <span class="sc">~</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_rm<span class="sc">$</span>tables[<span class="fu">c</span>(<span class="st">"Sphericity"</span>, <span class="st">"ANOVA"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    Mauchly's test of sphericity
-    Contrasts orthogonal to
-    ~1
+<pre><code>$Sphericity
+Sphericity
+Mauchly_W Chi_squared df p_value GG_epsilon HF_epsilon
+    0.610      57.768  5  &lt;0.001      0.733      0.748
 
-
-data:  SSD matrix from lm(formula = Y ~ group)
-W = 0.60962, p-value = 3.524e-11</code></pre>
+$ANOVA
+ANOVA
+Source             SS df1  SS_error df2      F p_value   p_GG   p_HF
+group        2397.080   1 70326.453 118  4.022   0.047
+week_f       5130.325   3 13008.841 354 46.536  &lt;0.001 &lt;0.001 &lt;0.001
+group:week_f 3808.439   3 13008.841 354 34.545  &lt;0.001 &lt;0.001 &lt;0.001</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_mlm, <span class="at">X =</span> <span class="sc">~</span> <span class="dv">1</span>, <span class="at">test =</span> <span class="st">"Spherical"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Variance Table
-
-
-Contrasts orthogonal to
-~1
-
-Greenhouse-Geisser epsilon: 0.7334
-Huynh-Feldt epsilon:        0.7479
-
-             Df      F num Df den Df     Pr(&gt;F)     G-G Pr     H-F Pr
-(Intercept)   1 46.536      3    354 0.0000e+00 3.0000e-19 1.3000e-19
-group         1 34.545      3    354 1.3196e-19 4.9431e-15 2.7842e-15
-Residuals   118                                                      </code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(<span class="fu">residuals</span>(fit_mlm)) <span class="sc">/</span> <span class="fu">df.residual</span>(fit_mlm)    <span class="co"># 군내 합동 공분산</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">contr.poly</span>(<span class="dv">4</span>))                                         <span class="co"># 정규직교 다항 대비 (3 x 4)</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> C <span class="sc">%*%</span> S <span class="sc">%*%</span> <span class="fu">t</span>(C)</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>eps_gg <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">diag</span>(M))<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">3</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">diag</span>(M <span class="sc">%*%</span> M)))</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">eps_GG =</span> eps_gg, <span class="at">eigen_values =</span> <span class="fu">eigen</span>(M)<span class="sc">$</span>values), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fit_mlm <span class="ot">&lt;-</span> <span class="fu">lm</span>(Y <span class="sc">~</span> group)                                      <span class="co"># 결과변수가 행렬인 다변량 선형모형</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(<span class="fu">residuals</span>(fit_mlm)) <span class="sc">/</span> <span class="fu">df.residual</span>(fit_mlm)    <span class="co"># 군내 합동 공분산</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">contr.poly</span>(<span class="dv">4</span>))                                         <span class="co"># 정규직교 다항 대비 (3 x 4)</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> C <span class="sc">%*%</span> S <span class="sc">%*%</span> <span class="fu">t</span>(C)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>eps_gg <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">diag</span>(M))<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">3</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">diag</span>(M <span class="sc">%*%</span> M)))</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">eps_GG =</span> eps_gg, <span class="at">eigen_values =</span> <span class="fu">eigen</span>(M)<span class="sc">$</span>values), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       eps_GG eigen_values1 eigen_values2 eigen_values3 
         0.733        68.082        21.335        20.828 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>F_int <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit_rm)[[<span class="st">"Error: id:week_f"</span>]][[<span class="dv">1</span>]][<span class="st">"group:week_f"</span>, <span class="st">"F value"</span>]</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">p_uncorrected =</span> <span class="fu">pf</span>(F_int, <span class="dv">3</span>, <span class="dv">354</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">p_GG =</span> <span class="fu">pf</span>(F_int, <span class="dv">3</span> <span class="sc">*</span> eps_gg, <span class="dv">354</span> <span class="sc">*</span> eps_gg, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)), <span class="dv">22</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>F_int <span class="ot">&lt;-</span> <span class="fu">F_of</span>(fit_rm, <span class="st">"group:week_f"</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">p_uncorrected =</span> <span class="fu">pf</span>(F_int, <span class="dv">3</span>, <span class="dv">354</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">p_GG =</span> <span class="fu">pf</span>(F_int, <span class="dv">3</span> <span class="sc">*</span> eps_gg, <span class="dv">354</span> <span class="sc">*</span> eps_gg, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)), <span class="dv">22</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>p_uncorrected          p_GG 
  1.320000e-19  4.943107e-15 </code></pre>
@@ -1206,7 +1190,7 @@ Residuals   118                                                      </code></pr
 <ul>
 <li>Mauchly 검정 <span class="math inline">\(p &lt; 0.001\)</span>로 구형성이 위반되며 <span class="math inline">\(\hat\epsilon_{GG} = 0.73\)</span>
 <ul>
-<li>직접 계산한 <span class="math inline">\(\hat\epsilon_{GG}\)</span>가 <code>anova()</code>의 값과 같음</li>
+<li>직접 계산한 <span class="math inline">\(\hat\epsilon_{GG}\)</span>가 <code>Sphericity</code> 표의 <code>GG_epsilon</code>과 같음</li>
 <li><span class="math inline">\(\mathbf{C}\mathbf{S}\mathbf{C}^\top\)</span>의 고유값 하나(68)가 나머지(약 21)보다 훨씬 큼: 무작위 기울기 때문에 시간에 대한 선형 대비 방향의 분산이 커짐</li>
 </ul></li>
 <li>이 자료는 효과가 매우 커서 보정 후에도 결론이 같지만, 경계에 있는 결과는 보정 여부로 결론이 바뀔 수 있음</li>
@@ -1220,9 +1204,13 @@ Residuals   118                                                      </code></pr
 <li>단일집단 시간 효과는 Hotelling <span class="math inline">\(T^2\)</span> 검정 (8장 짝지은 t-test의 다변량 일반화)</li>
 <li>공분산 구조를 제약 없이 추정하므로 <span class="math inline">\(n\)</span>이 <span class="math inline">\(t\)</span>보다 충분히 커야 하며, 구형성이 성립할 때는 단변량 <span class="math inline">\(F\)</span>보다 검정력이 낮음</li>
 </ul></li>
+<li>기본 R의 다변량 선형모형으로 계산하며, <code>X = ~1</code>은 “시간에 대해 상수인 부분을 뺀 대비”, 즉 대상자 내 효과를 검정한다는 뜻임
+<ul>
+<li>출력의 <code>(Intercept)</code> 행이 시간 효과, <code>group</code> 행이 군 × 시간 상호작용임</li>
+</ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_mlm, <span class="at">X =</span> <span class="sc">~</span> <span class="dv">1</span>, <span class="at">test =</span> <span class="st">"Pillai"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_mlm, <span class="at">X =</span> <span class="sc">~</span> <span class="dv">1</span>, <span class="at">test =</span> <span class="st">"Pillai"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Analysis of Variance Table
 
@@ -1259,32 +1247,33 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>w_lin <span class="ot">&lt;-</span> (time_points <span class="sc">-</span> <span class="fu">mean</span>(time_points)) <span class="sc">/</span> <span class="fu">sum</span>((time_points <span class="sc">-</span> <span class="fu">mean</span>(time_points))<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>slope_i <span class="ot">&lt;-</span> <span class="fu">drop</span>(Y <span class="sc">%*%</span> w_lin)                       <span class="co"># 대상자별 OLS 기울기 (mmHg/주)</span></span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(slope_i, group, mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>w_lin <span class="ot">&lt;-</span> (time_points <span class="sc">-</span> <span class="fu">mean</span>(time_points)) <span class="sc">/</span> <span class="fu">sum</span>((time_points <span class="sc">-</span> <span class="fu">mean</span>(time_points))<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>slope_i <span class="ot">&lt;-</span> <span class="fu">drop</span>(Y <span class="sc">%*%</span> w_lin)                       <span class="co"># 대상자별 OLS 기울기 (mmHg/주)</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(slope_i, group, mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Control  Treatment 
 -0.1182608 -1.3419714 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(slope_i <span class="sc">~</span> group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_t</span>(slope_i <span class="sc">~</span> group, <span class="fu">data.frame</span>(slope_i, group))<span class="sc">$</span>tables[<span class="fu">c</span>(<span class="st">"Test"</span>, <span class="st">"Difference"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    Welch Two Sample t-test
+<pre><code>$Test
+Test
+Test                        t      df p_value
+Welch t test            7.338 109.514  &lt;0.001
+Student t test (pooled) 7.338 118.000  &lt;0.001
 
-data:  slope_i by group
-t = 7.3379, df = 109.51, p-value = 4.025e-11
-alternative hypothesis: true difference in means between group Control and group Treatment is not equal to 0
-95 percent confidence interval:
- 0.8932056 1.5542157
-sample estimates:
-  mean in group Control mean in group Treatment 
-             -0.1182608              -1.3419714 </code></pre>
+$Difference
+Difference
+Contrast            Method Estimate    SE Lower Upper Null
+Control - Treatment Welch     1.224 0.167 0.893 1.554    0
+Control - Treatment Pooled    1.224 0.167 0.893 1.554    0</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>post_mean <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(Y[, <span class="fu">c</span>(<span class="st">"week4"</span>, <span class="st">"week8"</span>, <span class="st">"week12"</span>)])</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(post_mean <span class="sc">~</span> group <span class="sc">+</span> wide<span class="sc">$</span>week0))<span class="sc">$</span>coefficients[<span class="st">"groupTreatment"</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>wide<span class="sc">$</span>post_mean <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(Y[, <span class="fu">c</span>(<span class="st">"week4"</span>, <span class="st">"week8"</span>, <span class="st">"week12"</span>)])</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(<span class="fu">fit_lm</span>(post_mean <span class="sc">~</span> group <span class="sc">+</span> week0, wide)<span class="sc">$</span>tables<span class="sc">$</span>Coefficients, Term <span class="sc">==</span> <span class="st">"groupTreatment"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>     Estimate    Std. Error       t value      Pr(&gt;|t|) 
--9.476984e+00  1.472397e+00 -6.436435e+00  2.800121e-09 </code></pre>
+<pre><code>Coefficients
+Term           Estimate    SE   Lower  Upper      t p_value
+groupTreatment   -9.477 1.472 -12.393 -6.561 -6.436  &lt;0.001</code></pre>
 </div>
 </div>
 <ul>
@@ -1306,13 +1295,13 @@ sample estimates:
 <li>각 시점의 비교는 단순 t-test보다 <strong>기저값을 조정한 ANCOVA</strong>가 효율적임 (14장)</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"week4"</span>, <span class="st">"week8"</span>, <span class="st">"week12"</span>), <span class="cf">function</span>(v) {</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  tt_ <span class="ot">&lt;-</span> <span class="fu">t.test</span>(wide[[v]] <span class="sc">~</span> group)</span>
-<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  an  <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(wide[[v]] <span class="sc">~</span> group <span class="sc">+</span> wide<span class="sc">$</span>week0))<span class="sc">$</span>coefficients[<span class="st">"groupTreatment"</span>, ]</span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">diff_t =</span> <span class="fu">unname</span>(<span class="fu">diff</span>(tt_<span class="sc">$</span>estimate)), <span class="at">p_t =</span> tt_<span class="sc">$</span>p.value, <span class="at">diff_ancova =</span> <span class="fu">unname</span>(an[<span class="dv">1</span>]), <span class="at">p_ancova =</span> <span class="fu">unname</span>(an[<span class="dv">4</span>]))</span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">cbind</span>(res, <span class="at">p_ancova_holm =</span> <span class="fu">p.adjust</span>(res[, <span class="st">"p_ancova"</span>], <span class="at">method =</span> <span class="st">"holm"</span>))</span>
-<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(res, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"week4"</span>, <span class="st">"week8"</span>, <span class="st">"week12"</span>), <span class="cf">function</span>(v) {</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  tt_ <span class="ot">&lt;-</span> <span class="fu">test_t</span>(<span class="fu">reformulate</span>(<span class="st">"group"</span>, v), wide)<span class="sc">$</span>tables                         <span class="co"># 첫 행이 Welch</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  an  <span class="ot">&lt;-</span> <span class="fu">fit_lm</span>(<span class="fu">reformulate</span>(<span class="fu">c</span>(<span class="st">"group"</span>, <span class="st">"week0"</span>), v), wide)<span class="sc">$</span>tables<span class="sc">$</span>Coefficients[<span class="dv">2</span>, ]</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">diff_t =</span> <span class="sc">-</span>tt_<span class="sc">$</span>Difference<span class="sc">$</span>Estimate[<span class="dv">1</span>], <span class="at">p_t =</span> tt_<span class="sc">$</span>Test<span class="sc">$</span>p_value[<span class="dv">1</span>], <span class="at">diff_ancova =</span> an<span class="sc">$</span>Estimate, <span class="at">p_ancova =</span> an<span class="sc">$</span>p_value)</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">cbind</span>(res, <span class="at">p_ancova_holm =</span> <span class="fu">p.adjust</span>(res[, <span class="st">"p_ancova"</span>], <span class="at">method =</span> <span class="st">"holm"</span>))</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(res, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       diff_t      p_t diff_ancova p_ancova p_ancova_holm
 week4   -1.19 0.605000       -3.74 6.71e-03      6.71e-03
@@ -1351,33 +1340,52 @@ week12 -10.60 0.000171      -13.00 6.98e-09      1.40e-08</code></pre>
 <li>반복측정 모형(<a href="#eq-bs15-model" class="quarto-xref">Equation&nbsp;<span>15.1</span></a>)의 <span class="math inline">\(s_i\)</span>를 무작위 절편으로 둔 혼합모형은 완전하고 균형 잡힌 자료에서 반복측정 분산분석과 같은 <span class="math inline">\(F\)</span> 검정을 줌</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nlme)</span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>fit_ri <span class="ot">&lt;-</span> <span class="fu">lme</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">random =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> id, <span class="at">data =</span> long)</span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_ri)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>fit_ri <span class="ot">&lt;-</span> <span class="fu">fit_lmm</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id), long)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>fit_ri</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>             numDF denDF   F-value p-value
-(Intercept)      1   354 17630.985  &lt;.0001
-group            1   118     4.022  0.0472
-week_f           3   354    46.536  &lt;.0001
-group:week_f     3   354    34.545  &lt;.0001</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">VarCorr</span>(fit_ri)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>id = pdLogChol(1) 
-            Variance  StdDev   
-(Intercept) 139.80969 11.824115
-Residual     36.74814  6.062024</code></pre>
+<pre><code>Linear mixed model: sbp
+-----------------------
+Coefficients
+Term                    Estimate    SE   Lower   Upper      t      df p_value
+(Intercept)              150.650 1.715 147.263 154.037 87.821 163.831  &lt;0.001
+groupTreatment             3.063 2.426  -1.727   7.853  1.263 163.831   0.208
+week_f4                   -0.362 1.107  -2.538   1.815 -0.327 354.006   0.744
+week_f8                    0.342 1.107  -1.835   2.518  0.309 354.006   0.758
+week_f12                  -1.811 1.107  -3.988   0.365 -1.637 354.006   0.103
+groupTreatment:week_f4    -4.257 1.565  -7.335  -1.179 -2.720 354.006   0.007
+groupTreatment:week_f8   -12.208 1.565 -15.287  -9.130 -7.800 354.006  &lt;0.001
+groupTreatment:week_f12  -13.666 1.565 -16.744 -10.587 -8.731 354.006  &lt;0.001
+
+Type III tests
+Term              F df1     df2 p_value
+group         4.022   1 118.006   0.047
+week_f       46.536   3 354.006  &lt;0.001
+group:week_f 34.545   3 354.006  &lt;0.001
+
+Random effects
+Group    Effect      Variance     SD Correlation
+id       (Intercept)  139.810 11.824
+Residual               36.748  6.062
+
+Fit
+  N Clusters    LogLik      AIC      BIC   ICC
+480      120 -1701.063 3422.126 3463.863 0.792
+
+Note: REML; Satterthwaite degrees of freedom.</code></pre>
 </div>
 </div>
 <ul>
-<li>군, 시간, 군 × 시간의 <span class="math inline">\(F\)</span> 값이 <code>aov()</code>의 결과와 같음</li>
-<li>추정된 분산 성분에서 급내상관 <span class="math inline">\(\hat\rho = \hat\sigma_s^2/(\hat\sigma_s^2 + \hat\sigma^2)\)</span>를 구할 수 있음</li>
+<li>군, 시간, 군 × 시간의 <span class="math inline">\(F\)</span> 값이 <code>fit_rm_anova()</code>의 결과와 같음</li>
+<li>추정된 분산 성분에서 급내상관 <span class="math inline">\(\hat\rho = \hat\sigma_s^2/(\hat\sigma_s^2 + \hat\sigma^2)\)</span>를 구하며, <code>Fit</code> 표의 <code>ICC</code>가 이 값임</li>
 </ul>
 </section>
 <section id="공분산-구조의-선택" class="level3" data-number="15.5.3">
 <h3 data-number="15.5.3" class="anchored" data-anchor-id="공분산-구조의-선택"><span class="header-section-number">15.5.3</span> 공분산 구조의 선택</h3>
 <ul>
-<li>같은 평균 구조(군 × 시점)에 여러 공분산 구조를 적합하고 AIC로 비교함</li>
+<li>같은 평균 구조(군 × 시점)에 여러 공분산 구조를 적합하고 AIC로 비교함
+<ul>
+<li>무작위효과 모형은 <code>fit_lmm()</code>으로, AR(1)과 비구조 공분산은 <code>nlme</code> 패키지의 <code>gls()</code>로 적합함</li>
+</ul></li>
 </ul>
 <table class="caption-top table">
 <colgroup>
@@ -1416,17 +1424,15 @@ Residual     36.74814  6.062024</code></pre>
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit_rs <span class="ot">&lt;-</span> <span class="fu">lme</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">random =</span> <span class="sc">~</span> week <span class="sc">|</span> id, <span class="at">data =</span> long)</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>fit_ar <span class="ot">&lt;-</span> <span class="fu">gls</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">data =</span> long, <span class="at">correlation =</span> <span class="fu">corAR1</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> id))</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>fit_un <span class="ot">&lt;-</span> <span class="fu">gls</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">data =</span> long,</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">correlation =</span> <span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="fu">as.integer</span>(week_f) <span class="sc">|</span> id), <span class="at">weights =</span> <span class="fu">varIdent</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> week_f))</span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(fit_ri, fit_rs, fit_ar, fit_un)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>fit_rs <span class="ot">&lt;-</span> <span class="fu">fit_lmm</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f <span class="sc">+</span> (week <span class="sc">|</span> id), long)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>fit_ar <span class="ot">&lt;-</span> nlme<span class="sc">::</span><span class="fu">gls</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">data =</span> long, <span class="at">correlation =</span> nlme<span class="sc">::</span><span class="fu">corAR1</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> id))</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>fit_un <span class="ot">&lt;-</span> nlme<span class="sc">::</span><span class="fu">gls</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">data =</span> long,</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">correlation =</span> nlme<span class="sc">::</span><span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="fu">as.integer</span>(week_f) <span class="sc">|</span> id),</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">weights =</span> nlme<span class="sc">::</span><span class="fu">varIdent</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> week_f))</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">list</span>(<span class="at">random_intercept =</span> fit_ri, <span class="at">random_slope =</span> fit_rs, <span class="at">AR1 =</span> fit_ar, <span class="at">unstructured =</span> fit_un), AIC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>       df      AIC
-fit_ri 10 3422.126
-fit_rs 12 3365.142
-fit_ar 10 3392.358
-fit_un 18 3372.028</code></pre>
+<pre><code>random_intercept     random_slope              AR1     unstructured 
+        3422.126         3365.142         3392.358         3372.028 </code></pre>
 </div>
 </div>
 <ul>
@@ -1447,16 +1453,18 @@ fit_un 18 3372.028</code></pre>
 <li>결측이 없으면 12주 군 차이는 12주 ANCOVA와 거의 같고, 결측이 있으면 다른 시점의 정보로 보완함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>post <span class="ot">&lt;-</span> long[long<span class="sc">$</span>week <span class="sc">&gt;</span> <span class="dv">0</span>, ]</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>post<span class="sc">$</span>week_f <span class="ot">&lt;-</span> <span class="fu">droplevels</span>(post<span class="sc">$</span>week_f)</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>post<span class="sc">$</span>base <span class="ot">&lt;-</span> <span class="fu">rep</span>(wide<span class="sc">$</span>week0, <span class="at">each =</span> <span class="dv">3</span>)</span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>fit_mmrm <span class="ot">&lt;-</span> <span class="fu">gls</span>(sbp <span class="sc">~</span> week_f <span class="sc">*</span> (group <span class="sc">+</span> base), <span class="at">data =</span> post,</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">correlation =</span> <span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="fu">as.integer</span>(week_f) <span class="sc">|</span> id), <span class="at">weights =</span> <span class="fu">varIdent</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> week_f))</span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(<span class="fu">coef</span>(fit_mmrm))), <span class="fu">names</span>(<span class="fu">coef</span>(fit_mmrm)))</span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>L[<span class="fu">c</span>(<span class="st">"groupTreatment"</span>, <span class="st">"week_f12:groupTreatment"</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">sum</span>(L <span class="sc">*</span> <span class="fu">coef</span>(fit_mmrm)); se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">drop</span>(<span class="fu">t</span>(L) <span class="sc">%*%</span> <span class="fu">vcov</span>(fit_mmrm) <span class="sc">%*%</span> L))</span>
-<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">MMRM_week12   =</span> <span class="fu">c</span>(<span class="at">est =</span> est, <span class="at">se =</span> se),</span>
-<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">ANCOVA_week12 =</span> <span class="fu">summary</span>(<span class="fu">lm</span>(week12 <span class="sc">~</span> group <span class="sc">+</span> week0, <span class="at">data =</span> wide))<span class="sc">$</span>coefficients[<span class="st">"groupTreatment"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>post <span class="ot">&lt;-</span> long[long<span class="sc">$</span>week <span class="sc">&gt;</span> <span class="dv">0</span>, ]</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>post<span class="sc">$</span>week_f <span class="ot">&lt;-</span> <span class="fu">droplevels</span>(post<span class="sc">$</span>week_f)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>post<span class="sc">$</span>base <span class="ot">&lt;-</span> <span class="fu">rep</span>(wide<span class="sc">$</span>week0, <span class="at">each =</span> <span class="dv">3</span>)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>fit_mmrm <span class="ot">&lt;-</span> nlme<span class="sc">::</span><span class="fu">gls</span>(sbp <span class="sc">~</span> week_f <span class="sc">*</span> (group <span class="sc">+</span> base), <span class="at">data =</span> post,</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">correlation =</span> nlme<span class="sc">::</span><span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="fu">as.integer</span>(week_f) <span class="sc">|</span> id),</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>                      <span class="at">weights =</span> nlme<span class="sc">::</span><span class="fu">varIdent</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> week_f))</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(<span class="fu">coef</span>(fit_mmrm))), <span class="fu">names</span>(<span class="fu">coef</span>(fit_mmrm)))</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>L[<span class="fu">c</span>(<span class="st">"groupTreatment"</span>, <span class="st">"week_f12:groupTreatment"</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">sum</span>(L <span class="sc">*</span> <span class="fu">coef</span>(fit_mmrm)); se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">drop</span>(<span class="fu">t</span>(L) <span class="sc">%*%</span> <span class="fu">vcov</span>(fit_mmrm) <span class="sc">%*%</span> L))</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>fit_w12 <span class="ot">&lt;-</span> <span class="fu">fit_lm</span>(week12 <span class="sc">~</span> group <span class="sc">+</span> week0, wide)</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">MMRM_week12   =</span> <span class="fu">c</span>(<span class="at">est =</span> est, <span class="at">se =</span> se),</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">ANCOVA_week12 =</span> <span class="fu">c</span>(<span class="fu">coef</span>(fit_w12)[[<span class="st">"groupTreatment"</span>]], <span class="fu">sqrt</span>(<span class="fu">vcov</span>(fit_w12)[<span class="st">"groupTreatment"</span>, <span class="st">"groupTreatment"</span>]))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                  est    se
 MMRM_week12   -13.034 2.086
@@ -1480,29 +1488,38 @@ ANCOVA_week12 -13.034 2.086</code></pre>
 <li>예: 4주에 혈압이 잘 떨어지지 않은 환자가 8주 이후 탈락하는 경우 (MAR)</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1112</span>)</span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>drop <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">0.5</span> <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> (wide<span class="sc">$</span>week4 <span class="sc">-</span> wide<span class="sc">$</span>week0))) <span class="sc">==</span> <span class="dv">1</span></span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(group, <span class="at">dropout =</span> drop)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1112</span>)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>drop <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">0.5</span> <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> (wide<span class="sc">$</span>week4 <span class="sc">-</span> wide<span class="sc">$</span>week0))) <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(group, <span class="at">dropout =</span> drop)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>           dropout
 group       FALSE TRUE
   Control      39   21
   Treatment    44   16</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>long_miss <span class="ot">&lt;-</span> long</span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>long_miss<span class="sc">$</span>sbp[long_miss<span class="sc">$</span>id <span class="sc">%in%</span> wide<span class="sc">$</span>id[drop] <span class="sc">&amp;</span> long_miss<span class="sc">$</span>week <span class="sc">&gt;=</span> <span class="dv">8</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
-<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> long_miss[<span class="sc">!</span><span class="fu">is.na</span>(long_miss<span class="sc">$</span>sbp), ]</span>
-<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>cc <span class="ot">&lt;-</span> long_miss[<span class="sc">!</span>(long_miss<span class="sc">$</span>id <span class="sc">%in%</span> wide<span class="sc">$</span>id[drop]), ]</span>
-<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>fit_cc <span class="ot">&lt;-</span> <span class="fu">aov</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> week_f), <span class="at">data =</span> cc)       <span class="co"># 완전 사례만 사용</span></span>
-<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">n_complete_case =</span> <span class="fu">nlevels</span>(<span class="fu">droplevels</span>(cc<span class="sc">$</span>id)), <span class="at">n_used_mixed =</span> <span class="fu">nlevels</span>(<span class="fu">droplevels</span>(obs<span class="sc">$</span>id)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>long_miss <span class="ot">&lt;-</span> long</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>long_miss<span class="sc">$</span>sbp[long_miss<span class="sc">$</span>id <span class="sc">%in%</span> wide<span class="sc">$</span>id[drop] <span class="sc">&amp;</span> long_miss<span class="sc">$</span>week <span class="sc">&gt;=</span> <span class="dv">8</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> long_miss[<span class="sc">!</span><span class="fu">is.na</span>(long_miss<span class="sc">$</span>sbp), ]</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>cc <span class="ot">&lt;-</span> <span class="fu">droplevels</span>(long_miss[<span class="sc">!</span>(long_miss<span class="sc">$</span>id <span class="sc">%in%</span> wide<span class="sc">$</span>id[drop]), ])</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>fit_cc <span class="ot">&lt;-</span> <span class="fu">fit_rm_anova</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, cc, <span class="at">id =</span> <span class="st">"id"</span>)               <span class="co"># 완전 사례만 사용</span></span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>fit_cc<span class="sc">$</span>tables<span class="sc">$</span>ANOVA</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ANOVA
+Source             SS df1  SS_error df2      F p_value   p_GG   p_HF
+group        1512.832   1 52526.975  81  2.333   0.131
+week_f       6199.923   3  7162.973 243 70.110  &lt;0.001 &lt;0.001 &lt;0.001
+group:week_f 2534.938   3  7162.973 243 28.665  &lt;0.001 &lt;0.001 &lt;0.001</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">n_complete_case =</span> <span class="fu">nlevels</span>(<span class="fu">droplevels</span>(cc<span class="sc">$</span>id)), <span class="at">n_used_mixed =</span> <span class="fu">nlevels</span>(<span class="fu">droplevels</span>(obs<span class="sc">$</span>id)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>n_complete_case    n_used_mixed 
              83             120 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>fit_un_miss <span class="ot">&lt;-</span> <span class="fu">gls</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">data =</span> obs,</span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">correlation =</span> <span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="fu">as.integer</span>(week_f) <span class="sc">|</span> id), <span class="at">weights =</span> <span class="fu">varIdent</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> week_f))</span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_un_miss)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>fit_un_miss <span class="ot">&lt;-</span> nlme<span class="sc">::</span><span class="fu">gls</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">data =</span> obs,</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">correlation =</span> nlme<span class="sc">::</span><span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="fu">as.integer</span>(week_f) <span class="sc">|</span> id),</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">weights =</span> nlme<span class="sc">::</span><span class="fu">varIdent</span>(<span class="at">form =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> week_f))</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_un_miss)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Denom. DF: 398 
              numDF   F-value p-value
@@ -1530,23 +1547,23 @@ Figure&nbsp;15.5: 4주의 혈압 변화에 따라 8주 이후 탈락한 자료(M
 <li>한 번의 자료로는 우연 변동과 편향을 구분할 수 없으므로 같은 상황을 200번 반복함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>sim_drop <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  b0s <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">10</span>); b1s <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.8</span>)</span>
-<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  Ys <span class="ot">&lt;-</span> <span class="fu">sapply</span>(time_points, <span class="cf">function</span>(tt)</span>
-<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">150</span> <span class="sc">-</span> <span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="fl">0.3</span>, <span class="fl">1.3</span>) <span class="sc">*</span> tt <span class="sc">+</span> b0s <span class="sc">+</span> b1s <span class="sc">*</span> tt <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">5</span>))</span>
-<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>  dr <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">0.5</span> <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> (Ys[, <span class="dv">2</span>] <span class="sc">-</span> Ys[, <span class="dv">1</span>]))) <span class="sc">==</span> <span class="dv">1</span></span>
-<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  ls <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="dv">4</span>), <span class="at">group =</span> <span class="fu">rep</span>(group, <span class="dv">4</span>), <span class="at">week_f =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(time_points, <span class="at">each =</span> n)), <span class="at">sbp =</span> <span class="fu">c</span>(Ys))</span>
-<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  ob <span class="ot">&lt;-</span> ls[<span class="sc">!</span>(ls<span class="sc">$</span>id <span class="sc">%in%</span> <span class="fu">which</span>(dr) <span class="sc">&amp;</span> ls<span class="sc">$</span>week_f <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"8"</span>, <span class="st">"12"</span>)), ]</span>
-<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>  f  <span class="ot">&lt;-</span> <span class="fu">lme</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">random =</span> <span class="sc">~</span> <span class="fu">as.numeric</span>(<span class="fu">as.character</span>(week_f)) <span class="sc">|</span> id, <span class="at">data =</span> ob,</span>
-<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">control =</span> <span class="fu">lmeControl</span>(<span class="at">opt =</span> <span class="st">"optim"</span>))</span>
-<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>  keep <span class="ot">&lt;-</span> <span class="sc">!</span>dr</span>
-<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">full =</span> <span class="fu">mean</span>(Ys[group <span class="sc">==</span> <span class="st">"Treatment"</span>, <span class="dv">4</span>]) <span class="sc">-</span> <span class="fu">mean</span>(Ys[group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="dv">4</span>]),</span>
-<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">complete_case =</span> <span class="fu">mean</span>(Ys[keep <span class="sc">&amp;</span> group <span class="sc">==</span> <span class="st">"Treatment"</span>, <span class="dv">4</span>]) <span class="sc">-</span> <span class="fu">mean</span>(Ys[keep <span class="sc">&amp;</span> group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="dv">4</span>]),</span>
-<span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">mixed =</span> <span class="fu">unname</span>(<span class="fu">fixef</span>(f)[<span class="st">"groupTreatment"</span>] <span class="sc">+</span> <span class="fu">fixef</span>(f)[<span class="st">"groupTreatment:week_f12"</span>]))</span>
-<span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb58-15"><a href="#cb58-15" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">15</span>)</span>
-<span id="cb58-16"><a href="#cb58-16" aria-hidden="true" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">200</span>, <span class="fu">sim_drop</span>()))</span>
-<span id="cb58-17"><a href="#cb58-17" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">mean =</span> <span class="fu">colMeans</span>(sim), <span class="at">sd =</span> <span class="fu">apply</span>(sim, <span class="dv">2</span>, sd)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>sim_drop <span class="ot">&lt;-</span> <span class="cf">function</span>() {                         <span class="co"># 많이 반복하는 모의실험에는 계산이 빠른 nlme 패키지의 lme()를 씀</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  b0s <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">10</span>); b1s <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.8</span>)</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  Ys <span class="ot">&lt;-</span> <span class="fu">sapply</span>(time_points, <span class="cf">function</span>(tt)</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">150</span> <span class="sc">-</span> <span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="fl">0.3</span>, <span class="fl">1.3</span>) <span class="sc">*</span> tt <span class="sc">+</span> b0s <span class="sc">+</span> b1s <span class="sc">*</span> tt <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">5</span>))</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  dr <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">0.5</span> <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> (Ys[, <span class="dv">2</span>] <span class="sc">-</span> Ys[, <span class="dv">1</span>]))) <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  ls <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="dv">4</span>), <span class="at">group =</span> <span class="fu">rep</span>(group, <span class="dv">4</span>), <span class="at">week_f =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(time_points, <span class="at">each =</span> n)), <span class="at">sbp =</span> <span class="fu">c</span>(Ys))</span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>  ob <span class="ot">&lt;-</span> ls[<span class="sc">!</span>(ls<span class="sc">$</span>id <span class="sc">%in%</span> <span class="fu">which</span>(dr) <span class="sc">&amp;</span> ls<span class="sc">$</span>week_f <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"8"</span>, <span class="st">"12"</span>)), ]</span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>  f  <span class="ot">&lt;-</span> nlme<span class="sc">::</span><span class="fu">lme</span>(sbp <span class="sc">~</span> group <span class="sc">*</span> week_f, <span class="at">random =</span> <span class="sc">~</span> <span class="fu">as.numeric</span>(<span class="fu">as.character</span>(week_f)) <span class="sc">|</span> id, <span class="at">data =</span> ob,</span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>                  <span class="at">control =</span> nlme<span class="sc">::</span><span class="fu">lmeControl</span>(<span class="at">opt =</span> <span class="st">"optim"</span>))</span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>  keep <span class="ot">&lt;-</span> <span class="sc">!</span>dr</span>
+<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">full =</span> <span class="fu">mean</span>(Ys[group <span class="sc">==</span> <span class="st">"Treatment"</span>, <span class="dv">4</span>]) <span class="sc">-</span> <span class="fu">mean</span>(Ys[group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="dv">4</span>]),</span>
+<span id="cb56-12"><a href="#cb56-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">complete_case =</span> <span class="fu">mean</span>(Ys[keep <span class="sc">&amp;</span> group <span class="sc">==</span> <span class="st">"Treatment"</span>, <span class="dv">4</span>]) <span class="sc">-</span> <span class="fu">mean</span>(Ys[keep <span class="sc">&amp;</span> group <span class="sc">==</span> <span class="st">"Control"</span>, <span class="dv">4</span>]),</span>
+<span id="cb56-13"><a href="#cb56-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">mixed =</span> <span class="fu">unname</span>(nlme<span class="sc">::</span><span class="fu">fixef</span>(f)[<span class="st">"groupTreatment"</span>] <span class="sc">+</span> nlme<span class="sc">::</span><span class="fu">fixef</span>(f)[<span class="st">"groupTreatment:week_f12"</span>]))</span>
+<span id="cb56-14"><a href="#cb56-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb56-15"><a href="#cb56-15" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">15</span>)</span>
+<span id="cb56-16"><a href="#cb56-16" aria-hidden="true" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">200</span>, <span class="fu">sim_drop</span>()))</span>
+<span id="cb56-17"><a href="#cb56-17" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">mean =</span> <span class="fu">colMeans</span>(sim), <span class="at">sd =</span> <span class="fu">apply</span>(sim, <span class="dv">2</span>, sd)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        full complete_case   mixed
 mean -11.830       -11.025 -11.761

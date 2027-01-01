@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>9&nbsp; 분산분석(ANOVA) – 바이오통계</title>
+<title>9&nbsp; 분산분석(ANOVA) – Biostatistics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -169,7 +169,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">바이오통계</a> 
+      <a href="./">Biostatistics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -502,19 +502,21 @@ Figure&nbsp;9.1: 모평균의 차이는 같아도 집단 내부 변동에 따라
 <li>모든 집단의 평균이 같은 자료(귀무가설이 참)를 반복 생성하여, 보정 없는 쌍별 t-test와 ANOVA 한 번의 기각률을 비교함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>sim_fwer <span class="ot">&lt;-</span> <span class="cf">function</span>(k, <span class="at">n_g =</span> <span class="dv">20</span>, <span class="at">reps =</span> <span class="dv">2000</span>) {</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">seq_len</span>(k), <span class="at">each =</span> n_g))</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, {</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    y <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k <span class="sc">*</span> n_g)                                   <span class="co"># H0 참</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    p_pair <span class="ot">&lt;-</span> <span class="fu">pairwise.t.test</span>(y, g, <span class="at">p.adjust.method =</span> <span class="st">"none"</span>)<span class="sc">$</span>p.value</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    p_F    <span class="ot">&lt;-</span> <span class="fu">anova</span>(<span class="fu">lm</span>(y <span class="sc">~</span> g))[[<span class="st">"Pr(&gt;F)"</span>]][<span class="dv">1</span>]</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">pairwise_any =</span> <span class="fu">any</span>(p_pair <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">anova =</span> p_F <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowMeans</span>(res)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>fwer <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">k3 =</span> <span class="fu">sim_fwer</span>(<span class="dv">3</span>), <span class="at">k5 =</span> <span class="fu">sim_fwer</span>(<span class="dv">5</span>))</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(fwer, <span class="at">independent_formula =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.95</span><span class="sc">^</span><span class="fu">choose</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">5</span>), <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(omnibio)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)                                    <span class="co"># 많이 반복하는 모의실험에는 계산이 빠른 기본 함수를 씀</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>sim_fwer <span class="ot">&lt;-</span> <span class="cf">function</span>(k, <span class="at">n_g =</span> <span class="dv">20</span>, <span class="at">reps =</span> <span class="dv">2000</span>) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">seq_len</span>(k), <span class="at">each =</span> n_g))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    y <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k <span class="sc">*</span> n_g)                                   <span class="co"># H0 참</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    p_pair <span class="ot">&lt;-</span> <span class="fu">pairwise.t.test</span>(y, g, <span class="at">p.adjust.method =</span> <span class="st">"none"</span>)<span class="sc">$</span>p.value</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    p_F    <span class="ot">&lt;-</span> <span class="fu">anova</span>(<span class="fu">lm</span>(y <span class="sc">~</span> g))[[<span class="st">"Pr(&gt;F)"</span>]][<span class="dv">1</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">pairwise_any =</span> <span class="fu">any</span>(p_pair <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">anova =</span> p_F <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowMeans</span>(res)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>fwer <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">k3 =</span> <span class="fu">sim_fwer</span>(<span class="dv">3</span>), <span class="at">k5 =</span> <span class="fu">sim_fwer</span>(<span class="dv">5</span>))</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(fwer, <span class="at">independent_formula =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.95</span><span class="sc">^</span><span class="fu">choose</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">5</span>), <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   pairwise_any anova independent_formula
 k3       0.1225 0.048           0.1426250
@@ -568,24 +570,22 @@ k5       0.2805 0.043           0.4012631</code></pre>
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>group_summary <span class="ot">&lt;-</span> <span class="fu">do.call</span>(data.frame, <span class="fu">aggregate</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  reduction <span class="sc">~</span> group, <span class="at">data =</span> dat,</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUN =</span> <span class="cf">function</span>(x) <span class="fu">c</span>(<span class="at">n =</span> <span class="fu">length</span>(x), <span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x), <span class="at">median =</span> <span class="fu">median</span>(x), <span class="at">iqr =</span> <span class="fu">IQR</span>(x))</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>))</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>group_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_describe</span>(dat, <span class="st">"reduction"</span>, <span class="at">by =</span> <span class="st">"group"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    group reduction.n reduction.mean reduction.sd reduction.median
-1 Control          35       5.974052     6.063929         5.213848
-2   DrugA          35      10.326000     6.056357        11.702494
-3   DrugB          35      12.676002     6.033955        11.446526
-  reduction.iqr
-1      6.601817
-2      9.259742
-3      8.280725</code></pre>
+<pre><code>Descriptive statistics
+Variable  group    N Missing   Mean    SD    SE  Lower  Upper Median    Q1
+reduction Control 35       0  5.974 6.064 1.025  3.891  8.057  5.214 2.673
+reduction DrugA   35       0 10.326 6.056 1.024  8.246 12.406 11.702 6.090
+reduction DrugB   35       0 12.676 6.034 1.020 10.603 14.749 11.447 8.309
+
+Variable      Q3   IQR    Min    Max
+reduction  9.274 6.602 -5.530 22.117
+reduction 15.349 9.260 -4.704 20.301
+reduction 16.590 8.281  0.098 24.296
+Note: Lower and Upper: 95% confidence limits of the mean.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat, <span class="at">xlab =</span> <span class="st">"Treatment group"</span>,</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">"Blood pressure reduction (mmHg)"</span>, <span class="at">main =</span> <span class="st">"Blood pressure reduction by group"</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">1</span><span class="sc">:</span>k, <span class="fu">tapply</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group, mean), <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"red"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_grid</span>(<span class="fu">plot_bivariate</span>(dat, <span class="st">"group"</span>, <span class="st">"reduction"</span>, <span class="at">kind =</span> <span class="st">"box"</span>, <span class="at">ylab =</span> <span class="st">"Reduction (mmHg)"</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">plot_bivariate</span>(dat, <span class="st">"group"</span>, <span class="st">"reduction"</span>, <span class="at">kind =</span> <span class="st">"mean_ci"</span>, <span class="at">ylab =</span> <span class="st">"Reduction (mmHg)"</span>), <span class="at">ncol =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -773,7 +773,10 @@ s^2 = \frac{\sum_i\sum_j (Y_{ij} - \bar Y_{i\cdot})^2}{n-k} = \frac{\sum_i (n_i 
 </ul>
 <p><strong>R 실습: 세 가지 코딩</strong></p>
 <ul>
-<li>같은 자료에 세 가지 코딩을 적용하여 설계행렬과 계수를 비교함</li>
+<li>같은 자료에 세 가지 코딩을 적용하여 설계행렬과 계수를 비교함
+<ul>
+<li>대비를 직접 바꾸어야 하므로 여기서는 기본 R의 <code>lm()</code>을 쓰고, 이후의 분석은 <code>fit_anova()</code>로 함</li>
+</ul></li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(<span class="fu">data.frame</span>(<span class="at">group =</span> dat<span class="sc">$</span>group, <span class="fu">model.matrix</span>(<span class="sc">~</span> group, <span class="at">data =</span> dat)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -794,12 +797,12 @@ s^2 = \frac{\sum_i\sum_j (Y_{ij} - \bar Y_{i\cdot})^2}{n-k} = \frac{\sum_i (n_i 
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fit_cell <span class="ot">&lt;-</span> <span class="fu">lm</span>(reduction <span class="sc">~</span> group <span class="sc">-</span> <span class="dv">1</span>, <span class="at">data =</span> dat)                              <span class="co"># 셀 평균</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fit_lm   <span class="ot">&lt;-</span> <span class="fu">lm</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat)                                  <span class="co"># 기준범주</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fit_trt  <span class="ot">&lt;-</span> <span class="fu">lm</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat)                                  <span class="co"># 기준범주</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>fit_sum  <span class="ot">&lt;-</span> <span class="fu">lm</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat, <span class="at">contrasts =</span> <span class="fu">list</span>(<span class="at">group =</span> <span class="st">"contr.sum"</span>))  <span class="co"># 합 0 제약</span></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group), mean)</span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">group_means =</span> means, <span class="at">cell =</span> <span class="fu">coef</span>(fit_cell),</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">treatment =</span> <span class="fu">coef</span>(fit_lm), <span class="at">sum_to_zero =</span> <span class="fu">coef</span>(fit_sum))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">treatment =</span> <span class="fu">coef</span>(fit_trt), <span class="at">sum_to_zero =</span> <span class="fu">coef</span>(fit_sum))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             Control     DrugA      DrugB
 group_means 5.974052 10.326000 12.6760018
@@ -815,8 +818,8 @@ sum_to_zero 9.658684 -3.684633  0.6673155</code></pre>
 treatment_check 5.974052  4.351948 6.7019502
 sum_check       9.658684 -3.684633 0.6673155</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">fitted_equal =</span> <span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(<span class="fu">fitted</span>(fit_cell), <span class="fu">fitted</span>(fit_lm))) <span class="sc">&amp;&amp;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(<span class="fu">fitted</span>(fit_lm), <span class="fu">fitted</span>(fit_sum))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">fitted_equal =</span> <span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(<span class="fu">fitted</span>(fit_cell), <span class="fu">fitted</span>(fit_trt))) <span class="sc">&amp;&amp;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(<span class="fu">fitted</span>(fit_trt), <span class="fu">fitted</span>(fit_sum))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>fitted_equal 
         TRUE </code></pre>
@@ -828,7 +831,7 @@ sum_check       9.658684 -3.684633 0.6673155</code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>s_i <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group), sd)</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>n_i <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group), length)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">pooled =</span> <span class="fu">sum</span>((n_i <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> s_i<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> k), <span class="at">s2_lm =</span> <span class="fu">sigma</span>(fit_lm)<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">pooled =</span> <span class="fu">sum</span>((n_i <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> s_i<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> k), <span class="at">s2_lm =</span> <span class="fu">sigma</span>(fit_trt)<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  pooled    s2_lm 
 36.61977 36.61977 </code></pre>
@@ -1106,7 +1109,7 @@ Figure&nbsp;9.4: 귀무가설 하에서 F 통계량의 분포와 기각역. 예�
 </ul>
 <p><strong>R 실습: ANOVA 표</strong></p>
 <ul>
-<li>공식으로 F와 p-value를 계산하고 <code>aov()</code>, <code>anova(lm())</code>과 비교함</li>
+<li>공식으로 F와 p-value를 계산하고 <code>fit_anova()</code>와 비교함</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>MS_between <span class="ot">&lt;-</span> SS_between <span class="sc">/</span> (k <span class="sc">-</span> <span class="dv">1</span>)</span>
@@ -1119,31 +1122,43 @@ Figure&nbsp;9.4: 귀무가설 하에서 F 통계량의 분포와 기각역. 예�
 <pre><code>  MS_between    MS_within            F       F_crit            p 
 4.047056e+02 3.661977e+01 1.105156e+01 3.085465e+00 4.525754e-05 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_aov <span class="ot">&lt;-</span> <span class="fu">aov</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_aov)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_aov <span class="ot">&lt;-</span> <span class="fu">fit_anova</span>(reduction <span class="sc">~</span> group, dat)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>fit_aov</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
-group         2    809   404.7   11.05 4.53e-05 ***
-Residuals   102   3735    36.6                     
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Variance Table
+<pre><code>Analysis of variance: reduction by group
+----------------------------------------
+Summary
+group    N Missing   Mean    SD    SE  Lower  Upper Median    Q1     Q3   IQR
+Control 35       0  5.974 6.064 1.025  3.891  8.057  5.214 2.673  9.274 6.602
+DrugA   35       0 10.326 6.056 1.024  8.246 12.406 11.702 6.090 15.349 9.260
+DrugB   35       0 12.676 6.034 1.020 10.603 14.749 11.447 8.309 16.590 8.281
 
-Response: reduction
-           Df Sum Sq Mean Sq F value    Pr(&gt;F)    
-group       2  809.4  404.71  11.052 4.526e-05 ***
-Residuals 102 3735.2   36.62                      
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+group      Min    Max
+Control -5.530 22.117
+DrugA   -4.704 20.301
+DrugB    0.098 24.296
+
+ANOVA
+Source         SS  df      MS      F p_value
+group     809.411   2 404.706 11.052  &lt;0.001
+Residual 3735.216 102  36.620
+Total    4544.628 104
+
+Welch
+Test             F df1    df2 p_value
+Welch ANOVA 10.942   2 68.000  &lt;0.001
+
+Effect size
+Source  Eta2 Partial_eta2 Omega2 Cohen_f
+group  0.178        0.178  0.161   0.466
+
+More tables in $tables: Fit, Normality, Variance</code></pre>
 </div>
 </div>
 <ul>
-<li><code>aov()</code>와 <code>lm()</code>은 같은 선형모형을 다른 형식으로 보여 줌
+<li><code>fit_anova()</code>는 ANOVA 표와 함께 군별 요약, Welch ANOVA, 효과크기를 계산함
 <ul>
-<li><code>summary(fit_lm)</code> 하단의 F-statistic도 같은 값임</li>
+<li>같은 선형모형을 <code>fit_lm()</code>으로 적합하면 <code>ANOVA</code> 표의 F가 같은 값임</li>
 </ul></li>
 <li>결과
 <ul>
@@ -1172,24 +1187,25 @@ F = \frac{(RSS_R - RSS_F)/q}{RSS_F/(n-k)} = \frac{SS_{between}/(k-1)}{SS_{within
 </ul>
 <p><strong>R 실습: 모형 비교와 <span class="math inline">\(F = t^2\)</span></strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_null <span class="ot">&lt;-</span> <span class="fu">lm</span>(reduction <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> dat)</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_null, fit_lm)                         <span class="co"># 축소모형 vs 완전모형</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fit_null <span class="ot">&lt;-</span> <span class="fu">fit_lm</span>(reduction <span class="sc">~</span> <span class="dv">1</span>, dat)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> <span class="fu">fit_lm</span>(reduction <span class="sc">~</span> group, dat)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">compare_models</span>(fit_null, fit_full)              <span class="co"># 축소모형 vs 완전모형</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Variance Table
+<pre><code>Comparison of models
+--------------------
+Models
+Model   Formula           Parameters   LogLik     AIC     BIC Deviance
+Model 1 reduction ~ 1              2 -346.795 697.590 702.898 4544.628
+Model 2 reduction ~ group          4 -336.498 680.995 691.611 3735.216
 
-Model 1: reduction ~ 1
-Model 2: reduction ~ group
-  Res.Df    RSS Df Sum of Sq      F    Pr(&gt;F)    
-1    104 4544.6                                  
-2    102 3735.2  2    809.41 11.052 4.526e-05 ***
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+F tests
+Comparison         Statistic df1 df2 p_value
+Model 1 vs Model 2    11.052   2 102  &lt;0.001</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>dat_2g <span class="ot">&lt;-</span> <span class="fu">droplevels</span>(<span class="fu">subset</span>(dat, group <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"DrugB"</span>)))</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>t_res <span class="ot">&lt;-</span> <span class="fu">t.test</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat_2g, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>F_res <span class="ot">&lt;-</span> <span class="fu">anova</span>(<span class="fu">lm</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat_2g))</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">t_squared =</span> <span class="fu">unname</span>(t_res<span class="sc">$</span>statistic<span class="sc">^</span><span class="dv">2</span>), <span class="at">F =</span> F_res<span class="sc">$</span><span class="st">`</span><span class="at">F value</span><span class="st">`</span>[<span class="dv">1</span>],</span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">p_t =</span> t_res<span class="sc">$</span>p.value, <span class="at">p_F =</span> F_res<span class="sc">$</span><span class="st">`</span><span class="at">Pr(&gt;F)</span><span class="st">`</span>[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>dat_2g <span class="ot">&lt;-</span> <span class="fu">droplevels</span>(<span class="fu">subset</span>(dat, group <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"DrugB"</span>)))</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>t_res <span class="ot">&lt;-</span> <span class="fu">test_t</span>(reduction <span class="sc">~</span> group, dat_2g)<span class="sc">$</span>tables<span class="sc">$</span>Test            <span class="co"># 둘째 행이 등분산 t-test</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>F_res <span class="ot">&lt;-</span> <span class="fu">fit_anova</span>(reduction <span class="sc">~</span> group, dat_2g)<span class="sc">$</span>tables<span class="sc">$</span>ANOVA</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">t_squared =</span> t_res<span class="sc">$</span>t[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span>, <span class="at">F =</span> F_res<span class="sc">$</span>F[<span class="dv">1</span>], <span class="at">p_t =</span> t_res<span class="sc">$</span>p_value[<span class="dv">2</span>], <span class="at">p_F =</span> F_res<span class="sc">$</span>p_value[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   t_squared            F          p_t          p_F 
 2.148221e+01 2.148221e+01 1.668510e-05 1.668510e-05 </code></pre>
@@ -1216,30 +1232,33 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </ul>
 <p><strong>R 실습: 검정력 계산</strong></p>
 <ul>
-<li><a href="#eq-bs9-ncp" class="quarto-xref">Equation&nbsp;<span>9.2</span></a> 로 계산한 검정력을 <code>power.anova.test()</code>와 비교하고, 집단당 표본 크기에 따른 검정력 곡선을 그림</li>
+<li><a href="#eq-bs9-ncp" class="quarto-xref">Equation&nbsp;<span>9.2</span></a> 로 계산한 검정력을 <code>power_calc()</code>와 비교하고, 표본 크기에 따른 검정력 곡선을 그림
+<ul>
+<li><code>effect</code>는 다음 절에서 정의하는 Cohen’s <span class="math inline">\(f\)</span> (집단 평균의 표준편차 / 오차 표준편차), <code>n</code>은 전체 표본 크기임</li>
+</ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>power_aov <span class="ot">&lt;-</span> <span class="cf">function</span>(r, mu, sigma, <span class="at">alpha =</span> <span class="fl">0.05</span>) {</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  kk  <span class="ot">&lt;-</span> <span class="fu">length</span>(mu)</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  lam <span class="ot">&lt;-</span> r <span class="sc">*</span> <span class="fu">sum</span>((mu <span class="sc">-</span> <span class="fu">mean</span>(mu))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> sigma<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  fcrit <span class="ot">&lt;-</span> <span class="fu">qf</span>(<span class="dv">1</span> <span class="sc">-</span> alpha, kk <span class="sc">-</span> <span class="dv">1</span>, kk <span class="sc">*</span> (r <span class="sc">-</span> <span class="dv">1</span>))</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pf</span>(fcrit, kk <span class="sc">-</span> <span class="dv">1</span>, kk <span class="sc">*</span> (r <span class="sc">-</span> <span class="dv">1</span>), <span class="at">ncp =</span> lam, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">formula =</span> <span class="fu">power_aov</span>(<span class="dv">10</span>, mu_true, sigma_true),</span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">power.anova.test =</span> <span class="fu">power.anova.test</span>(<span class="at">groups =</span> <span class="dv">3</span>, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">between.var =</span> <span class="fu">var</span>(mu_true),</span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">within.var =</span> sigma_true<span class="sc">^</span><span class="dv">2</span>)<span class="sc">$</span>power)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>power_aov <span class="ot">&lt;-</span> <span class="cf">function</span>(r, mu, sigma, <span class="at">alpha =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  kk  <span class="ot">&lt;-</span> <span class="fu">length</span>(mu)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  lam <span class="ot">&lt;-</span> r <span class="sc">*</span> <span class="fu">sum</span>((mu <span class="sc">-</span> <span class="fu">mean</span>(mu))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> sigma<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  fcrit <span class="ot">&lt;-</span> <span class="fu">qf</span>(<span class="dv">1</span> <span class="sc">-</span> alpha, kk <span class="sc">-</span> <span class="dv">1</span>, kk <span class="sc">*</span> (r <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pf</span>(fcrit, kk <span class="sc">-</span> <span class="dv">1</span>, kk <span class="sc">*</span> (r <span class="sc">-</span> <span class="dv">1</span>), <span class="at">ncp =</span> lam, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>f_pop <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((mu_true <span class="sc">-</span> <span class="fu">mean</span>(mu_true))<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> sigma_true</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">f =</span> f_pop, <span class="at">formula =</span> <span class="fu">power_aov</span>(<span class="dv">10</span>, mu_true, sigma_true))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>         formula power.anova.test 
-       0.8189403        0.8189403 </code></pre>
+<pre><code>        f   formula 
+0.6136312 0.8189403 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power.anova.test</span>(<span class="at">groups =</span> <span class="dv">3</span>, <span class="at">between.var =</span> <span class="fu">var</span>(mu_true), <span class="at">within.var =</span> sigma_true<span class="sc">^</span><span class="dv">2</span>, <span class="at">power =</span> <span class="fl">0.80</span>)<span class="sc">$</span>n</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>pw <span class="ot">&lt;-</span> <span class="fu">power_calc</span>(<span class="st">"anova"</span>, <span class="at">effect =</span> f_pop, <span class="at">groups =</span> <span class="dv">3</span>, <span class="at">power =</span> <span class="fl">0.80</span>, <span class="at">n =</span> <span class="dv">30</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>pw<span class="sc">$</span>tables<span class="sc">$</span><span class="st">`</span><span class="at">Sample size</span><span class="st">`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 9.601702</code></pre>
+<pre><code>Sample size
+Quantity        N Per_group Recruit Power
+Required       30        10      30 0.819
+At the given n 30        10      30 0.819</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>r_grid <span class="ot">&lt;-</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">30</span></span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(r_grid, <span class="fu">sapply</span>(r_grid, power_aov, <span class="at">mu =</span> mu_true, <span class="at">sigma =</span> sigma_true), <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>,</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">xlab =</span> <span class="st">"Sample size per group"</span>, <span class="at">ylab =</span> <span class="st">"Power"</span>)</span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fl">0.8</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_power</span>(pw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -1250,7 +1269,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 <ul>
 <li>참 평균 5, 10, 14와 <span class="math inline">\(\sigma = 6\)</span>이면 집단당 10명으로 검정력 0.82를 얻음</li>
-<li>검정력 80%에 필요한 집단당 표본 크기는 약 9.6명, 즉 10명임</li>
+<li>검정력 80%에 필요한 집단당 표본 크기는 10명임</li>
 </ul>
 <hr>
 </section>
@@ -1343,15 +1362,26 @@ f_{\text{모집단}} = \frac{\sqrt{\frac1k\sum_i(\mu_i - \bar\mu)^2}}{\sigma}
 </ul>
 <p><strong>R 실습: 효과크기</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>eta2    <span class="ot">&lt;-</span> SS_between <span class="sc">/</span> SS_total</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>omega2  <span class="ot">&lt;-</span> (SS_between <span class="sc">-</span> (k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> MS_within) <span class="sc">/</span> (SS_total <span class="sc">+</span> MS_within)</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>f_cohen <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(eta2 <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> eta2))</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>f_true  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((mu_true <span class="sc">-</span> <span class="fu">mean</span>(mu_true))<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> sigma_true</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">eta2 =</span> eta2, <span class="at">R2_lm =</span> <span class="fu">summary</span>(fit_lm)<span class="sc">$</span>r.squared, <span class="at">omega2 =</span> omega2, <span class="at">f_sample =</span> f_cohen, <span class="at">f_true =</span> f_true)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>eta2    <span class="ot">&lt;-</span> SS_between <span class="sc">/</span> SS_total</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>omega2  <span class="ot">&lt;-</span> (SS_between <span class="sc">-</span> (k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> MS_within) <span class="sc">/</span> (SS_total <span class="sc">+</span> MS_within)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>f_cohen <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(eta2 <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> eta2))</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>f_true  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((mu_true <span class="sc">-</span> <span class="fu">mean</span>(mu_true))<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> sigma_true</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">eta2 =</span> eta2, <span class="at">omega2 =</span> omega2, <span class="at">f_sample =</span> f_cohen, <span class="at">f_true =</span> f_true)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>     eta2     R2_lm    omega2  f_sample    f_true 
-0.1781029 0.1781029 0.1606924 0.4655075 0.6136312 </code></pre>
+<pre><code>     eta2    omega2  f_sample    f_true 
+0.1781029 0.1606924 0.4655075 0.6136312 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>fit_aov<span class="sc">$</span>tables<span class="sc">$</span><span class="st">`</span><span class="at">Effect size</span><span class="st">`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Effect size
+Source  Eta2 Partial_eta2 Omega2 Cohen_f
+group  0.178        0.178  0.161   0.466</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">R2_lm =</span> fit_full<span class="sc">$</span>tables<span class="sc">$</span>Fit<span class="sc">$</span>R_squared)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    R2_lm 
+0.1781029 </code></pre>
 </div>
 </div>
 <hr>
@@ -1497,24 +1527,24 @@ SS_{between} = \sum_{l=1}^{k-1} SS_{\psi_l}
 <li>두 직교대비를 <a href="#eq-bs9-contrast" class="quarto-xref">Equation&nbsp;<span>9.3</span></a> 로 계산하고, 그 제곱합의 합이 <span class="math inline">\(SS_{between}\)</span>과 같음을 확인함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>contrast_test <span class="ot">&lt;-</span> <span class="cf">function</span>(cvec) {</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  psi <span class="ot">&lt;-</span> <span class="fu">sum</span>(cvec <span class="sc">*</span> means)</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  se  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(MS_within <span class="sc">*</span> <span class="fu">sum</span>(cvec<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n_i))</span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  t   <span class="ot">&lt;-</span> psi <span class="sc">/</span> se</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">estimate =</span> psi, <span class="at">se =</span> se, <span class="at">t =</span> t, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="fu">abs</span>(t), n <span class="sc">-</span> k, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">SS =</span> psi<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(cvec<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n_i))</span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>c_drug_vs_ctrl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>c_B_vs_A       <span class="ot">&lt;-</span> <span class="fu">c</span>( <span class="dv">0</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>res_con <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">drug_vs_control =</span> <span class="fu">contrast_test</span>(c_drug_vs_ctrl), <span class="at">B_vs_A =</span> <span class="fu">contrast_test</span>(c_B_vs_A))</span>
-<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>res_con</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>contrast_test <span class="ot">&lt;-</span> <span class="cf">function</span>(cvec) {</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  psi <span class="ot">&lt;-</span> <span class="fu">sum</span>(cvec <span class="sc">*</span> means)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  se  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(MS_within <span class="sc">*</span> <span class="fu">sum</span>(cvec<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n_i))</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  t   <span class="ot">&lt;-</span> psi <span class="sc">/</span> se</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">estimate =</span> psi, <span class="at">se =</span> se, <span class="at">t =</span> t, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="fu">abs</span>(t), n <span class="sc">-</span> k, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">SS =</span> psi<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(cvec<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n_i))</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>c_drug_vs_ctrl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>c_B_vs_A       <span class="ot">&lt;-</span> <span class="fu">c</span>( <span class="dv">0</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>res_con <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">drug_vs_control =</span> <span class="fu">contrast_test</span>(c_drug_vs_ctrl), <span class="at">B_vs_A =</span> <span class="fu">contrast_test</span>(c_B_vs_A))</span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>res_con</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                 estimate       se        t            p       SS
 drug_vs_control 11.053899 2.505529 4.411803 2.548522e-05 712.7673
 B_vs_A           2.350002 1.446568 1.624536 1.073477e-01  96.6439</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">orthogonal =</span> <span class="fu">sum</span>(c_drug_vs_ctrl <span class="sc">*</span> c_B_vs_A <span class="sc">/</span> n_i), <span class="at">SS_sum =</span> <span class="fu">sum</span>(res_con[, <span class="st">"SS"</span>]), <span class="at">SS_between =</span> SS_between)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">orthogonal =</span> <span class="fu">sum</span>(c_drug_vs_ctrl <span class="sc">*</span> c_B_vs_A <span class="sc">/</span> n_i), <span class="at">SS_sum =</span> <span class="fu">sum</span>(res_con[, <span class="st">"SS"</span>]), <span class="at">SS_between =</span> SS_between)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>orthogonal     SS_sum SS_between 
     0.0000   809.4112   809.4112 </code></pre>
@@ -1552,7 +1582,7 @@ Q = \frac{\max_i \bar Y_{i\cdot} - \min_i \bar Y_{i\cdot}}{s/\sqrt{r}} \sim q_{k
 <li><strong>Dunnett</strong>: 여러 처리군을 하나의 대조군과만 비교할 때 (<span class="math inline">\(k - 1\)</span>개 비교) 씀
 <ul>
 <li>다변량 t분포를 이용하며, 비교 수가 적으므로 Tukey보다 검정력이 높음</li>
-<li>R에서는 <code>multcomp</code> 패키지의 <code>glht()</code>를 사용함</li>
+<li>대조군과의 비교에만 Holm 보정을 적용해도 되며, 정확한 Dunnett 보정은 <code>multcomp</code> 패키지의 <code>glht()</code>를 사용함</li>
 </ul></li>
 <li><strong>Scheffé</strong>: 자료를 보고 고른 것을 포함해 <strong>가능한 모든 대비</strong>에 대해 동시에 유효함
 <ul>
@@ -1658,73 +1688,69 @@ Figure&nbsp;9.6: Tukey HSD의 쌍별 평균 차이와 동시 95% 신뢰구간. �
 <li>합동분산을 이용한 쌍별 t-test의 p-value를 직접 계산하고 Bonferroni와 Holm 보정을 적용함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="fu">levels</span>(dat<span class="sc">$</span>group), <span class="dv">2</span>)</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>p_raw <span class="ot">&lt;-</span> <span class="fu">apply</span>(pairs, <span class="dv">2</span>, <span class="cf">function</span>(pr) {</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> means[pr[<span class="dv">2</span>]] <span class="sc">-</span> means[pr[<span class="dv">1</span>]]</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(MS_within <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">1</span>]] <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">2</span>]]))</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="fu">abs</span>(d <span class="sc">/</span> se), n <span class="sc">-</span> k, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(p_raw) <span class="ot">&lt;-</span> <span class="fu">apply</span>(pairs, <span class="dv">2</span>, paste, <span class="at">collapse =</span> <span class="st">" vs "</span>)</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">raw =</span> p_raw, <span class="at">bonferroni =</span> <span class="fu">p.adjust</span>(p_raw, <span class="st">"bonferroni"</span>), <span class="at">holm =</span> <span class="fu">p.adjust</span>(p_raw, <span class="st">"holm"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="fu">levels</span>(dat<span class="sc">$</span>group), <span class="dv">2</span>)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>p_raw <span class="ot">&lt;-</span> <span class="fu">apply</span>(pairs, <span class="dv">2</span>, <span class="cf">function</span>(pr) {</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> means[pr[<span class="dv">2</span>]] <span class="sc">-</span> means[pr[<span class="dv">1</span>]]</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(MS_within <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">1</span>]] <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">2</span>]]))</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="fu">abs</span>(d <span class="sc">/</span> se), n <span class="sc">-</span> k, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(p_raw) <span class="ot">&lt;-</span> <span class="fu">apply</span>(pairs, <span class="dv">2</span>, paste, <span class="at">collapse =</span> <span class="st">" vs "</span>)</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">raw =</span> p_raw, <span class="at">bonferroni =</span> <span class="fu">p.adjust</span>(p_raw, <span class="st">"bonferroni"</span>), <span class="at">holm =</span> <span class="fu">p.adjust</span>(p_raw, <span class="st">"holm"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                          raw   bonferroni         holm
 Control vs DrugA 3.307662e-03 9.922987e-03 6.615325e-03
 Control vs DrugB 1.067604e-05 3.202813e-05 3.202813e-05
 DrugA vs DrugB   1.073477e-01 3.220430e-01 1.073477e-01</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.t.test</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group, <span class="at">p.adjust.method =</span> <span class="st">"holm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_posthoc</span>(fit_aov, <span class="st">"group"</span>, <span class="at">adjust =</span> <span class="st">"holm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    Pairwise comparisons using t tests with pooled SD 
-
-data:  dat$reduction and dat$group 
-
-      Control DrugA 
-DrugA 0.0066  -     
-DrugB 3.2e-05 0.1073
-
-P value adjustment method: holm </code></pre>
+<pre><code>Pairwise comparisons
+Contrast        Estimate    SE  df  Lower  Upper      t p_value p_adjusted
+Control - DrugA   -4.352 1.447 102 -7.221 -1.483 -3.008   0.003      0.007
+Control - DrugB   -6.702 1.447 102 -9.571 -3.833 -4.633  &lt;0.001     &lt;0.001
+DrugA - DrugB     -2.350 1.447 102 -5.219  0.519 -1.625   0.107      0.107
+Note: p_adjusted: holm; the intervals are not adjusted.</code></pre>
 </div>
 </div>
 <ul>
-<li><code>pairwise.t.test()</code>는 기본적으로 모든 집단의 합동분산(<span class="math inline">\(MS_{within}\)</span>)을 사용함</li>
+<li><code>tab_posthoc()</code>은 기본적으로 모든 집단의 합동분산(<span class="math inline">\(MS_{within}\)</span>)을 사용함
+<ul>
+<li>표의 <code>p_value</code>가 보정 전, <code>p_adjusted</code>가 보정 후 p-value임</li>
+</ul></li>
 </ul>
 <p><strong>R 실습: Tukey HSD</strong></p>
 <ul>
-<li><a href="#eq-bs9-tukey" class="quarto-xref">Equation&nbsp;<span>9.4</span></a> 를 직접 계산하여 <code>TukeyHSD()</code>와 비교함</li>
+<li><a href="#eq-bs9-tukey" class="quarto-xref">Equation&nbsp;<span>9.4</span></a> 를 직접 계산하여 <code>tab_posthoc()</code>과 비교함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>q_crit <span class="ot">&lt;-</span> <span class="fu">qtukey</span>(<span class="fl">0.95</span>, <span class="at">nmeans =</span> k, <span class="at">df =</span> n <span class="sc">-</span> k)</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>tukey_manual <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(pairs, <span class="dv">2</span>, <span class="cf">function</span>(pr) {</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> means[pr[<span class="dv">2</span>]] <span class="sc">-</span> means[pr[<span class="dv">1</span>]]</span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(MS_within <span class="sc">/</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">1</span>]] <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">2</span>]]))</span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">diff =</span> <span class="fu">unname</span>(d), <span class="at">lwr =</span> <span class="fu">unname</span>(d <span class="sc">-</span> q_crit <span class="sc">*</span> se), <span class="at">upr =</span> <span class="fu">unname</span>(d <span class="sc">+</span> q_crit <span class="sc">*</span> se),</span>
-<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_adj =</span> <span class="fu">ptukey</span>(<span class="fu">abs</span>(<span class="fu">unname</span>(d)) <span class="sc">/</span> se, k, n <span class="sc">-</span> k, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span>
-<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a><span class="fu">dimnames</span>(tukey_manual) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">apply</span>(pairs, <span class="dv">2</span>, <span class="cf">function</span>(pr) <span class="fu">paste</span>(pr[<span class="dv">2</span>], pr[<span class="dv">1</span>], <span class="at">sep =</span> <span class="st">"-"</span>)),</span>
-<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>                               <span class="fu">c</span>(<span class="st">"diff"</span>, <span class="st">"lwr"</span>, <span class="st">"upr"</span>, <span class="st">"p_adj"</span>))</span>
-<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>tukey_manual</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>q_crit <span class="ot">&lt;-</span> <span class="fu">qtukey</span>(<span class="fl">0.95</span>, <span class="at">nmeans =</span> k, <span class="at">df =</span> n <span class="sc">-</span> k)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>tukey_manual <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(pairs, <span class="dv">2</span>, <span class="cf">function</span>(pr) {</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> means[pr[<span class="dv">2</span>]] <span class="sc">-</span> means[pr[<span class="dv">1</span>]]</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(MS_within <span class="sc">/</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">1</span>]] <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> n_i[pr[<span class="dv">2</span>]]))</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">diff =</span> <span class="fu">unname</span>(d), <span class="at">lwr =</span> <span class="fu">unname</span>(d <span class="sc">-</span> q_crit <span class="sc">*</span> se), <span class="at">upr =</span> <span class="fu">unname</span>(d <span class="sc">+</span> q_crit <span class="sc">*</span> se),</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_adj =</span> <span class="fu">ptukey</span>(<span class="fu">abs</span>(<span class="fu">unname</span>(d)) <span class="sc">/</span> se, k, n <span class="sc">-</span> k, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a><span class="fu">dimnames</span>(tukey_manual) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">apply</span>(pairs, <span class="dv">2</span>, <span class="cf">function</span>(pr) <span class="fu">paste</span>(pr[<span class="dv">2</span>], pr[<span class="dv">1</span>], <span class="at">sep =</span> <span class="st">"-"</span>)),</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>                               <span class="fu">c</span>(<span class="st">"diff"</span>, <span class="st">"lwr"</span>, <span class="st">"upr"</span>, <span class="st">"p_adj"</span>))</span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>tukey_manual</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                  diff        lwr       upr        p_adj
 DrugA-Control 4.351948  0.9114188  7.792478 9.198433e-03
 DrugB-Control 6.701950  3.2614207 10.142480 3.162107e-05
 DrugB-DrugA   2.350002 -1.0905277  5.790531 2.400057e-01</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(fit_aov)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>tukey <span class="ot">&lt;-</span> <span class="fu">tab_posthoc</span>(fit_aov, <span class="st">"group"</span>, <span class="at">adjust =</span> <span class="st">"tukey"</span>)</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>tukey</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  Tukey multiple comparisons of means
-    95% family-wise confidence level
-
-Fit: aov(formula = reduction ~ group, data = dat)
-
-$group
-                  diff        lwr       upr     p adj
-DrugA-Control 4.351948  0.9114188  7.792478 0.0091984
-DrugB-Control 6.701950  3.2614207 10.142480 0.0000316
-DrugB-DrugA   2.350002 -1.0905277  5.790531 0.2400057</code></pre>
+<pre><code>Pairwise comparisons
+Contrast        Estimate    SE  df   Lower  Upper      t p_value p_adjusted
+Control - DrugA   -4.352 1.447 102  -7.792 -0.911 -3.008   0.003      0.009
+Control - DrugB   -6.702 1.447 102 -10.142 -3.261 -4.633  &lt;0.001     &lt;0.001
+DrugA - DrugB     -2.350 1.447 102  -5.791  1.091 -1.625   0.107      0.240
+Note: p_adjusted: tukey; the intervals are adjusted too.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">TukeyHSD</span>(fit_aov))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_forest</span>(tukey, <span class="at">title =</span> <span class="st">"Tukey simultaneous 95% CI"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -1734,7 +1760,10 @@ DrugB-DrugA   2.350002 -1.0905277  5.790531 0.2400057</code></pre>
 </div>
 </div>
 <ul>
-<li><code>diff</code>는 두 집단 평균 차이, <code>lwr</code>와 <code>upr</code>는 동시 95% 신뢰구간, <code>p adj</code>는 보정된 p-value임</li>
+<li><code>Estimate</code>는 두 집단 평균 차이, <code>Lower</code>와 <code>Upper</code>는 동시 95% 신뢰구간, <code>p_adjusted</code>는 보정된 p-value임
+<ul>
+<li><code>tab_posthoc()</code>은 (앞 수준 − 뒤 수준)으로 빼므로 직접 계산한 표와 부호가 반대임</li>
+</ul></li>
 <li>결과
 <ul>
 <li>Drug A와 Drug B 모두 Control보다 혈압을 유의하게 더 낮춤 (각 4.35, 6.70 mmHg)</li>
@@ -1743,10 +1772,10 @@ DrugB-DrugA   2.350002 -1.0905277  5.790531 0.2400057</code></pre>
 <li>여러 방법의 임계값을 <span class="math inline">\(|t|\)</span> 척도로 비교하면 보수성의 순서가 보임 (3쌍 비교 기준)</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">unadjusted =</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, n <span class="sc">-</span> k),</span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">tukey      =</span> q_crit <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span>),</span>
-<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">bonferroni =</span> <span class="fu">qt</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.05</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="dv">3</span>), n <span class="sc">-</span> k),</span>
-<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">scheffe    =</span> <span class="fu">sqrt</span>((k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">qf</span>(<span class="fl">0.95</span>, k <span class="sc">-</span> <span class="dv">1</span>, n <span class="sc">-</span> k)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">unadjusted =</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, n <span class="sc">-</span> k),</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">tukey      =</span> q_crit <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span>),</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">bonferroni =</span> <span class="fu">qt</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.05</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="dv">3</span>), n <span class="sc">-</span> k),</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">scheffe    =</span> <span class="fu">sqrt</span>((k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">qf</span>(<span class="fl">0.95</span>, k <span class="sc">-</span> <span class="dv">1</span>, n <span class="sc">-</span> k)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>unadjusted      tukey bonferroni    scheffe 
   1.983495   2.378409   2.434104   2.484136 </code></pre>
@@ -1757,9 +1786,9 @@ DrugB-DrugA   2.350002 -1.0905277  5.790531 0.2400057</code></pre>
 <li><a href="#thm-bs9-scheffe" class="quarto-xref">Theorem&nbsp;<span>9.6</span></a> 의 최대 대비 <span class="math inline">\(c_i \propto n_i(\bar Y_{i\cdot} - \bar Y_{\cdot\cdot})\)</span>의 <span class="math inline">\(t^2\)</span>이 <span class="math inline">\((k-1)F\)</span>와 같음을 확인함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>c_max <span class="ot">&lt;-</span> n_i <span class="sc">*</span> (means <span class="sc">-</span> grand_mean)</span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>t_max <span class="ot">&lt;-</span> <span class="fu">contrast_test</span>(c_max)[<span class="st">"t"</span>]</span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">t_max_squared =</span> <span class="fu">unname</span>(t_max<span class="sc">^</span><span class="dv">2</span>), <span class="at">k_minus_1_times_F =</span> (k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> F_obs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>c_max <span class="ot">&lt;-</span> n_i <span class="sc">*</span> (means <span class="sc">-</span> grand_mean)</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>t_max <span class="ot">&lt;-</span> <span class="fu">contrast_test</span>(c_max)[<span class="st">"t"</span>]</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">t_max_squared =</span> <span class="fu">unname</span>(t_max<span class="sc">^</span><span class="dv">2</span>), <span class="at">k_minus_1_times_F =</span> (k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> F_obs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    t_max_squared k_minus_1_times_F 
          22.10312          22.10312 </code></pre>
@@ -1919,8 +1948,7 @@ Figure&nbsp;9.7: 평균은 같지만 작은 집단의 분산이 큰 경우
 </ul>
 <p><strong>R 실습: 잔차진단</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_residuals</span>(fit_full)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -1928,7 +1956,6 @@ Figure&nbsp;9.7: 평균은 같지만 작은 집단의 분산이 큰 경우
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -1964,19 +1991,19 @@ Figure&nbsp;9.7: 평균은 같지만 작은 집단의 분산이 큰 경우
 <li>leverage가 <span class="math inline">\(1/n_i\)</span>임을 확인하고, 잔차의 정규성을 봄</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(<span class="fu">round</span>(<span class="fu">hatvalues</span>(fit_lm), <span class="dv">6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(<span class="fu">round</span>(<span class="fu">hatvalues</span>(fit_trt), <span class="dv">6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.028571</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">/</span> n_i</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">/</span> n_i</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Control      DrugA      DrugB 
 0.02857143 0.02857143 0.02857143 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_lm)</span>
-<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(res, <span class="at">breaks =</span> <span class="dv">20</span>, <span class="at">main =</span> <span class="st">"Histogram of residuals"</span>, <span class="at">xlab =</span> <span class="st">"Residuals"</span>)</span>
-<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(res); <span class="fu">qqline</span>(res, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_trt)</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>res_dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(res)</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_grid</span>(<span class="fu">plot_dist</span>(res_dat, <span class="st">"res"</span>, <span class="at">kind =</span> <span class="st">"histogram"</span>, <span class="at">xlab =</span> <span class="st">"Residuals"</span>, <span class="at">title =</span> <span class="st">"Histogram of residuals"</span>),</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>          <span class="fu">plot_dist</span>(res_dat, <span class="st">"res"</span>, <span class="at">kind =</span> <span class="st">"qq"</span>, <span class="at">title =</span> <span class="st">"Normal Q-Q"</span>), <span class="at">ncol =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -1984,56 +2011,53 @@ Figure&nbsp;9.7: 평균은 같지만 작은 집단의 분산이 큰 경우
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(res)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_normality</span>(res <span class="sc">~</span> <span class="dv">1</span>, res_dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    Shapiro-Wilk normality test
+<pre><code>Shapiro-Wilk normality test: res
+--------------------------------
+Normality
+Group   N     W p_value
+All   105 0.995   0.971
 
-data:  res
-W = 0.99503, p-value = 0.9705</code></pre>
+Note: The test applies to 3 to 5000 observations. Judge the Q-Q plot as well: large samples reject for
+  trivial departures.</code></pre>
 </div>
 </div>
 <p><strong>R 실습: 등분산성 검정</strong></p>
 <ul>
-<li>집단별 표준편차와 Bartlett 검정을 보고, Levene(Brown–Forsythe) 검정을 정의대로 “절대편차에 대한 ANOVA”로 직접 계산함</li>
+<li>집단별 표준편차를 보고, Levene(Brown–Forsythe) 검정을 정의대로 “절대편차에 대한 ANOVA”로 직접 계산하여 <code>test_variance()</code>와 비교함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>s_i</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>s_i</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> Control    DrugA    DrugB 
 6.063929 6.056357 6.033955 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(s_i) <span class="sc">/</span> <span class="fu">min</span>(s_i)                     <span class="co"># 경험적으로 2 미만이면 대체로 무난함</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(s_i) <span class="sc">/</span> <span class="fu">min</span>(s_i)                     <span class="co"># 경험적으로 2 미만이면 대체로 무난함</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 1.004968</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bartlett.test</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>abs_dev <span class="ot">&lt;-</span> <span class="fu">abs</span>(dat<span class="sc">$</span>reduction <span class="sc">-</span> <span class="fu">ave</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group, <span class="at">FUN =</span> median))</span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_anova</span>(abs_dev <span class="sc">~</span> group, dat)<span class="sc">$</span>tables<span class="sc">$</span>ANOVA   <span class="co"># Levene (center = median)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    Bartlett test of homogeneity of variances
-
-data:  reduction by group
-Bartlett's K-squared = 0.00089092, df = 2, p-value = 0.9996</code></pre>
+<pre><code>ANOVA
+Source         SS  df     MS     F p_value
+group       3.338   2  1.669 0.122   0.886
+Residual 1398.946 102 13.715
+Total    1402.284 104</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>abs_dev <span class="ot">&lt;-</span> <span class="fu">abs</span>(dat<span class="sc">$</span>reduction <span class="sc">-</span> <span class="fu">ave</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group, <span class="at">FUN =</span> median))</span>
-<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(<span class="fu">lm</span>(abs_dev <span class="sc">~</span> group, <span class="at">data =</span> dat))   <span class="co"># Levene (center = median)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_variance</span>(reduction <span class="sc">~</span> group, dat)<span class="sc">$</span>tables<span class="sc">$</span>Variance</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Variance Table
-
-Response: abs_dev
-           Df  Sum Sq Mean Sq F value Pr(&gt;F)
-group       2    3.34   1.669  0.1217 0.8855
-Residuals 102 1398.95  13.715               </code></pre>
+<pre><code>Variance
+Test                            Statistic df1 df2 p_value
+Brown-Forsythe (Levene, median)     0.122   2 102   0.886
+Levene (mean)                       0.141   2 102   0.868
+Bartlett                          0.00089   2       1.000</code></pre>
 </div>
 </div>
 <ul>
-<li><code>car</code> 패키지의 <code>leveneTest()</code>도 같은 값을 줌</li>
+<li>직접 계산한 F가 <code>test_variance()</code>의 Brown–Forsythe 행과 같음</li>
 </ul>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
-<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat)   <span class="co"># 기본값 center = median</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
 <p><strong>R 실습: 이분산이 1종 오류에 미치는 영향</strong></p>
 <ul>
 <li>귀무가설이 참이고 표본 크기가 불균형(10, 20, 40)일 때, 분산 구조에 따라 일반 ANOVA와 Welch ANOVA의 기각률을 비교함</li>
@@ -2091,12 +2115,15 @@ F^* = \frac{\dfrac{1}{k-1}\sum_i w_i(\bar Y_{i\cdot} - \tilde Y)^2}{1 + \dfrac{2
 <ul>
 <li>집단별 표준편차가 크게 다르거나, 표본 수가 불균형하거나, 등분산성이 의심되면서도 평균 비교가 연구 목적일 때</li>
 <li>등분산일 때도 손실이 거의 없으므로 불균형 설계에서는 기본 분석으로 써도 합리적임</li>
-<li>사후분석으로는 Games–Howell 방법을 씀</li>
+<li>사후분석으로는 Games–Howell 방법을 씀
+<ul>
+<li><code>tab_posthoc(fit, "group", method = "welch")</code>는 쌍마다 따로 추정한 분산을 쓰고 Holm 방법으로 보정함</li>
+</ul></li>
 </ul></li>
 </ul>
 <p><strong>R 실습: Welch ANOVA</strong></p>
 <ul>
-<li>공식을 직접 계산하여 <code>oneway.test()</code>와 비교함</li>
+<li>공식을 직접 계산하여 <code>fit_anova()</code>의 <code>Welch</code> 표와 비교함</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>w      <span class="ot">&lt;-</span> n_i <span class="sc">/</span> s_i<span class="sc">^</span><span class="dv">2</span></span>
@@ -2111,21 +2138,19 @@ F^* = \frac{\dfrac{1}{k-1}\sum_i w_i(\bar Y_{i\cdot} - \tilde Y)^2}{1 + \dfrac{2
 <pre><code>           F          df1          df2            p 
 1.094229e+01 2.000000e+00 6.799970e+01 7.585956e-05 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat, <span class="at">var.equal =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>fit_aov<span class="sc">$</span>tables<span class="sc">$</span>Welch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    One-way analysis of means (not assuming equal variances)
-
-data:  reduction and group
-F = 10.942, num df = 2, denom df = 68, p-value = 7.586e-05</code></pre>
+<pre><code>Welch
+Test             F df1    df2 p_value
+Welch ANOVA 10.942   2 68.000  &lt;0.001</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)   <span class="co"># = 일반 ANOVA</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a>fit_aov<span class="sc">$</span>tables<span class="sc">$</span>ANOVA                                           <span class="co"># 일반 ANOVA</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    One-way analysis of means
-
-data:  reduction and group
-F = 11.052, num df = 2, denom df = 102, p-value = 4.526e-05</code></pre>
+<pre><code>ANOVA
+Source         SS  df      MS      F p_value
+group     809.411   2 404.706 11.052  &lt;0.001
+Residual 3735.216 102  36.620
+Total    4544.628 104</code></pre>
 </div>
 </div>
 <ul>
@@ -2156,7 +2181,7 @@ H = \frac{12}{n(n+1)}\sum_{i=1}^k n_i\left(\bar R_{i\cdot} - \frac{n+1}{2}\right
 </ul>
 <p><strong>R 실습: Kruskal–Wallis 검정</strong></p>
 <ul>
-<li>순위에 대한 제곱합의 비로 <span class="math inline">\(H\)</span>를 계산하여 <code>kruskal.test()</code>와 비교함</li>
+<li>순위에 대한 제곱합의 비로 <span class="math inline">\(H\)</span>를 계산하여 <code>test_kruskal()</code>과 비교함</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>r_all <span class="ot">&lt;-</span> <span class="fu">rank</span>(dat<span class="sc">$</span>reduction)</span>
@@ -2171,33 +2196,37 @@ H = \frac{12}{n(n+1)}\sum_{i=1}^k n_i\left(\bar R_{i\cdot} - \frac{n+1}{2}\right
 <pre><code>           H            p 
 1.897420e+01 7.582364e-05 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kruskal.test</span>(reduction <span class="sc">~</span> group, <span class="at">data =</span> dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_kruskal</span>(reduction <span class="sc">~</span> group, dat, <span class="at">adjust =</span> <span class="st">"holm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-    Kruskal-Wallis rank sum test
+<pre><code>Kruskal-Wallis test: reduction by group
+---------------------------------------
+Summary
+group    N Median    Q1     Q3    Min    Max
+Control 35  5.214 2.673  9.274 -5.530 22.117
+DrugA   35 11.702 6.090 15.349 -4.704 20.301
+DrugB   35 11.447 8.309 16.590  0.098 24.296
 
-data:  reduction by group
-Kruskal-Wallis chi-squared = 18.974, df = 2, p-value = 7.582e-05</code></pre>
+Ranks
+Group    N Rank_sum Mean_rank
+Control 35     1245    35.571
+DrugA   35     1990    56.857
+DrugB   35     2330    66.571
+
+Test
+Test                H df p_value Epsilon_squared
+Kruskal-Wallis 18.974  2  &lt;0.001           0.182
+
+Dunn pairwise comparisons
+A       B     Mean_rank_difference      z p_value p_adjusted
+Control DrugA              -21.286 -2.924   0.003      0.007
+Control DrugB              -31.000 -4.258  &lt;0.001     &lt;0.001
+DrugA   DrugB               -9.714 -1.334   0.182      0.182
+Note: p_adjusted: holm.</code></pre>
 </div>
 </div>
 <ul>
-<li>쌍별 비교가 필요하면 Wilcoxon 순위합 검정에 p-value 보정을 적용함</li>
+<li>쌍별 비교는 전체 순위를 그대로 쓰는 Dunn 검정에 Holm 보정을 적용한 것임</li>
 </ul>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.wilcox.test</span>(dat<span class="sc">$</span>reduction, dat<span class="sc">$</span>group, <span class="at">p.adjust.method =</span> <span class="st">"holm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-    Pairwise comparisons using Wilcoxon rank sum exact test 
-
-data:  dat$reduction and dat$group 
-
-      Control DrugA 
-DrugA 0.0061  -     
-DrugB 3.4e-05 0.1817
-
-P value adjustment method: holm </code></pre>
-</div>
-</div>
 </section>
 <section id="방법-선택" class="level3" data-number="9.9.3">
 <h3 data-number="9.9.3" class="anchored" data-anchor-id="방법-선택"><span class="header-section-number">9.9.3</span> 방법 선택</h3>
@@ -2262,15 +2291,15 @@ P value adjustment method: holm </code></pre>
 <li>고용량의 효과가 여성에서 5만큼 더 크도록(상호작용) 만듦</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Low"</span>, <span class="st">"High"</span>), <span class="at">each =</span> <span class="dv">60</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Low"</span>, <span class="st">"High"</span>))</span>
-<span id="cb90-3"><a href="#cb90-3" aria-hidden="true" tabindex="-1"></a>sex  <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>), <span class="at">each =</span> <span class="dv">30</span>), <span class="at">times =</span> <span class="dv">3</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>))</span>
-<span id="cb90-4"><a href="#cb90-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb90-5"><a href="#cb90-5" aria-hidden="true" tabindex="-1"></a>response <span class="ot">&lt;-</span> <span class="dv">50</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> (dose <span class="sc">==</span> <span class="st">"Low"</span>) <span class="sc">+</span> <span class="dv">8</span> <span class="sc">*</span> (dose <span class="sc">==</span> <span class="st">"High"</span>) <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> (sex <span class="sc">==</span> <span class="st">"Female"</span>) <span class="sc">+</span></span>
-<span id="cb90-6"><a href="#cb90-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">5</span> <span class="sc">*</span> (dose <span class="sc">==</span> <span class="st">"High"</span>) <span class="sc">*</span> (sex <span class="sc">==</span> <span class="st">"Female"</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(dose), <span class="dv">0</span>, <span class="dv">8</span>)</span>
-<span id="cb90-7"><a href="#cb90-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb90-8"><a href="#cb90-8" aria-hidden="true" tabindex="-1"></a>dat2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(response, dose, sex)</span>
-<span id="cb90-9"><a href="#cb90-9" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dat2<span class="sc">$</span>dose, dat2<span class="sc">$</span>sex)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Low"</span>, <span class="st">"High"</span>), <span class="at">each =</span> <span class="dv">60</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Low"</span>, <span class="st">"High"</span>))</span>
+<span id="cb88-3"><a href="#cb88-3" aria-hidden="true" tabindex="-1"></a>sex  <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>), <span class="at">each =</span> <span class="dv">30</span>), <span class="at">times =</span> <span class="dv">3</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>))</span>
+<span id="cb88-4"><a href="#cb88-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb88-5"><a href="#cb88-5" aria-hidden="true" tabindex="-1"></a>response <span class="ot">&lt;-</span> <span class="dv">50</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> (dose <span class="sc">==</span> <span class="st">"Low"</span>) <span class="sc">+</span> <span class="dv">8</span> <span class="sc">*</span> (dose <span class="sc">==</span> <span class="st">"High"</span>) <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> (sex <span class="sc">==</span> <span class="st">"Female"</span>) <span class="sc">+</span></span>
+<span id="cb88-6"><a href="#cb88-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">5</span> <span class="sc">*</span> (dose <span class="sc">==</span> <span class="st">"High"</span>) <span class="sc">*</span> (sex <span class="sc">==</span> <span class="st">"Female"</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(dose), <span class="dv">0</span>, <span class="dv">8</span>)</span>
+<span id="cb88-7"><a href="#cb88-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb88-8"><a href="#cb88-8" aria-hidden="true" tabindex="-1"></a>dat2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(response, dose, sex)</span>
+<span id="cb88-9"><a href="#cb88-9" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dat2<span class="sc">$</span>dose, dat2<span class="sc">$</span>sex)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         
           Male Female
@@ -2278,14 +2307,15 @@ P value adjustment method: holm </code></pre>
   Low       30     30
   High      30     30</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb92"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a>cell_means <span class="ot">&lt;-</span> <span class="fu">tapply</span>(dat2<span class="sc">$</span>response, <span class="fu">list</span>(dat2<span class="sc">$</span>dose, dat2<span class="sc">$</span>sex), mean)</span>
-<span id="cb92-2"><a href="#cb92-2" aria-hidden="true" tabindex="-1"></a>cell_means</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>cell_means <span class="ot">&lt;-</span> <span class="fu">tapply</span>(dat2<span class="sc">$</span>response, <span class="fu">list</span>(dat2<span class="sc">$</span>dose, dat2<span class="sc">$</span>sex), mean)</span>
+<span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a>cell_means</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            Male   Female
 Control 49.42057 51.81692
 Low     54.27344 55.16923
 High    60.39076 66.24068</code></pre>
 </div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb92"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a>fit_two <span class="ot">&lt;-</span> <span class="fu">fit_anova</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, dat2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="셀-평균으로-정의한-효과" class="level3" data-number="9.10.2">
@@ -2343,12 +2373,11 @@ Figure&nbsp;9.8: 상호작용 그림의 세 가지 유형
 </ul>
 <p><strong>R 실습: 상호작용 그림</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a><span class="fu">interaction.plot</span>(<span class="at">x.factor =</span> dat2<span class="sc">$</span>dose, <span class="at">trace.factor =</span> dat2<span class="sc">$</span>sex, <span class="at">response =</span> dat2<span class="sc">$</span>response,</span>
-<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">xlab =</span> <span class="st">"Dose"</span>, <span class="at">ylab =</span> <span class="st">"Mean response"</span>, <span class="at">trace.label =</span> <span class="st">"Sex"</span>, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="fu">c</span>(<span class="dv">19</span>, <span class="dv">17</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_means</span>(fit_two, <span class="st">"dose"</span>, <span class="at">by =</span> <span class="st">"sex"</span>, <span class="at">xlab =</span> <span class="st">"Dose"</span>, <span class="at">ylab =</span> <span class="st">"Mean response"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="09-ch9_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="09-ch9_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -2429,19 +2458,41 @@ SS_E &amp;= \sum_i\sum_j\sum_l(Y_{ijl} - \bar Y_{ij\cdot})^2
 </ul>
 <p><strong>R 실습: 이원 분산분석</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb95"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb95-1"><a href="#cb95-1" aria-hidden="true" tabindex="-1"></a>fit_two <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, <span class="at">data =</span> dat2)</span>
-<span id="cb95-2"><a href="#cb95-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_two)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>fit_two</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Variance Table
+<pre><code>Analysis of variance: response by dose, sex
+-------------------------------------------
+Cell means
+dose:sex        N Missing   Mean    SD    SE  Lower  Upper Median     Q1     Q3
+Control:Male   30       0 49.421 8.765 1.600 46.148 52.693 49.002 44.284 54.740
+Control:Female 30       0 51.817 6.211 1.134 49.498 54.136 51.250 45.982 56.549
+Low:Male       30       0 54.273 8.710 1.590 51.021 57.526 53.735 47.397 60.086
+Low:Female     30       0 55.169 8.824 1.611 51.874 58.464 53.709 48.399 61.437
+High:Male      30       0 60.391 8.035 1.467 57.391 63.391 61.018 56.807 64.639
+High:Female    30       0 66.241 6.136 1.120 63.950 68.532 66.064 61.350 70.462
 
-Response: response
-           Df  Sum Sq Mean Sq F value   Pr(&gt;F)    
-dose        2  5038.2 2519.08 40.7043 3.15e-15 ***
-sex         1   417.9  417.89  6.7524  0.01017 *  
-dose:sex    2   193.6   96.81  1.5642  0.21218    
-Residuals 174 10768.4   61.89                     
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+dose:sex          IQR    Min    Max
+Control:Male   10.456 29.625 65.265
+Control:Female 10.567 43.109 64.345
+Low:Male       12.689 39.601 73.316
+Low:Female     13.038 41.332 75.310
+High:Male       7.832 44.090 79.110
+High:Female     9.112 51.130 78.013
+
+ANOVA (Type III)
+Source          SS  df       MS      F p_value
+dose      5038.154   2 2519.077 40.704  &lt;0.001
+sex        417.886   1  417.886  6.752   0.010
+dose:sex   193.610   2   96.805  1.564   0.212
+Residual 10768.392 174   61.887
+
+Effect size
+Source   Partial_eta2 Cohen_f
+dose            0.319   0.684
+sex             0.037   0.197
+dose:sex        0.018   0.134
+
+More tables in $tables: Summary: dose, Summary: sex, Fit, Normality, Variance</code></pre>
 </div>
 </div>
 <ul>
@@ -2453,27 +2504,27 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <li>제곱합을 정의대로 계산하여 ANOVA 표와 비교함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb97"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb97-1"><a href="#cb97-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">nlevels</span>(dat2<span class="sc">$</span>dose); b <span class="ot">&lt;-</span> <span class="fu">nlevels</span>(dat2<span class="sc">$</span>sex); r <span class="ot">&lt;-</span> <span class="dv">30</span></span>
-<span id="cb97-2"><a href="#cb97-2" aria-hidden="true" tabindex="-1"></a>gm <span class="ot">&lt;-</span> <span class="fu">mean</span>(dat2<span class="sc">$</span>response)</span>
-<span id="cb97-3"><a href="#cb97-3" aria-hidden="true" tabindex="-1"></a>m_A <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(cell_means); m_B <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(cell_means)   <span class="co"># 균형 설계: 주변평균</span></span>
-<span id="cb97-4"><a href="#cb97-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb97-5"><a href="#cb97-5" aria-hidden="true" tabindex="-1"></a>SS_A  <span class="ot">&lt;-</span> b <span class="sc">*</span> r <span class="sc">*</span> <span class="fu">sum</span>((m_A <span class="sc">-</span> gm)<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb97-6"><a href="#cb97-6" aria-hidden="true" tabindex="-1"></a>SS_B  <span class="ot">&lt;-</span> a <span class="sc">*</span> r <span class="sc">*</span> <span class="fu">sum</span>((m_B <span class="sc">-</span> gm)<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb97-7"><a href="#cb97-7" aria-hidden="true" tabindex="-1"></a>SS_AB <span class="ot">&lt;-</span> r <span class="sc">*</span> <span class="fu">sum</span>((cell_means <span class="sc">-</span> <span class="fu">outer</span>(m_A, m_B, <span class="st">"+"</span>) <span class="sc">+</span> gm)<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb97-8"><a href="#cb97-8" aria-hidden="true" tabindex="-1"></a>SS_E  <span class="ot">&lt;-</span> <span class="fu">sum</span>((dat2<span class="sc">$</span>response <span class="sc">-</span> cell_means[<span class="fu">cbind</span>(dat2<span class="sc">$</span>dose, dat2<span class="sc">$</span>sex)])<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb97-9"><a href="#cb97-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb97-10"><a href="#cb97-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">manual =</span> <span class="fu">c</span>(SS_A, SS_B, SS_AB, SS_E), <span class="at">anova =</span> <span class="fu">anova</span>(fit_two)[[<span class="st">"Sum Sq"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">nlevels</span>(dat2<span class="sc">$</span>dose); b <span class="ot">&lt;-</span> <span class="fu">nlevels</span>(dat2<span class="sc">$</span>sex); r <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>gm <span class="ot">&lt;-</span> <span class="fu">mean</span>(dat2<span class="sc">$</span>response)</span>
+<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>m_A <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(cell_means); m_B <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(cell_means)   <span class="co"># 균형 설계: 주변평균</span></span>
+<span id="cb96-4"><a href="#cb96-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb96-5"><a href="#cb96-5" aria-hidden="true" tabindex="-1"></a>SS_A  <span class="ot">&lt;-</span> b <span class="sc">*</span> r <span class="sc">*</span> <span class="fu">sum</span>((m_A <span class="sc">-</span> gm)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb96-6"><a href="#cb96-6" aria-hidden="true" tabindex="-1"></a>SS_B  <span class="ot">&lt;-</span> a <span class="sc">*</span> r <span class="sc">*</span> <span class="fu">sum</span>((m_B <span class="sc">-</span> gm)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb96-7"><a href="#cb96-7" aria-hidden="true" tabindex="-1"></a>SS_AB <span class="ot">&lt;-</span> r <span class="sc">*</span> <span class="fu">sum</span>((cell_means <span class="sc">-</span> <span class="fu">outer</span>(m_A, m_B, <span class="st">"+"</span>) <span class="sc">+</span> gm)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb96-8"><a href="#cb96-8" aria-hidden="true" tabindex="-1"></a>SS_E  <span class="ot">&lt;-</span> <span class="fu">sum</span>((dat2<span class="sc">$</span>response <span class="sc">-</span> cell_means[<span class="fu">cbind</span>(dat2<span class="sc">$</span>dose, dat2<span class="sc">$</span>sex)])<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb96-9"><a href="#cb96-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb96-10"><a href="#cb96-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">manual =</span> <span class="fu">c</span>(SS_A, SS_B, SS_AB, SS_E), <span class="at">fit_anova =</span> fit_two<span class="sc">$</span>tables<span class="sc">$</span>ANOVA<span class="sc">$</span>SS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>           [,1]     [,2]     [,3]     [,4]
-manual 5038.154 417.8855 193.6103 10768.39
-anova  5038.154 417.8855 193.6103 10768.39</code></pre>
+<pre><code>              [,1]     [,2]     [,3]     [,4]
+manual    5038.154 417.8855 193.6103 10768.39
+fit_anova 5038.154 417.8855 193.6103 10768.39</code></pre>
 </div>
 </div>
 </section>
 <section id="회귀계수의-해석" class="level3" data-number="9.10.4">
 <h3 data-number="9.10.4" class="anchored" data-anchor-id="회귀계수의-해석"><span class="header-section-number">9.10.4</span> 회귀계수의 해석</h3>
 <ul>
-<li>기본 코딩(<code>contr.treatment</code>)의 <code>summary()</code> 계수는 주효과가 아니라 <strong>기준범주에서의 단순효과</strong>임</li>
+<li>기본 코딩(<code>contr.treatment</code>)으로 적합한 <code>fit_lm()</code>의 계수는 주효과가 아니라 <strong>기준범주에서의 단순효과</strong>임</li>
 </ul>
 <table class="caption-top table">
 <colgroup>
@@ -2507,21 +2558,23 @@ anova  5038.154 417.8855 193.6103 10768.39</code></pre>
 </table>
 <p><strong>R 실습: 계수와 셀 평균</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb99"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_two)<span class="sc">$</span>coefficients</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb98"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a>fit_two_lm <span class="ot">&lt;-</span> <span class="fu">fit_lm</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, dat2)</span>
+<span id="cb98-2"><a href="#cb98-2" aria-hidden="true" tabindex="-1"></a>fit_two_lm<span class="sc">$</span>tables<span class="sc">$</span>Coefficients</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                    Estimate Std. Error    t value     Pr(&gt;|t|)
-(Intercept)        49.420574   1.436284 34.4086475 1.503871e-79
-doseLow             4.852870   2.031212  2.3891502 1.795700e-02
-doseHigh           10.970191   2.031212  5.4008112 2.153222e-07
-sexFemale           2.396350   2.031212  1.1797638 2.397046e-01
-doseLow:sexFemale  -1.500559   2.872567 -0.5223757 6.020732e-01
-doseHigh:sexFemale  3.453561   2.872567  1.2022560 2.308979e-01</code></pre>
+<pre><code>Coefficients
+Term               Estimate    SE  Lower  Upper      t p_value
+(Intercept)          49.421 1.436 46.586 52.255 34.409  &lt;0.001
+doseLow               4.853 2.031  0.844  8.862  2.389   0.018
+doseHigh             10.970 2.031  6.961 14.979  5.401  &lt;0.001
+sexFemale             2.396 2.031 -1.613  6.405  1.180   0.240
+doseLow:sexFemale    -1.501 2.873 -7.170  4.169 -0.522   0.602
+doseHigh:sexFemale    3.454 2.873 -2.216  9.123  1.202   0.231</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb101"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a>cm <span class="ot">&lt;-</span> cell_means</span>
-<span id="cb101-2"><a href="#cb101-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">doseHigh_coef  =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_two)[<span class="st">"doseHigh"</span>]),</span>
-<span id="cb101-3"><a href="#cb101-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">doseHigh_cells =</span> cm[<span class="st">"High"</span>, <span class="st">"Male"</span>] <span class="sc">-</span> cm[<span class="st">"Control"</span>, <span class="st">"Male"</span>],</span>
-<span id="cb101-4"><a href="#cb101-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">inter_coef     =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_two)[<span class="st">"doseHigh:sexFemale"</span>]),</span>
-<span id="cb101-5"><a href="#cb101-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">inter_cells    =</span> (cm[<span class="st">"High"</span>, <span class="st">"Female"</span>] <span class="sc">-</span> cm[<span class="st">"Control"</span>, <span class="st">"Female"</span>]) <span class="sc">-</span> (cm[<span class="st">"High"</span>, <span class="st">"Male"</span>] <span class="sc">-</span> cm[<span class="st">"Control"</span>, <span class="st">"Male"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb100"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a>cm <span class="ot">&lt;-</span> cell_means</span>
+<span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">doseHigh_coef  =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_two_lm)[<span class="st">"doseHigh"</span>]),</span>
+<span id="cb100-3"><a href="#cb100-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">doseHigh_cells =</span> cm[<span class="st">"High"</span>, <span class="st">"Male"</span>] <span class="sc">-</span> cm[<span class="st">"Control"</span>, <span class="st">"Male"</span>],</span>
+<span id="cb100-4"><a href="#cb100-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">inter_coef     =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_two_lm)[<span class="st">"doseHigh:sexFemale"</span>]),</span>
+<span id="cb100-5"><a href="#cb100-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">inter_cells    =</span> (cm[<span class="st">"High"</span>, <span class="st">"Female"</span>] <span class="sc">-</span> cm[<span class="st">"Control"</span>, <span class="st">"Female"</span>]) <span class="sc">-</span> (cm[<span class="st">"High"</span>, <span class="st">"Male"</span>] <span class="sc">-</span> cm[<span class="st">"Control"</span>, <span class="st">"Male"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> doseHigh_coef doseHigh_cells     inter_coef    inter_cells 
      10.970191      10.970191       3.453561       3.453561 </code></pre>
@@ -2529,21 +2582,40 @@ doseHigh:sexFemale  3.453561   2.872567  1.2022560 2.308979e-01</code></pre>
 </div>
 <ul>
 <li>참값은 남성 고용량 효과 8, 상호작용 5임</li>
-<li>각 성별에서의 용량 효과(단순효과)는 모형을 <code>sex / dose</code>로 다시 쓰면 바로 얻음 (같은 모형의 재모수화)</li>
+<li>각 성별에서의 용량 효과(단순효과)는 <code>test_simple()</code>로 검정하고, <code>tab_posthoc(by = )</code>으로 크기를 추정함</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb103"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a>fit_simple <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> sex <span class="sc">/</span> dose, <span class="at">data =</span> dat2)</span>
-<span id="cb103-2"><a href="#cb103-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_simple)<span class="sc">$</span>coefficients[<span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb102"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_simple</span>(fit_two, <span class="st">"dose"</span>, <span class="at">by =</span> <span class="st">"sex"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                    Estimate Std. Error  t value     Pr(&gt;|t|)
-sexMale:doseLow     4.852870   2.031212 2.389150 1.795700e-02
-sexFemale:doseLow   3.352311   2.031212 1.650399 1.006652e-01
-sexMale:doseHigh   10.970191   2.031212 5.400811 2.153222e-07
-sexFemale:doseHigh 14.423752   2.031212 7.101058 3.031796e-11</code></pre>
+<pre><code>Simple effects of dose within sex
+---------------------------------
+Effect of dose at each level of sex
+sex         F df1 df2 p_value p_adjusted
+Male   14.649   2 174  &lt;0.001     &lt;0.001
+Female 27.620   2 174  &lt;0.001     &lt;0.001
+Note: p_adjusted: holm. Based on the variance of the fitted model.
+
+Note: A significant effect in one stratum only does not prove an interaction; look at the interaction test.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb105"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">fitted</span>(fit_two), <span class="fu">fitted</span>(fit_simple))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb104"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_posthoc</span>(fit_two, <span class="st">"dose"</span>, <span class="at">by =</span> <span class="st">"sex"</span>, <span class="at">adjust =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] TRUE</code></pre>
+<pre><code>Pairwise comparisons
+sex    Contrast       Estimate    SE  df   Lower   Upper      t p_value
+Male   Control - Low    -4.853 2.031 174  -8.862  -0.844 -2.389   0.018
+Male   Control - High  -10.970 2.031 174 -14.979  -6.961 -5.401  &lt;0.001
+Male   Low - High       -6.117 2.031 174 -10.126  -2.108 -3.012   0.003
+Female Control - Low    -3.352 2.031 174  -7.361   0.657 -1.650   0.101
+Female Control - High  -14.424 2.031 174 -18.433 -10.415 -7.101  &lt;0.001
+Female Low - High      -11.071 2.031 174 -15.080  -7.062 -5.451  &lt;0.001
+
+sex    p_adjusted
+Male        0.018
+Male       &lt;0.001
+Male        0.003
+Female      0.101
+Female     &lt;0.001
+Female     &lt;0.001
+Note: p_adjusted: none; the intervals are not adjusted.</code></pre>
 </div>
 </div>
 </section>
@@ -2577,7 +2649,7 @@ sexFemale:doseHigh 14.423752   2.031212 7.101058 3.031796e-11</code></pre>
 <td><span class="math inline">\(R(A)\)</span></td>
 <td><span class="math inline">\(R(B \mid A)\)</span></td>
 <td><span class="math inline">\(R(AB \mid A, B)\)</span></td>
-<td>항의 순서에 의존; R의 <code>anova()</code></td>
+<td>항의 순서에 의존; 기본 R의 <code>anova()</code></td>
 </tr>
 <tr class="even">
 <td>Type II</td>
@@ -2591,7 +2663,7 @@ sexFemale:doseHigh 14.423752   2.031212 7.101058 3.031796e-11</code></pre>
 <td><span class="math inline">\(R(A \mid B, AB)\)</span></td>
 <td><span class="math inline">\(R(B \mid A, AB)\)</span></td>
 <td><span class="math inline">\(R(AB \mid A, B)\)</span></td>
-<td>가중치 없는 주변평균 비교; 합 0 대비 필요; SAS·SPSS 기본값</td>
+<td>가중치 없는 주변평균 비교; 합 0 대비 필요; <code>fit_anova()</code>와 SAS·SPSS의 기본값</td>
 </tr>
 </tbody>
 </table>
@@ -2602,20 +2674,23 @@ sexFemale:doseHigh 14.423752   2.031212 7.101058 3.031796e-11</code></pre>
 <li><strong>균형 설계에서는 세 유형이 모두 같음</strong></li>
 <li>R 사용 시 주의
 <ul>
-<li><code>anova()</code>는 Type I 제곱합을 줌</li>
+<li><code>fit_anova()</code>는 Type III, 기본 R의 <code>anova()</code>는 Type I 제곱합을 줌</li>
 <li>불균형 자료에서 <code>y ~ A * B</code>와 <code>y ~ B * A</code>의 주효과 결과가 다른 것은 오류가 아니라 서로 다른 가설을 검정하기 때문임</li>
 <li>Type III 제곱합은 반드시 합 0 대비(<code>contr.sum</code>)로 계산해야 하며, 기본 <code>contr.treatment</code>로 계산하면 기준범주에서의 단순효과를 검정하게 됨</li>
 </ul></li>
 </ul>
 <p><strong>R 실습: 불균형 자료의 제곱합 유형</strong></p>
 <ul>
-<li>일부 관측값을 무작위로 제거해 불균형 자료를 만들고, 항의 순서에 따라 Type I 제곱합이 바뀌는 것을 확인함</li>
+<li>일부 관측값을 무작위로 제거해 불균형 자료를 만들고, 항의 순서에 따라 Type I 제곱합이 바뀌는 것을 확인함
+<ul>
+<li>Type I 제곱합은 기본 R의 <code>anova()</code>로 계산함</li>
+</ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb107"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb107-1"><a href="#cb107-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">99</span>)</span>
-<span id="cb107-2"><a href="#cb107-2" aria-hidden="true" tabindex="-1"></a>dat2_unb <span class="ot">&lt;-</span> dat2[<span class="sc">-</span><span class="fu">sample</span>(<span class="fu">which</span>(dat2<span class="sc">$</span>dose <span class="sc">==</span> <span class="st">"High"</span> <span class="sc">&amp;</span> dat2<span class="sc">$</span>sex <span class="sc">==</span> <span class="st">"Male"</span>), <span class="dv">20</span>), ]</span>
-<span id="cb107-3"><a href="#cb107-3" aria-hidden="true" tabindex="-1"></a>dat2_unb <span class="ot">&lt;-</span> dat2_unb[<span class="sc">-</span><span class="fu">sample</span>(<span class="fu">which</span>(dat2_unb<span class="sc">$</span>dose <span class="sc">==</span> <span class="st">"Control"</span> <span class="sc">&amp;</span> dat2_unb<span class="sc">$</span>sex <span class="sc">==</span> <span class="st">"Female"</span>), <span class="dv">15</span>), ]</span>
-<span id="cb107-4"><a href="#cb107-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dat2_unb<span class="sc">$</span>dose, dat2_unb<span class="sc">$</span>sex)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb106"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">99</span>)</span>
+<span id="cb106-2"><a href="#cb106-2" aria-hidden="true" tabindex="-1"></a>dat2_unb <span class="ot">&lt;-</span> dat2[<span class="sc">-</span><span class="fu">sample</span>(<span class="fu">which</span>(dat2<span class="sc">$</span>dose <span class="sc">==</span> <span class="st">"High"</span> <span class="sc">&amp;</span> dat2<span class="sc">$</span>sex <span class="sc">==</span> <span class="st">"Male"</span>), <span class="dv">20</span>), ]</span>
+<span id="cb106-3"><a href="#cb106-3" aria-hidden="true" tabindex="-1"></a>dat2_unb <span class="ot">&lt;-</span> dat2_unb[<span class="sc">-</span><span class="fu">sample</span>(<span class="fu">which</span>(dat2_unb<span class="sc">$</span>dose <span class="sc">==</span> <span class="st">"Control"</span> <span class="sc">&amp;</span> dat2_unb<span class="sc">$</span>sex <span class="sc">==</span> <span class="st">"Female"</span>), <span class="dv">15</span>), ]</span>
+<span id="cb106-4"><a href="#cb106-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dat2_unb<span class="sc">$</span>dose, dat2_unb<span class="sc">$</span>sex)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         
           Male Female
@@ -2623,7 +2698,7 @@ sexFemale:doseHigh 14.423752   2.031212 7.101058 3.031796e-11</code></pre>
   Low       30     30
   High      10     30</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb109"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(<span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, <span class="at">data =</span> dat2_unb))   <span class="co"># Type I: dose 먼저</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb108"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb108-1"><a href="#cb108-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(<span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, <span class="at">data =</span> dat2_unb))   <span class="co"># Type I: dose 먼저</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Analysis of Variance Table
 
@@ -2636,7 +2711,7 @@ Residuals 139 8770.2   63.09
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb111"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(<span class="fu">lm</span>(response <span class="sc">~</span> sex <span class="sc">*</span> dose, <span class="at">data =</span> dat2_unb))   <span class="co"># Type I: sex 먼저</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb110"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb110-1"><a href="#cb110-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(<span class="fu">lm</span>(response <span class="sc">~</span> sex <span class="sc">*</span> dose, <span class="at">data =</span> dat2_unb))   <span class="co"># Type I: sex 먼저</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Analysis of Variance Table
 
@@ -2654,37 +2729,30 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <li>Type II와 Type III 제곱합은 모형 비교로 직접 계산할 수 있음</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb113"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a>fit_full_unb <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, <span class="at">data =</span> dat2_unb)</span>
-<span id="cb113-2"><a href="#cb113-2" aria-hidden="true" tabindex="-1"></a>MSE <span class="ot">&lt;-</span> <span class="fu">deviance</span>(fit_full_unb) <span class="sc">/</span> <span class="fu">df.residual</span>(fit_full_unb)   <span class="co"># 오차는 완전모형 기준</span></span>
-<span id="cb113-3"><a href="#cb113-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb113-4"><a href="#cb113-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Type II: 다른 주효과가 있을 때 각 주효과를 추가하여 줄어드는 RSS</span></span>
-<span id="cb113-5"><a href="#cb113-5" aria-hidden="true" tabindex="-1"></a>fit_add <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">+</span> sex, <span class="at">data =</span> dat2_unb)</span>
-<span id="cb113-6"><a href="#cb113-6" aria-hidden="true" tabindex="-1"></a>SS_II <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">dose =</span> <span class="fu">deviance</span>(<span class="fu">lm</span>(response <span class="sc">~</span> sex,  <span class="at">data =</span> dat2_unb)) <span class="sc">-</span> <span class="fu">deviance</span>(fit_add),</span>
-<span id="cb113-7"><a href="#cb113-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">sex  =</span> <span class="fu">deviance</span>(<span class="fu">lm</span>(response <span class="sc">~</span> dose, <span class="at">data =</span> dat2_unb)) <span class="sc">-</span> <span class="fu">deviance</span>(fit_add))</span>
-<span id="cb113-8"><a href="#cb113-8" aria-hidden="true" tabindex="-1"></a>df_II <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">dose =</span> <span class="dv">2</span>, <span class="at">sex =</span> <span class="dv">1</span>)</span>
-<span id="cb113-9"><a href="#cb113-9" aria-hidden="true" tabindex="-1"></a>F_II  <span class="ot">&lt;-</span> SS_II <span class="sc">/</span> df_II <span class="sc">/</span> MSE</span>
-<span id="cb113-10"><a href="#cb113-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">SS =</span> SS_II, <span class="at">df =</span> df_II, <span class="at">F =</span> F_II, <span class="at">p =</span> <span class="fu">pf</span>(F_II, df_II, <span class="fu">df.residual</span>(fit_full_unb), <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb112"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb112-1"><a href="#cb112-1" aria-hidden="true" tabindex="-1"></a>fit_full_unb <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, <span class="at">data =</span> dat2_unb)</span>
+<span id="cb112-2"><a href="#cb112-2" aria-hidden="true" tabindex="-1"></a>MSE <span class="ot">&lt;-</span> <span class="fu">deviance</span>(fit_full_unb) <span class="sc">/</span> <span class="fu">df.residual</span>(fit_full_unb)   <span class="co"># 오차는 완전모형 기준</span></span>
+<span id="cb112-3"><a href="#cb112-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb112-4"><a href="#cb112-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Type II: 다른 주효과가 있을 때 각 주효과를 추가하여 줄어드는 RSS</span></span>
+<span id="cb112-5"><a href="#cb112-5" aria-hidden="true" tabindex="-1"></a>fit_add <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">+</span> sex, <span class="at">data =</span> dat2_unb)</span>
+<span id="cb112-6"><a href="#cb112-6" aria-hidden="true" tabindex="-1"></a>SS_II <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">dose =</span> <span class="fu">deviance</span>(<span class="fu">lm</span>(response <span class="sc">~</span> sex,  <span class="at">data =</span> dat2_unb)) <span class="sc">-</span> <span class="fu">deviance</span>(fit_add),</span>
+<span id="cb112-7"><a href="#cb112-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">sex  =</span> <span class="fu">deviance</span>(<span class="fu">lm</span>(response <span class="sc">~</span> dose, <span class="at">data =</span> dat2_unb)) <span class="sc">-</span> <span class="fu">deviance</span>(fit_add))</span>
+<span id="cb112-8"><a href="#cb112-8" aria-hidden="true" tabindex="-1"></a>df_II <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">dose =</span> <span class="dv">2</span>, <span class="at">sex =</span> <span class="dv">1</span>)</span>
+<span id="cb112-9"><a href="#cb112-9" aria-hidden="true" tabindex="-1"></a>F_II  <span class="ot">&lt;-</span> SS_II <span class="sc">/</span> df_II <span class="sc">/</span> MSE</span>
+<span id="cb112-10"><a href="#cb112-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">SS =</span> SS_II, <span class="at">df =</span> df_II, <span class="at">F =</span> F_II, <span class="at">p =</span> <span class="fu">pf</span>(F_II, df_II, <span class="fu">df.residual</span>(fit_full_unb), <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            SS df         F            p
 dose 2792.3191  2 22.127994 4.539263e-09
 sex   402.2816  1  6.375837 1.269135e-02</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb115"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Type III: 합 0 대비를 쓴 상호작용 모형에서 각 항을 제거</span></span>
-<span id="cb115-2"><a href="#cb115-2" aria-hidden="true" tabindex="-1"></a>fit_sum3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, <span class="at">data =</span> dat2_unb,</span>
-<span id="cb115-3"><a href="#cb115-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">contrasts =</span> <span class="fu">list</span>(<span class="at">dose =</span> <span class="st">"contr.sum"</span>, <span class="at">sex =</span> <span class="st">"contr.sum"</span>))</span>
-<span id="cb115-4"><a href="#cb115-4" aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(fit_sum3, <span class="at">scope =</span> <span class="sc">~</span> dose <span class="sc">+</span> sex <span class="sc">+</span> dose<span class="sc">:</span>sex, <span class="at">test =</span> <span class="st">"F"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb114"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb114-1"><a href="#cb114-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Type III: 합 0 대비를 쓴 상호작용 모형에서 각 항을 제거 (fit_anova()의 기본값)</span></span>
+<span id="cb114-2"><a href="#cb114-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_anova</span>(response <span class="sc">~</span> dose <span class="sc">*</span> sex, dat2_unb)<span class="sc">$</span>tables<span class="sc">$</span>ANOVA</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Single term deletions
-
-Model:
-response ~ dose * sex
-         Df Sum of Sq     RSS    AIC F value    Pr(&gt;F)    
-&lt;none&gt;                 8770.2 606.84                      
-dose      2   1823.68 10593.8 630.24 14.4519 1.985e-06 ***
-sex       1    645.68  9415.8 615.15 10.2335  0.001708 ** 
-dose:sex  2    657.76  9427.9 613.33  5.2125  0.006563 ** 
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+<pre><code>ANOVA (Type III)
+Source         SS  df      MS      F p_value
+dose     1823.681   2 911.841 14.452  &lt;0.001
+sex       645.681   1 645.681 10.234   0.002
+dose:sex  657.756   2 328.878  5.212   0.007
+Residual 8770.166 139  63.095</code></pre>
 </div>
 </div>
 <ul>
@@ -2694,13 +2762,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <li>Type II는 sex를 먼저 고려한 Type I 값과 같음</li>
 <li>Type III는 1824로 또 다름</li>
 </ul></li>
-<li><code>car</code> 패키지를 쓰면 같은 결과를 얻음</li>
 </ul>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb117"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb117-1"><a href="#cb117-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
-<span id="cb117-2"><a href="#cb117-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Anova</span>(fit_full_unb, <span class="at">type =</span> <span class="dv">2</span>)</span>
-<span id="cb117-3"><a href="#cb117-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Anova</span>(fit_sum3, <span class="at">type =</span> <span class="dv">3</span>)   <span class="co"># 반드시 contr.sum으로 적합한 모형에 사용</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
 <hr>
 </section>
 </section>

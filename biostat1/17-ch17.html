@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>17&nbsp; Cox 회귀와 생존모형 – 바이오통계</title>
+<title>17&nbsp; Cox 회귀와 생존모형 – Biostatistics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -169,7 +169,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">바이오통계</a> 
+      <a href="./">Biostatistics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -585,7 +585,7 @@ P(\text{사건자} = i_j \mid \text{한 건 발생}) = \frac{h_0(t_{(j)})e^{\eta
 </tr>
 <tr class="even">
 <td>Efron</td>
-<td>더 정확한 근사, R <code>coxph()</code>의 기본값</td>
+<td>더 정확한 근사, <code>fit_cox()</code>의 기본값</td>
 </tr>
 <tr class="odd">
 <td>Exact (이산)</td>
@@ -594,23 +594,27 @@ P(\text{사건자} = i_j \mid \text{한 건 발생}) = \frac{h_0(t_{(j)})e^{\eta
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(gehan, <span class="at">package =</span> <span class="st">"MASS"</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>gehan<span class="sc">$</span>treat <span class="ot">&lt;-</span> <span class="fu">relevel</span>(gehan<span class="sc">$</span>treat, <span class="at">ref =</span> <span class="st">"control"</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>ties_tab <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"breslow"</span>, <span class="st">"efron"</span>, <span class="st">"exact"</span>), <span class="cf">function</span>(ti) {</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan, <span class="at">ties =</span> ti)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">beta =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(f)), <span class="at">HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(f))), <span class="at">score_test =</span> f<span class="sc">$</span>score)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ties_tab, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(omnibio)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>gehan <span class="ot">&lt;-</span> <span class="fu">with</span>(drug6mp, <span class="fu">data.frame</span>(<span class="at">time  =</span> <span class="fu">c</span>(t1, t2), <span class="at">cens =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">21</span>), relapse),       <span class="co"># 16장의 6-MP 자료</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">treat =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"control"</span>, <span class="st">"6-MP"</span>), <span class="at">each =</span> <span class="dv">21</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"control"</span>, <span class="st">"6-MP"</span>))))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>ties_tab <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"breslow"</span>, <span class="st">"efron"</span>), <span class="cf">function</span>(ti) {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, gehan, <span class="at">ties =</span> ti)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">beta =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(f)), <span class="at">HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(f))), <span class="at">score_test =</span> f<span class="sc">$</span>tables<span class="sc">$</span><span class="st">`</span><span class="at">Overall test</span><span class="st">`</span><span class="sc">$</span>Chi_squared[<span class="dv">3</span>])</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>f_exact <span class="ot">&lt;-</span> survival<span class="sc">::</span><span class="fu">coxph</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan, <span class="at">ties =</span> <span class="st">"exact"</span>)        <span class="co"># 정확 방법은 survival 패키지를 씀</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(ties_tab, <span class="at">exact =</span> <span class="fu">c</span>(<span class="fu">coef</span>(f_exact), <span class="fu">exp</span>(<span class="fu">coef</span>(f_exact)), f_exact<span class="sc">$</span>score)), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>           beta     HR score_test
 breslow -1.5092 0.2211    15.9305
 efron   -1.5721 0.2076    17.2465
 exact   -1.6282 0.1963    16.7929</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">survdiff</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan)<span class="sc">$</span>chisq</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_logrank</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, gehan)<span class="sc">$</span>tables<span class="sc">$</span>Test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 16.79294</code></pre>
+<pre><code>Test
+Test     Chi_squared df p_value
+Log-rank      16.793  1  &lt;0.001</code></pre>
 </div>
 </div>
 <ul>
@@ -666,36 +670,43 @@ exact   -1.6282 0.1963    16.7929</code></pre>
 <section id="조잡-위험비와-조정-위험비" class="level3" data-number="17.3.2">
 <h3 data-number="17.3.2" class="anchored" data-anchor-id="조잡-위험비와-조정-위험비"><span class="header-section-number">17.3.2</span> 조잡 위험비와 조정 위험비</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_crude <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment, <span class="at">data =</span> dat)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_adj   <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> stage, <span class="at">data =</span> dat)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_crude <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment, dat)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_adj   <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> stage, dat)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fit_adj</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call:
-coxph(formula = Surv(time, status) ~ treatment + age10 + female + 
-    stage, data = dat)
+<pre><code>Cox regression: Surv(time, status)
+----------------------------------
+Coefficients
+Term               Estimate    SE  Lower  Upper      z p_value    HR HR_lower
+treatmentTreatment   -0.567 0.135 -0.832 -0.301 -4.185  &lt;0.001 0.567    0.435
+age10                 0.267 0.056  0.156  0.377  4.733  &lt;0.001 1.306    1.169
+female               -0.033 0.135 -0.296  0.231 -0.242   0.809 0.968    0.744
+stageII               0.501 0.161  0.185  0.817  3.106   0.002 1.650    1.203
+stageIII              0.791 0.179  0.439  1.142  4.408  &lt;0.001 2.205    1.551
 
-  n= 360, number of events= 235 
+Term               HR_upper
+treatmentTreatment    0.740
+age10                 1.458
+female                1.260
+stageII               2.263
+stageIII              3.133
 
-                       coef exp(coef) se(coef)      z Pr(&gt;|z|)    
-treatmentTreatment -0.56684   0.56732  0.13545 -4.185 2.85e-05 ***
-age10               0.26680   1.30578  0.05637  4.733 2.22e-06 ***
-female             -0.03251   0.96801  0.13459 -0.242   0.8091    
-stageII             0.50063   1.64977  0.16118  3.106   0.0019 ** 
-stageIII            0.79063   2.20478  0.17934  4.408 1.04e-05 ***
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Fit
+  N Events    LogLik      AIC      BIC C_index
+360    235 -1194.168 2398.335 2415.633   0.658
 
-                   exp(coef) exp(-coef) lower .95 upper .95
-treatmentTreatment    0.5673     1.7627    0.4350    0.7398
-age10                 1.3058     0.7658    1.1692    1.4583
-female                0.9680     1.0330    0.7436    1.2602
-stageII               1.6498     0.6061    1.2029    2.2627
-stageIII              2.2048     0.4536    1.5513    3.1334
+Overall test
+Test             Chi_squared df p_value
+Likelihood ratio      72.073  5  &lt;0.001
+Wald                  70.175  5  &lt;0.001
+Score                 72.799  5  &lt;0.001
 
-Concordance= 0.658  (se = 0.019 )
-Likelihood ratio test= 72.07  on 5 df,   p=4e-14
-Wald test            = 70.18  on 5 df,   p=9e-14
-Score (logrank) test = 72.8  on 5 df,   p=3e-14</code></pre>
+Terms
+Term      Test df Statistic p_value
+treatment Wald  1    17.512  &lt;0.001
+age10     Wald  1    22.398  &lt;0.001
+female    Wald  1     0.058   0.809
+stage     Wald  2    20.055  &lt;0.001</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">crude =</span> <span class="fu">exp</span>(<span class="fu">c</span>(<span class="fu">coef</span>(fit_crude), <span class="fu">confint</span>(fit_crude))),</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>            <span class="at">adjusted =</span> <span class="fu">exp</span>(<span class="fu">c</span>(<span class="fu">coef</span>(fit_adj)[<span class="dv">1</span>], <span class="fu">confint</span>(fit_adj)[<span class="dv">1</span>, ]))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -708,7 +719,7 @@ adjusted              0.567 0.435 0.740</code></pre>
 <ul>
 <li>출력 읽기
 <ul>
-<li><code>coef</code>: 로그 위험비, <code>exp(coef)</code>: 위험비, <code>lower .95</code>·<code>upper .95</code>: 위험비의 95% Wald 신뢰구간</li>
+<li><code>Estimate</code>: 로그 위험비, <code>HR</code>: 위험비, <code>HR_lower</code>·<code>HR_upper</code>: 위험비의 95% Wald 신뢰구간</li>
 <li><code>Likelihood ratio test</code>, <code>Wald test</code>, <code>Score (logrank) test</code>: 모든 계수가 0이라는 전체 가설의 세 검정 (12장)</li>
 <li><code>Concordance</code>: 위험점수의 순위가 실제 사건 순서와 맞는 쌍의 비율 (12장 AUC의 생존자료 판, 0.5 무작위 ~ 1 완벽)</li>
 </ul></li>
@@ -734,24 +745,22 @@ Figure&nbsp;17.2: 변수별 조잡 위험비(사각형)와 조정 위험비(원)
 </figure>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fit_nostage <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female, <span class="at">data =</span> dat)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_nostage, fit_adj)                                   <span class="co"># 병기 전체의 가능도비 검정 (자유도 2)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>lr_test <span class="ot">&lt;-</span> <span class="cf">function</span>(small, large) {                           <span class="co"># 부분가능도비 검정</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  chisq <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(large) <span class="sc">-</span> <span class="fu">logLik</span>(small)); df <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">coef</span>(large)) <span class="sc">-</span> <span class="fu">length</span>(<span class="fu">coef</span>(small))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">chisq =</span> chisq, <span class="at">df =</span> df, <span class="at">p =</span> <span class="fu">pchisq</span>(chisq, df, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>fit_nostage <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female, dat)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">lr_test</span>(fit_nostage, fit_adj), <span class="dv">4</span>)                      <span class="co"># 병기 전체의 가능도비 검정 (자유도 2)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Deviance Table
- Cox model: response is  Surv(time, status)
- Model 1: ~ treatment + age10 + female
- Model 2: ~ treatment + age10 + female + stage
-   loglik  Chisq Df Pr(&gt;|Chi|)    
-1 -1204.6                         
-2 -1194.2 20.847  2  2.973e-05 ***
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+<pre><code>    chisq        df         p 
+2.085e+01 2.000e+00 2.973e-05 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fit_ref2 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> <span class="fu">relevel</span>(stage, <span class="at">ref =</span> <span class="st">"II"</span>), <span class="at">data =</span> dat)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(fit_ref2))[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>stage2 <span class="ot">&lt;-</span> <span class="fu">relevel</span>(dat<span class="sc">$</span>stage, <span class="at">ref =</span> <span class="st">"II"</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fit_ref2 <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> stage2, dat)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(fit_ref2))[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  relevel(stage, ref = "II")I relevel(stage, ref = "II")III 
-                        0.606                         1.336 </code></pre>
+<pre><code>  stage2I stage2III 
+    0.606     1.336 </code></pre>
 </div>
 </div>
 <ul>
@@ -772,9 +781,10 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">17</span>)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="dv">20000</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>trt_r <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(m, <span class="dv">1</span>, <span class="fl">0.5</span>); z <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(m, <span class="dv">1</span>, <span class="fl">0.5</span>)                 <span class="co"># 무작위배정, z는 치료와 독립</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>t_r <span class="ot">&lt;-</span> <span class="fu">rexp</span>(m, <span class="fl">0.1</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">log</span>(<span class="fl">0.5</span>) <span class="sc">*</span> trt_r <span class="sc">+</span> <span class="fu">log</span>(<span class="dv">4</span>) <span class="sc">*</span> z))</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">conditional_HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(<span class="fu">coxph</span>(<span class="fu">Surv</span>(t_r) <span class="sc">~</span> trt_r <span class="sc">+</span> z))[<span class="dv">1</span>])),</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">marginal_HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(<span class="fu">coxph</span>(<span class="fu">Surv</span>(t_r) <span class="sc">~</span> trt_r))))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>t_r <span class="ot">&lt;-</span> <span class="fu">rexp</span>(m, <span class="fl">0.1</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">log</span>(<span class="fl">0.5</span>) <span class="sc">*</span> trt_r <span class="sc">+</span> <span class="fu">log</span>(<span class="dv">4</span>) <span class="sc">*</span> z)); d_r <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, m)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2만 명의 모의자료이므로 계산이 빠른 survival 패키지의 coxph()를 씀</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">conditional_HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(survival<span class="sc">::</span><span class="fu">coxph</span>(<span class="fu">Surv</span>(t_r, d_r) <span class="sc">~</span> trt_r <span class="sc">+</span> z))[<span class="dv">1</span>])),</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">marginal_HR =</span> <span class="fu">unname</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(survival<span class="sc">::</span><span class="fu">coxph</span>(<span class="fu">Surv</span>(t_r, d_r) <span class="sc">~</span> trt_r))))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>conditional_HR    marginal_HR 
          0.513          0.589 </code></pre>
@@ -810,27 +820,36 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">treatment =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">levels =</span> <span class="fu">levels</span>(dat<span class="sc">$</span>treatment)),</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">age10 =</span> <span class="dv">6</span>, <span class="at">female =</span> <span class="dv">0</span>, <span class="at">stage =</span> <span class="fu">factor</span>(<span class="st">"II"</span>, <span class="at">levels =</span> <span class="fu">levels</span>(dat<span class="sc">$</span>stage)))</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">survfit</span>(fit_adj, <span class="at">newdata =</span> nd), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))<span class="sc">$</span>surv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict_surv</span>(fit_adj, <span class="at">newdata =</span> <span class="fu">list</span>(<span class="at">treatment =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">age10 =</span> <span class="dv">6</span>, <span class="at">female =</span> <span class="dv">0</span>, <span class="at">stage =</span> <span class="st">"II"</span>),</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>             1         2
-[1,] 0.3522146 0.5532186
-[2,] 0.1418653 0.3302527</code></pre>
+<pre><code>Predicted survival
+treatment age10 female stage Time Survival Lower Upper
+Control       6      0 II      12    0.352 0.263 0.472
+Control       6      0 II      24    0.142 0.080 0.253
+Treatment     6      0 II      12    0.553 0.466 0.656
+Treatment     6      0 II      24    0.330 0.239 0.457</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>std_surv <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">levels</span>(dat<span class="sc">$</span>treatment), <span class="cf">function</span>(g) {</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> dat; d2<span class="sc">$</span>treatment <span class="ot">&lt;-</span> <span class="fu">factor</span>(g, <span class="at">levels =</span> <span class="fu">levels</span>(dat<span class="sc">$</span>treatment))</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowMeans</span>(<span class="fu">summary</span>(<span class="fu">survfit</span>(fit_adj, <span class="at">newdata =</span> d2), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))<span class="sc">$</span>surv)</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(std_surv) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"12 months"</span>, <span class="st">"24 months"</span>); <span class="fu">round</span>(std_surv, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> dat[, <span class="fu">c</span>(<span class="st">"treatment"</span>, <span class="st">"age10"</span>, <span class="st">"female"</span>, <span class="st">"stage"</span>)]; d2<span class="sc">$</span>treatment <span class="ot">&lt;-</span> g       <span class="co"># 모두 g군이라고 가정</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  p  <span class="ot">&lt;-</span> <span class="fu">predict_surv</span>(fit_adj, <span class="at">newdata =</span> d2, <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tapply</span>(p<span class="sc">$</span>Survival, p<span class="sc">$</span>Time, mean)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(std_surv) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"12 months"</span>, <span class="st">"24 months"</span>); <span class="fu">round</span>(std_surv, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          Control Treatment
 12 months   0.383     0.568
 24 months   0.187     0.363</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">survfit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment, <span class="at">data =</span> dat), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))<span class="sc">$</span>surv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_survprob</span>(<span class="fu">fit_km</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment, dat), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">24</span>))       <span class="co"># 조정하지 않은 KM</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 0.3264520 0.1412067 0.6126329 0.4141481</code></pre>
+<pre><code>Survival probabilities
+treatment Time At_risk Events Survival    SE Lower Upper
+Control     12      41    108    0.326 0.038 0.260 0.410
+Control     24      10    126    0.141 0.035 0.087 0.228
+Treatment   12      96     72    0.613 0.036 0.546 0.688
+Treatment   24      26     99    0.414 0.041 0.342 0.502
+Note: 95% confidence limits.</code></pre>
 </div>
 </div>
 <ul>
@@ -853,11 +872,11 @@ Figure&nbsp;17.3: 조정 전 Kaplan–Meier 곡선(왼쪽)과 Cox 모형으로 �
 <ul>
 <li>Cox 모형은 연속형 공변량이 로그 위험에 <strong>선형</strong>으로 작용한다고 가정함 (12장의 로짓 선형성과 같음)</li>
 <li>점검: 해당 변수를 뺀 모형의 <strong>마팅게일 잔차</strong> <span class="math inline">\(\hat M_i = \delta_i - \hat H(X_i \mid \mathbf{x}_i)\)</span> (관찰 사건 수 − 기대 사건 수)를 그 변수에 대해 그리고 평활선의 모양을 봄</li>
-<li>비선형이면 스플라인(<code>pspline()</code>, <code>splines::ns()</code>)이나 범주화를 씀 (11장 <a href="11-ch11.html#sec-bs11-remedies" class="quarto-xref"><span>Section 11.10.6</span></a>)</li>
+<li>비선형이면 스플라인(<code>splines::ns()</code>, <code>survival::pspline()</code>)이나 범주화를 씀 (11장 <a href="11-ch11.html#sec-bs11-remedies" class="quarto-xref"><span>Section 11.10.6</span></a>)</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit_noage <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> female <span class="sc">+</span> stage, <span class="at">data =</span> dat)</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>mres <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_noage, <span class="at">type =</span> <span class="st">"martingale"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit_noage <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> female <span class="sc">+</span> stage, dat)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>mres <span class="ot">&lt;-</span> <span class="fu">get_residuals</span>(fit_noage, <span class="at">type =</span> <span class="st">"martingale"</span>)<span class="sc">$</span>residual</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(dat<span class="sc">$</span>age, mres, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"gray50"</span>, <span class="at">cex =</span> <span class="fl">0.6</span>, <span class="at">xlab =</span> <span class="st">"Age"</span>, <span class="at">ylab =</span> <span class="st">"Martingale residual"</span>)</span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(<span class="fu">lowess</span>(dat<span class="sc">$</span>age, mres), <span class="at">col =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
@@ -867,18 +886,11 @@ Figure&nbsp;17.3: 조정 전 Kaplan–Meier 곡선(왼쪽)과 Cox 모형으로 �
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_spline <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> <span class="fu">pspline</span>(age, <span class="at">df =</span> <span class="dv">3</span>) <span class="sc">+</span> female <span class="sc">+</span> stage, <span class="at">data =</span> dat)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_adj, fit_spline)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_spline <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> splines<span class="sc">::</span><span class="fu">ns</span>(age, <span class="at">df =</span> <span class="dv">3</span>) <span class="sc">+</span> female <span class="sc">+</span> stage, dat)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">lr_test</span>(fit_adj, fit_spline), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Deviance Table
- Cox model: response is  Surv(time, status)
- Model 1: ~ treatment + age10 + female + stage
- Model 2: ~ treatment + pspline(age, df = 3) + female + stage
-   loglik  Chisq     Df Pr(&gt;|Chi|)  
-1 -1194.2                           
-2 -1191.8 4.7877 2.0427    0.09474 .
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+<pre><code>chisq    df     p 
+1.420 2.000 0.492 </code></pre>
 </div>
 </div>
 <ul>
@@ -923,20 +935,25 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <li>결과
 <ul>
 <li>척도화 잔차에 <span class="math inline">\(\hat\beta\)</span>를 더해 시간에 대해 그리면 <span class="math inline">\(\beta(t)\)</span>의 추정이 됨: 수평이면 비례위험</li>
-<li><code>cox.zph()</code>는 척도화 잔차와 시간 함수(기본: Kaplan–Meier 변환 시간)의 상관을 검정함 (변수별 검정과 전체 GLOBAL 검정)</li>
+<li><code>test_ph()</code>는 척도화 잔차와 시간 함수(기본: Kaplan–Meier 변환 시간)의 상관을 검정함 (변수별 검정과 전체 GLOBAL 검정)</li>
 <li>표본이 크면 사소한 위반도 유의하고, 작으면 큰 위반도 놓치므로 그림과 함께 해석함</li>
 </ul></li>
 <li>실습 자료(모의 관찰연구)는 비례위험으로 만들었으므로 위반이 없음</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cox.zph</span>(fit_adj)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_ph</span>(fit_adj)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>          chisq df    p
-treatment  0.25  1 0.62
-age10      0.19  1 0.66
-female     2.15  1 0.14
-stage      2.22  2 0.33
-GLOBAL     4.78  5 0.44</code></pre>
+<pre><code>Test of proportional hazards
+----------------------------
+PH test
+Term      Chi_squared df p_value
+treatment       0.250  1   0.617
+age10           0.190  1   0.663
+female          2.153  1   0.142
+stage           2.217  2   0.330
+GLOBAL          4.783  5   0.443
+
+Note: Score tests; time scale: km.</code></pre>
 </div>
 </div>
 </section>
@@ -946,33 +963,38 @@ GLOBAL     4.78  5 0.44</code></pre>
 <li><code>survival::veteran</code>: 진행성 폐암 137명, 표준 대 시험 항암치료(<code>trt</code>), 조직형(<code>celltype</code>), Karnofsky 수행능력 점수(<code>karno</code>, 높을수록 좋음) 등</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_vet <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> celltype <span class="sc">+</span> age <span class="sc">+</span> diagtime <span class="sc">+</span> prior, <span class="at">data =</span> veteran)</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_vet)<span class="sc">$</span>conf.int[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_vet <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> celltype <span class="sc">+</span> age <span class="sc">+</span> diagtime <span class="sc">+</span> prior, veteran)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>hr_tab <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) fit<span class="sc">$</span>tables<span class="sc">$</span>Coefficients[, <span class="fu">c</span>(<span class="st">"Term"</span>, <span class="st">"HR"</span>, <span class="st">"HR_lower"</span>, <span class="st">"HR_upper"</span>)]</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">hr_tab</span>(fit_vet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                  exp(coef) lower .95 upper .95
-trt                   1.343     0.894     2.017
-karno                 0.968     0.957     0.978
-celltypesmallcell     2.367     1.380     4.060
-celltypeadeno         3.307     1.834     5.965
-celltypelarge         1.494     0.858     2.600
-age                   0.991     0.973     1.010
-diagtime              1.000     0.982     1.018
-prior                 1.007     0.962     1.054</code></pre>
+<pre><code>Coefficients
+Term                 HR HR_lower HR_upper
+trt               1.343    0.894    2.017
+karno             0.968    0.957    0.978
+celltypesmallcell 2.367    1.380    4.060
+celltypeadeno     3.307    1.834    5.965
+celltypelarge     1.494    0.858    2.600
+age               0.991    0.973    1.010
+diagtime          1.000    0.982    1.018
+prior             1.007    0.962    1.054</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>zph_vet <span class="ot">&lt;-</span> <span class="fu">cox.zph</span>(fit_vet)</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>zph_vet</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_ph</span>(fit_vet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>           chisq df       p
-trt       0.2644  1 0.60712
-karno    12.9352  1 0.00032
-celltype 15.2274  3 0.00163
-age       1.8288  1 0.17627
-diagtime  0.0129  1 0.90961
-prior     2.1656  1 0.14113
-GLOBAL   34.5525  8 3.2e-05</code></pre>
+<pre><code>Test of proportional hazards
+----------------------------
+PH test
+Term     Chi_squared df p_value
+trt            0.264  1   0.607
+karno         12.935  1  &lt;0.001
+celltype      15.227  3   0.002
+age            1.829  1   0.176
+diagtime       0.013  1   0.910
+prior          2.166  1   0.141
+GLOBAL        34.552  8  &lt;0.001
+
+Note: Score tests; time scale: km.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(zph_vet[<span class="dv">2</span>], <span class="at">resid =</span> <span class="cn">TRUE</span>, <span class="at">se =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="st">"karno"</span>)</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fu">coef</span>(fit_vet)[<span class="st">"karno"</span>], <span class="at">col =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_ph</span>(fit_vet, <span class="at">terms =</span> <span class="st">"karno"</span>, <span class="at">xlab =</span> <span class="st">"Days"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -981,9 +1003,7 @@ GLOBAL   34.5525  8 3.2e-05</code></pre>
 </div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>veteran<span class="sc">$</span>kgrp <span class="ot">&lt;-</span> <span class="fu">cut</span>(veteran<span class="sc">$</span>karno, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">100</span>))</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">survfit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> kgrp, <span class="at">data =</span> veteran), <span class="at">fun =</span> <span class="st">"cloglog"</span>, <span class="at">col =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">lwd =</span> <span class="dv">2</span>,</span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Days (log scale)"</span>, <span class="at">ylab =</span> <span class="st">"log(-log S(t))"</span>)</span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topleft"</span>, <span class="at">legend =</span> <span class="fu">levels</span>(veteran<span class="sc">$</span>kgrp), <span class="at">col =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_km</span>(<span class="fu">fit_km</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> kgrp, veteran), <span class="at">fun =</span> <span class="st">"loglog"</span>, <span class="at">xlab =</span> <span class="st">"Days (log scale)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -1062,32 +1082,45 @@ Figure&nbsp;17.4: 재향군인 폐암 자료의 비례위험 점검. 왼쪽: Kar
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>fit_strat <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> <span class="fu">strata</span>(celltype), <span class="at">data =</span> veteran)</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>fit_tt <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> <span class="fu">tt</span>(karno) <span class="sc">+</span> <span class="fu">strata</span>(celltype), <span class="at">data =</span> veteran,</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">tt =</span> <span class="cf">function</span>(x, t, ...) x <span class="sc">*</span> <span class="fu">log</span>(t))</span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_tt)<span class="sc">$</span>coefficients, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>fit_strat <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno, veteran, <span class="at">strata =</span> <span class="st">"celltype"</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hr_tab</span>(fit_strat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>             coef exp(coef) se(coef)       z Pr(&gt;|z|)
-trt        0.1491    1.1608   0.2045  0.7289   0.4660
-karno     -0.0730    0.9296   0.0180 -4.0521   0.0001
-tt(karno)  0.0105    1.0106   0.0048  2.2083   0.0272</code></pre>
+<pre><code>Coefficients
+Term     HR HR_lower HR_upper
+trt   1.262    0.851    1.872
+karno 0.965    0.954    0.975</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_tt)</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">30</span>, <span class="dv">90</span>, <span class="dv">180</span>), <span class="cf">function</span>(d) <span class="fu">exp</span>(<span class="dv">10</span> <span class="sc">*</span> (b[<span class="st">"karno"</span>] <span class="sc">+</span> b[<span class="st">"tt(karno)"</span>] <span class="sc">*</span> <span class="fu">log</span>(d)))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>fit_tt <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno, veteran, <span class="at">strata =</span> <span class="st">"celltype"</span>,</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">tvc =</span> <span class="st">"karno"</span>, <span class="at">tt =</span> <span class="cf">function</span>(t) <span class="fu">log</span>(t))                     <span class="co"># tvc: 효과가 시간에 따라 변하는 변수</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>fit_tt<span class="sc">$</span>tables<span class="sc">$</span>Coefficients</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>karno karno karno karno 
-0.592 0.690 0.775 0.833 </code></pre>
+<pre><code>Coefficients
+Term           Estimate    SE  Lower  Upper      z p_value    HR HR_lower
+trt               0.149 0.205 -0.252  0.550  0.729   0.466 1.161    0.777
+karno            -0.073 0.018 -0.108 -0.038 -4.052  &lt;0.001 0.930    0.897
+karno:tt(time)    0.011 0.005  0.001  0.020  2.208   0.027 1.011    1.001
+
+Term           HR_upper
+trt               1.733
+karno             0.963
+karno:tt(time)    1.020</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>vet_split <span class="ot">&lt;-</span> <span class="fu">survSplit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> celltype, <span class="at">data =</span> veteran, <span class="at">cut =</span> <span class="fu">c</span>(<span class="dv">90</span>), <span class="at">episode =</span> <span class="st">"period"</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>fit_pw <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tstart, time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno<span class="sc">:</span><span class="fu">strata</span>(period) <span class="sc">+</span> <span class="fu">strata</span>(celltype), <span class="at">data =</span> vet_split)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="dv">10</span> <span class="sc">*</span> <span class="fu">coef</span>(fit_pw)[<span class="sc">-</span><span class="dv">1</span>]), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_tt)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">30</span>, <span class="dv">90</span>, <span class="dv">180</span>), <span class="cf">function</span>(d) <span class="fu">exp</span>(<span class="dv">10</span> <span class="sc">*</span> (b[[<span class="st">"karno"</span>]] <span class="sc">+</span> b[[<span class="st">"karno:tt(time)"</span>]] <span class="sc">*</span> <span class="fu">log</span>(d)))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>karno:strata(period)period=1 karno:strata(period)period=2 
-                       0.629                        0.997 </code></pre>
+<pre><code>[1] 0.592 0.690 0.775 0.833</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>vet_split <span class="ot">&lt;-</span> survival<span class="sc">::</span><span class="fu">survSplit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno <span class="sc">+</span> celltype, <span class="at">data =</span> veteran, <span class="at">cut =</span> <span class="dv">90</span>, <span class="at">episode =</span> <span class="st">"period"</span>)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>vet_split<span class="sc">$</span>period <span class="ot">&lt;-</span> <span class="fu">factor</span>(vet_split<span class="sc">$</span>period, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0-90"</span>, <span class="st">"90+"</span>))</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>fit_pw <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(tstart, time, status) <span class="sc">~</span> trt <span class="sc">+</span> karno<span class="sc">:</span>period, vet_split, <span class="at">strata =</span> <span class="st">"celltype"</span>)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="dv">10</span> <span class="sc">*</span> <span class="fu">coef</span>(fit_pw)[<span class="sc">-</span><span class="dv">1</span>]), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>karno:period0-90  karno:period90+ 
+           0.629            0.997 </code></pre>
 </div>
 </div>
 <ul>
-<li><code>tt()</code> 모형: karno 10점당 위험비가 1주에 0.59, 1개월 0.69, 3개월 0.78, 6개월 0.83으로 시간이 지나며 1에 가까워짐 (시간 상호작용 <span class="math inline">\(p = 0.027\)</span>)</li>
+<li>시간 상호작용 모형(<code>tvc</code>, <code>tt</code>): karno 10점당 위험비가 1주에 0.59, 1개월 0.69, 3개월 0.78, 6개월 0.83으로 시간이 지나며 1에 가까워짐 (시간 상호작용 <span class="math inline">\(p = 0.027\)</span>)</li>
 <li>90일 기준 구간별 모형: 처음 90일의 karno 10점당 위험비는 0.63이지만 90일 이후에는 1.00으로 효과가 없음</li>
 <li>구간 경계를 결과를 보고 고르면 편향이 생기므로 사전에 정하거나 여러 경계에 대한 민감도 분석을 함</li>
 </ul>
@@ -1126,11 +1159,13 @@ Figure&nbsp;17.5: 불사 시간 편향. 이식을 받은 환자(1, 3, 5)는 이�
 </figure>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>fit_naive <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(futime, fustat) <span class="sc">~</span> transplant <span class="sc">+</span> age <span class="sc">+</span> surgery, <span class="at">data =</span> jasa)</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_naive)<span class="sc">$</span>conf.int[<span class="st">"transplant"</span>, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>jasa <span class="ot">&lt;-</span> survival<span class="sc">::</span>jasa                                     <span class="co"># survival 패키지의 심장이식 자료</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>fit_naive <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(futime, fustat) <span class="sc">~</span> transplant <span class="sc">+</span> age <span class="sc">+</span> surgery, jasa)</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="fu">hr_tab</span>(fit_naive)[<span class="dv">1</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>exp(coef) lower .95 upper .95 
-    0.180     0.104     0.310 </code></pre>
+<pre><code>Coefficients
+Term          HR HR_lower HR_upper
+transplant 0.180    0.104    0.310</code></pre>
 </div>
 </div>
 <ul>
@@ -1147,13 +1182,14 @@ Figure&nbsp;17.5: 불사 시간 편향. 이식을 받은 환자(1, 3, 5)는 이�
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>ind30 <span class="ot">&lt;-</span> jasa<span class="sc">$</span>futime <span class="sc">&gt;=</span> <span class="dv">30</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>transplant30 <span class="ot">&lt;-</span> (jasa<span class="sc">$</span>transplant <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">&amp;</span> (jasa<span class="sc">$</span>wait.time <span class="sc">&lt;</span> <span class="dv">30</span>)</span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>fit_land <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(futime, fustat) <span class="sc">~</span> transplant30 <span class="sc">+</span> age <span class="sc">+</span> surgery, <span class="at">data =</span> jasa, <span class="at">subset =</span> ind30)</span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_land)<span class="sc">$</span>conf.int[<span class="dv">1</span>, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>land <span class="ot">&lt;-</span> <span class="fu">subset</span>(jasa, futime <span class="sc">&gt;=</span> <span class="dv">30</span>)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>land<span class="sc">$</span>transplant30 <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(land<span class="sc">$</span>transplant <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> land<span class="sc">$</span>wait.time <span class="sc">&lt;</span> <span class="dv">30</span>)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>fit_land <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(futime, fustat) <span class="sc">~</span> transplant30 <span class="sc">+</span> age <span class="sc">+</span> surgery, land)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="fu">hr_tab</span>(fit_land)[<span class="dv">1</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>exp(coef) lower .95 upper .95 
-    0.959     0.550     1.672 </code></pre>
+<pre><code>Coefficients
+Term            HR HR_lower HR_upper
+transplant30 0.959    0.550    1.672</code></pre>
 </div>
 </div>
 <ul>
@@ -1163,13 +1199,13 @@ Figure&nbsp;17.5: 불사 시간 편향. 이식을 받은 환자(1, 3, 5)는 이�
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>tdata <span class="ot">&lt;-</span> jasa[, <span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">11</span><span class="sc">:</span><span class="dv">14</span>)]</span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>futime <span class="ot">&lt;-</span> <span class="fu">pmax</span>(<span class="fl">0.5</span>, tdata<span class="sc">$</span>futime)                   <span class="co"># 등록 당일 사망은 0.5일로</span></span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>indx <span class="ot">&lt;-</span> (tdata<span class="sc">$</span>wait.time <span class="sc">==</span> tdata<span class="sc">$</span>futime) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(tdata<span class="sc">$</span>wait.time)</span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>wait.time[indx] <span class="ot">&lt;-</span> tdata<span class="sc">$</span>wait.time[indx] <span class="sc">-</span> <span class="fl">0.5</span>      <span class="co"># 이식 당일 사망은 이식을 0.5일 앞당김</span></span>
-<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(tdata)</span>
-<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>sdata <span class="ot">&lt;-</span> <span class="fu">tmerge</span>(tdata, tdata, <span class="at">id =</span> id, <span class="at">death =</span> <span class="fu">event</span>(futime, fustat), <span class="at">trans =</span> <span class="fu">tdc</span>(wait.time))</span>
-<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(sdata[, <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"tstart"</span>, <span class="st">"tstop"</span>, <span class="st">"death"</span>, <span class="st">"trans"</span>, <span class="st">"age"</span>, <span class="st">"surgery"</span>)], <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>tdata <span class="ot">&lt;-</span> jasa[, <span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">11</span><span class="sc">:</span><span class="dv">14</span>)]</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>futime <span class="ot">&lt;-</span> <span class="fu">pmax</span>(<span class="fl">0.5</span>, tdata<span class="sc">$</span>futime)                   <span class="co"># 등록 당일 사망은 0.5일로</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>indx <span class="ot">&lt;-</span> (tdata<span class="sc">$</span>wait.time <span class="sc">==</span> tdata<span class="sc">$</span>futime) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(tdata<span class="sc">$</span>wait.time)</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>wait.time[indx] <span class="ot">&lt;-</span> tdata<span class="sc">$</span>wait.time[indx] <span class="sc">-</span> <span class="fl">0.5</span>      <span class="co"># 이식 당일 사망은 이식을 0.5일 앞당김</span></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>tdata<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(tdata)</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>sdata <span class="ot">&lt;-</span> survival<span class="sc">::</span><span class="fu">tmerge</span>(tdata, tdata, <span class="at">id =</span> id, <span class="at">death =</span> <span class="fu">event</span>(futime, fustat), <span class="at">trans =</span> <span class="fu">tdc</span>(wait.time))</span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(sdata[, <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"tstart"</span>, <span class="st">"tstop"</span>, <span class="st">"death"</span>, <span class="st">"trans"</span>, <span class="st">"age"</span>, <span class="st">"surgery"</span>)], <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  id tstart tstop death trans      age surgery
 1  1      0    49     1     0 30.84463       0
@@ -1178,13 +1214,14 @@ Figure&nbsp;17.5: 불사 시간 편향. 이식을 받은 환자(1, 3, 5)는 이�
 4  4      0    35     0     0 40.26283       0
 5  4     35    38     1     1 40.26283       0</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit_td <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tstart, tstop, death) <span class="sc">~</span> trans <span class="sc">+</span> surgery <span class="sc">+</span> age, <span class="at">data =</span> sdata)</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit_td)<span class="sc">$</span>conf.int[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>fit_td <span class="ot">&lt;-</span> <span class="fu">fit_cox</span>(<span class="fu">Surv</span>(tstart, tstop, death) <span class="sc">~</span> trans <span class="sc">+</span> surgery <span class="sc">+</span> age, sdata)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hr_tab</span>(fit_td)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        exp(coef) lower .95 upper .95
-trans       1.014     0.554     1.856
-surgery     0.462     0.228     0.934
-age         1.031     1.003     1.059</code></pre>
+<pre><code>Coefficients
+Term       HR HR_lower HR_upper
+trans   1.014    0.554    1.856
+surgery 0.462    0.228    0.934
+age     1.031    1.003    1.059</code></pre>
 </div>
 </div>
 <ul>
@@ -1267,36 +1304,61 @@ Figure&nbsp;17.6: 6-MP 자료에 대한 세 가지 AFT 분포의 진단 그림. 
 </figure>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>f_aft <span class="ot">&lt;-</span> <span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> stage</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>dists <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"exponential"</span>, <span class="st">"weibull"</span>, <span class="st">"lognormal"</span>, <span class="st">"loglogistic"</span>)</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">lapply</span>(dists, <span class="cf">function</span>(d) <span class="fu">survreg</span>(f_aft, <span class="at">data =</span> dat, <span class="at">dist =</span> d)); <span class="fu">names</span>(fits) <span class="ot">&lt;-</span> dists</span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(fits, AIC), <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>f_aft <span class="ot">&lt;-</span> <span class="fu">Surv</span>(time, status) <span class="sc">~</span> treatment <span class="sc">+</span> age10 <span class="sc">+</span> female <span class="sc">+</span> stage</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>dists <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"exponential"</span>, <span class="st">"weibull"</span>, <span class="st">"lognormal"</span>, <span class="st">"loglogistic"</span>)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">compare_dists</span>(f_aft, dat, <span class="at">dists =</span> dists)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>exponential     weibull   lognormal loglogistic 
-     1729.2      1730.5      1765.5      1744.0 </code></pre>
+<pre><code>Comparison of survival distributions: Surv(time, status)
+--------------------------------------------------------
+Comparison
+Distribution Parameters   LogLik      AIC      BIC Delta_AIC
+Exponential           6 -858.612 1729.224 1752.540     0.000
+Weibull               7 -858.244 1730.489 1757.691     1.265
+Log-logistic          7 -864.997 1743.993 1771.196    14.770
+Log-normal            7 -875.768 1765.537 1792.740    36.313
+
+Note: A lower AIC or BIC means a better relative fit, not an adequate one; check plot_parametric().</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>fit_w <span class="ot">&lt;-</span> fits<span class="sc">$</span>weibull</span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_w)<span class="sc">$</span>table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>fit_w <span class="ot">&lt;-</span> <span class="fu">fit_aft</span>(f_aft, dat, <span class="at">dist =</span> <span class="st">"weibull"</span>)</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>fit_w                                                                <span class="co"># TR: 시간비</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                         Value Std. Error          z            p
-(Intercept)         4.56222466 0.42570118 10.7169651 8.473834e-27
-treatmentTreatment  0.59513982 0.14286065  4.1658764 3.101587e-05
-age10              -0.27187769 0.05877006 -4.6261262 3.725684e-06
-female              0.03258738 0.14079416  0.2314540 8.169621e-01
-stageII            -0.52323998 0.16826655 -3.1095900 1.873472e-03
-stageIII           -0.82794165 0.18554701 -4.4621664 8.113520e-06
-Log(scale)          0.04675934 0.05511885  0.8483366 3.962505e-01</code></pre>
+<pre><code>Weibull accelerated failure time model: Surv(time, status)
+----------------------------------------------------------
+Coefficients
+Term               Estimate    SE  Lower  Upper      z p_value    TR TR_lower
+(Intercept)           4.562 0.426  3.728  5.397 10.717  &lt;0.001
+treatmentTreatment    0.595 0.143  0.315  0.875  4.166  &lt;0.001 1.813    1.370
+age10                -0.272 0.059 -0.387 -0.157 -4.626  &lt;0.001 0.762    0.679
+female                0.033 0.141 -0.243  0.309  0.231   0.817 1.033    0.784
+stageII              -0.523 0.168 -0.853 -0.193 -3.110   0.002 0.593    0.426
+stageIII             -0.828 0.186 -1.192 -0.464 -4.462  &lt;0.001 0.437    0.304
+log(scale)            0.047 0.055 -0.061  0.155  0.848   0.396
+
+Term               TR_upper
+(Intercept)
+treatmentTreatment    2.399
+age10                 0.855
+female                1.361
+stageII               0.824
+stageIII              0.629
+log(scale)
+
+Hazard ratios
+Term                  HR Lower Upper p_value
+treatmentTreatment 0.567 0.435 0.739  &lt;0.001
+age10              1.296 1.161 1.447  &lt;0.001
+female             0.969 0.745 1.262   0.817
+stageII            1.648 1.203 2.258   0.002
+stageIII           2.204 1.555 3.122  &lt;0.001
+
+Fit
+  N Events   LogLik      AIC      BIC
+360    235 -858.244 1730.489 1757.691
+
+Note: TR: time ratio; values above 1 mean longer survival.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">time_ratio =</span> <span class="fu">coef</span>(fit_w), <span class="fu">confint</span>(fit_w)))[<span class="sc">-</span><span class="dv">1</span>, ], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>                   time_ratio 2.5 % 97.5 %
-treatmentTreatment      1.813 1.370  2.399
-age10                   0.762 0.679  0.855
-female                  1.033 0.784  1.361
-stageII                 0.593 0.426  0.824
-stageIII                0.437 0.304  0.629</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">HR_from_weibull =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">coef</span>(fit_w)[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">/</span> fit_w<span class="sc">$</span>scale), <span class="at">HR_cox =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit_adj))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>b_w <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_w); k <span class="ot">&lt;-</span> <span class="fu">length</span>(b_w)                                 <span class="co"># 마지막 계수는 log(scale)</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">HR_from_weibull =</span> <span class="fu">exp</span>(<span class="sc">-</span>b_w[<span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span>, k)] <span class="sc">/</span> <span class="fu">exp</span>(b_w[k])), <span class="at">HR_cox =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit_adj))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                treatmentTreatment age10 female stageII stageIII
 HR_from_weibull              0.567 1.296  0.969   1.648    2.204
