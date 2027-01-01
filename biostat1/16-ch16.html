@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>16&nbsp; 생존자료와 생존함수 추정 – 바이오통계</title>
+<title>16&nbsp; 생존자료와 생존함수 추정 – Biostatistics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -169,7 +169,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">바이오통계</a> 
+      <a href="./">Biostatistics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -473,7 +473,7 @@ window.Quarto = {
 <li>사건이나 중도절단이 일어나면 그 이후의 위험집합에서 빠짐</li>
 <li>사건과 중도절단이 같은 시각이면 관례적으로 사건이 먼저 일어난 것으로 봄 (중도절단된 사람은 그 시점의 위험집합에 포함)</li>
 </ul></li>
-<li>R에서는 <code>Surv(time, status)</code>로 두 정보를 묶으며, 중도절단 값에 <code>+</code>가 붙어 출력됨</li>
+<li>R에서는 <code>Surv(time, status)</code>로 두 정보를 묶으며(<code>status</code>: 1 = 사건, 0 = 중도절단), 글로 쓸 때는 중도절단 값에 <code>+</code>를 붙임</li>
 </ul>
 </section>
 <section id="시간-척도" class="level3" data-number="16.1.2">
@@ -532,25 +532,27 @@ Figure&nbsp;16.1: 왼쪽: 달력 시간. 대상자가 서로 다른 시점에 �
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">16</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>T_true <span class="ot">&lt;-</span> <span class="fu">rexp</span>(<span class="dv">500</span>, <span class="at">rate =</span> <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="dv">10</span>)              <span class="co"># 참 중앙 생존시간 10</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>C_time <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">500</span>, <span class="dv">0</span>, <span class="dv">20</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">pmin</span>(T_true, C_time); delta <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(T_true <span class="sc">&lt;=</span> C_time)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">true_median =</span> <span class="dv">10</span>, <span class="at">mean_observed =</span> <span class="fu">mean</span>(X), <span class="at">median_observed =</span> <span class="fu">median</span>(X),</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">median_events_only =</span> <span class="fu">median</span>(X[delta <span class="sc">==</span> <span class="dv">1</span>]), <span class="at">prop_censored =</span> <span class="fu">mean</span>(delta <span class="sc">==</span> <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(omnibio)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">16</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>T_true <span class="ot">&lt;-</span> <span class="fu">rexp</span>(<span class="dv">500</span>, <span class="at">rate =</span> <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="dv">10</span>)              <span class="co"># 참 중앙 생존시간 10</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>C_time <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">500</span>, <span class="dv">0</span>, <span class="dv">20</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">pmin</span>(T_true, C_time); delta <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(T_true <span class="sc">&lt;=</span> C_time)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">true_median =</span> <span class="dv">10</span>, <span class="at">mean_observed =</span> <span class="fu">mean</span>(X), <span class="at">median_observed =</span> <span class="fu">median</span>(X),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">median_events_only =</span> <span class="fu">median</span>(X[delta <span class="sc">==</span> <span class="dv">1</span>]), <span class="at">prop_censored =</span> <span class="fu">mean</span>(delta <span class="sc">==</span> <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       true_median      mean_observed    median_observed median_events_only 
          10.000000           6.801781           5.581550           4.852860 
      prop_censored 
           0.536000 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">survfit</span>(<span class="fu">Surv</span>(X, delta) <span class="sc">~</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_km</span>(<span class="fu">Surv</span>(X, delta) <span class="sc">~</span> <span class="dv">1</span>, <span class="fu">data.frame</span>(X, delta))<span class="sc">$</span>tables<span class="sc">$</span>Summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call: survfit(formula = Surv(X, delta) ~ 1)
-
-       n events median 0.95LCL 0.95UCL
-[1,] 500    232   9.81    8.63    11.7</code></pre>
+<pre><code>Survival time
+Group   N Events Median Lower Upper Median_followup
+All   500    232   9.81  8.63 11.65           10.29
+Note: Empty cells: not reached.
+Note: Median_followup: reverse Kaplan-Meier estimate.</code></pre>
 </div>
 </div>
 <ul>
@@ -842,20 +844,22 @@ L(\theta) \propto \prod_{i=1}^n f(X_i)^{\delta_i}S(X_i)^{1 - \delta_i} = \prod_{
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(gehan, <span class="at">package =</span> <span class="st">"MASS"</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>gehan<span class="sc">$</span>treat <span class="ot">&lt;-</span> <span class="fu">relevel</span>(gehan<span class="sc">$</span>treat, <span class="at">ref =</span> <span class="st">"control"</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(gehan[<span class="fu">order</span>(gehan<span class="sc">$</span>treat, gehan<span class="sc">$</span>time), ], <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>gehan <span class="ot">&lt;-</span> <span class="fu">with</span>(drug6mp, <span class="fu">data.frame</span>(<span class="at">pair  =</span> <span class="fu">rep</span>(pair, <span class="dv">2</span>),                 <span class="co"># drug6mp: 한 행이 한 쌍 (t1 대조군, t2 6-MP군)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">time  =</span> <span class="fu">c</span>(t1, t2),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">cens  =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">21</span>), relapse),        <span class="co"># 대조군은 모두 재발함</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">treat =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"control"</span>, <span class="st">"6-MP"</span>), <span class="at">each =</span> <span class="dv">21</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"control"</span>, <span class="st">"6-MP"</span>))))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(gehan[<span class="fu">order</span>(gehan<span class="sc">$</span>treat, gehan<span class="sc">$</span>time), ], <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   pair time cens   treat
 1     1    1    1 control
-39   20    1    1 control
-13    7    2    1 control
-21   11    2    1 control</code></pre>
+20   20    1    1 control
+7     7    2    1 control
+11   11    2    1 control</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(gehan[gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"6-MP"</span>, ], <span class="fu">Surv</span>(time, cens))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(gehan[gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"6-MP"</span>, ], <span class="fu">paste0</span>(time, <span class="fu">ifelse</span>(cens <span class="sc">==</span> <span class="dv">0</span>, <span class="st">"+"</span>, <span class="st">""</span>)))      <span class="co"># +: 중도절단</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1] 10   7  32+ 23  22   6  16  34+ 32+ 25+ 11+ 20+ 19+  6  17+ 35+  6  13   9+
-[20]  6+ 10+</code></pre>
+<pre><code> [1] "10"  "7"   "32+" "23"  "22"  "6"   "16"  "34+" "32+" "25+" "11+" "20+"
+[13] "19+" "6"   "17+" "35+" "6"   "13"  "9+"  "6+"  "10+"</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>D <span class="ot">&lt;-</span> <span class="fu">tapply</span>(gehan<span class="sc">$</span>cens, gehan<span class="sc">$</span>treat, sum); PT <span class="ot">&lt;-</span> <span class="fu">tapply</span>(gehan<span class="sc">$</span>time, gehan<span class="sc">$</span>treat, sum)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">events =</span> D, <span class="at">person_weeks =</span> PT, <span class="at">rate =</span> <span class="fu">round</span>(D <span class="sc">/</span> PT, <span class="dv">4</span>), <span class="at">mean_time_if_exp =</span> <span class="fu">round</span>(PT <span class="sc">/</span> D, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -870,18 +874,18 @@ mean_time_if_exp   8.7000  39.9000</code></pre>
 <ul>
 <li>대조군은 21명 모두 재발했고, 6-MP군은 9명만 재발함 (12명 중도절단)</li>
 <li>지수분포를 가정하면 주당 재발률은 대조군 0.115, 6-MP군 0.025이며, 평균 관해 기간은 각각 8.7주, 39.9주로 추정됨</li>
-<li>모수적 회귀(<code>survreg</code>)로 같은 추정을 할 수 있음</li>
+<li>모수적 회귀(<code>fit_aft()</code>)로 같은 추정을 할 수 있음</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_exp <span class="ot">&lt;-</span> <span class="fu">survreg</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan, <span class="at">dist =</span> <span class="st">"exponential"</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>fit_wei <span class="ot">&lt;-</span> <span class="fu">survreg</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan, <span class="at">dist =</span> <span class="st">"weibull"</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>rate_exp <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">predict</span>(fit_exp, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">treat =</span> <span class="fu">levels</span>(gehan<span class="sc">$</span>treat)), <span class="at">type =</span> <span class="st">"lp"</span>))</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">setNames</span>(<span class="fu">round</span>(rate_exp, <span class="dv">4</span>), <span class="fu">levels</span>(gehan<span class="sc">$</span>treat))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_exp <span class="ot">&lt;-</span> <span class="fu">fit_aft</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, gehan, <span class="at">dist =</span> <span class="st">"exponential"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>fit_wei <span class="ot">&lt;-</span> <span class="fu">fit_aft</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, gehan, <span class="at">dist =</span> <span class="st">"weibull"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_exp)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">control =</span> <span class="fu">exp</span>(<span class="sc">-</span>b[[<span class="dv">1</span>]]), <span class="st">"6-MP"</span> <span class="ot">=</span> <span class="fu">exp</span>(<span class="sc">-</span>(b[[<span class="dv">1</span>]] <span class="sc">+</span> b[[<span class="dv">2</span>]]))), <span class="dv">4</span>)          <span class="co"># 주당 재발률</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>control    6-MP 
  0.1154  0.0251 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">weibull_shape_p =</span> <span class="dv">1</span> <span class="sc">/</span> fit_wei<span class="sc">$</span>scale)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">weibull_shape_p =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">coef</span>(fit_wei)[[<span class="st">"log(scale)"</span>]]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>weibull_shape_p 
        1.365758 </code></pre>
@@ -894,7 +898,7 @@ fit_wei  3 219.1590</code></pre>
 </div>
 </div>
 <ul>
-<li><code>survreg()</code>의 지수 모형은 <span class="math inline">\(\log T\)</span>의 척도로 모수화되어 있어 <span class="math inline">\(\hat\lambda = e^{-\hat\eta}\)</span>이며, 직접 계산한 값과 같음</li>
+<li><code>fit_aft()</code>의 지수 모형은 <span class="math inline">\(\log T\)</span>의 척도로 모수화되어 있어 <span class="math inline">\(\hat\lambda = e^{-\hat\eta}\)</span>이며, 직접 계산한 값과 같음</li>
 <li>와이블 모양모수 <span class="math inline">\(\hat p = 1.37\)</span>로 위험이 시간에 따라 약간 증가하지만, AIC로는 두 모형이 비슷함</li>
 <li>모수적 회귀모형의 해석은 다음 장에서 다룸</li>
 </ul>
@@ -1047,14 +1051,15 @@ Figure&nbsp;16.4: 5명의 Kaplan–Meier 계산. 사건 시점마다 그 직전 
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>d5 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">time =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>), <span class="at">status =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">survfit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> d5))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_km</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> <span class="dv">1</span>, d5)<span class="sc">$</span>tables<span class="sc">$</span>Steps</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call: survfit(formula = Surv(time, status) ~ 1, data = d5)
-
- time n.risk n.event survival std.err lower 95% CI upper 95% CI
-    2      5       1    0.800   0.179       0.5161            1
-    4      3       1    0.533   0.248       0.2142            1
-    5      2       1    0.267   0.226       0.0507            1</code></pre>
+<pre><code>Steps
+Group time n.risk n.event n.censor  surv    se lower upper cumhaz
+All      2      5       1        0 0.800 0.179 0.516     1  0.200
+All      3      4       0        1 0.800 0.179 0.516     1  0.200
+All      4      3       1        0 0.533 0.248 0.214     1  0.533
+All      5      2       1        0 0.267 0.226 0.051     1  1.033
+All      6      1       0        1 0.267 0.226 0.051     1  1.033</code></pre>
 </div>
 </div>
 </section>
@@ -1105,7 +1110,7 @@ Var\{\log(1 - \hat\lambda_j)\} \approx \frac{1}{(1 - \lambda_j)^2}\cdot\frac{\la
 <tr class="even">
 <td>로그 (log)</td>
 <td><span class="math inline">\(\hat S\exp\{\pm z_{\alpha/2}\,SE(\log\hat S)\}\)</span></td>
-<td>0 이상이지만 1을 넘을 수 있음, R <code>survfit()</code>의 기본값</td>
+<td>0 이상이지만 1을 넘을 수 있음, <code>fit_km()</code>의 기본값</td>
 </tr>
 <tr class="odd">
 <td>로그-로그 (log-log)</td>
@@ -1122,40 +1127,50 @@ Var\{\log(1 - \hat\lambda_j)\} \approx \frac{1}{(1 - \lambda_j)^2}\cdot\frac{\la
 <section id="mp-자료의-kaplanmeier-곡선" class="level3" data-number="16.4.4">
 <h3 data-number="16.4.4" class="anchored" data-anchor-id="mp-자료의-kaplanmeier-곡선"><span class="header-section-number">16.4.4</span> 6-MP 자료의 Kaplan–Meier 곡선</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fit_km <span class="ot">&lt;-</span> <span class="fu">survfit</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fit_km</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>km <span class="ot">&lt;-</span> <span class="fu">fit_km</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, gehan)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>km</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call: survfit(formula = Surv(time, cens) ~ treat, data = gehan)
+<pre><code>Kaplan-Meier estimate: Surv(time, cens)
+---------------------------------------
+Survival time
+treat    N Events Median Lower Upper Median_followup
+control 21     21      8     4    12
+6-MP    21      9     23    16                    25
+Note: Empty cells: not reached.
+Note: Median_followup: reverse Kaplan-Meier estimate.
 
-               n events median 0.95LCL 0.95UCL
-treat=control 21     21      8       4      12
-treat=6-MP    21      9     23      16      NA</code></pre>
+Note: 95% confidence intervals, log transformation.
+More tables in $tables: Steps</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_km, <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_survprob</span>(km, <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call: survfit(formula = Surv(time, cens) ~ treat, data = gehan)
-
-                treat=control 
- time n.risk n.event survival std.err lower 95% CI upper 95% CI
-    5     14       9   0.5714  0.1080       0.3945        0.828
-   10      8       4   0.3810  0.1060       0.2208        0.657
-   15      4       5   0.1429  0.0764       0.0501        0.407
-   20      2       1   0.0952  0.0641       0.0255        0.356
-
-                treat=6-MP 
- time n.risk n.event survival std.err lower 95% CI upper 95% CI
-    5     21       0    1.000  0.0000        1.000        1.000
-   10     15       5    0.753  0.0963        0.586        0.968
-   15     11       1    0.690  0.1068        0.510        0.935
-   20      8       1    0.627  0.1141        0.439        0.896</code></pre>
+<pre><code>Survival probabilities
+treat   Time At_risk Events Survival    SE Lower Upper
+control    5      14      9    0.571 0.108 0.395 0.828
+control   10       8     13    0.381 0.106 0.221 0.657
+control   15       4     18    0.143 0.076 0.050 0.407
+control   20       2     19    0.095 0.064 0.025 0.356
+6-MP       5      21      0    1.000 0.000 1.000 1.000
+6-MP      10      15      5    0.753 0.096 0.586 0.968
+6-MP      15      11      6    0.690 0.107 0.510 0.935
+6-MP      20       8      7    0.627 0.114 0.439 0.896
+Note: 95% confidence limits.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>mp <span class="ot">&lt;-</span> gehan[gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"6-MP"</span>, ]</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>tj <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(mp<span class="sc">$</span>time[mp<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span>]))</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>nj <span class="ot">&lt;-</span> <span class="fu">sapply</span>(tj, <span class="cf">function</span>(t) <span class="fu">sum</span>(mp<span class="sc">$</span>time <span class="sc">&gt;=</span> t))</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>dj <span class="ot">&lt;-</span> <span class="fu">sapply</span>(tj, <span class="cf">function</span>(t) <span class="fu">sum</span>(mp<span class="sc">$</span>time <span class="sc">==</span> t <span class="sc">&amp;</span> mp<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span>))</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>S  <span class="ot">&lt;-</span> <span class="fu">cumprod</span>(<span class="dv">1</span> <span class="sc">-</span> dj <span class="sc">/</span> nj)</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> S <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">cumsum</span>(dj <span class="sc">/</span> (nj <span class="sc">*</span> (nj <span class="sc">-</span> dj))))</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">data.frame</span>(<span class="at">time =</span> tj, <span class="at">n =</span> nj, <span class="at">d =</span> dj, <span class="at">surv =</span> S, <span class="at">se_greenwood =</span> se), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_km</span>(km, <span class="at">xlab =</span> <span class="st">"Weeks"</span>, <span class="at">ylab =</span> <span class="st">"Remission probability"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="16-ch16_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>mp <span class="ot">&lt;-</span> gehan[gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"6-MP"</span>, ]</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>tj <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(mp<span class="sc">$</span>time[mp<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span>]))</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>nj <span class="ot">&lt;-</span> <span class="fu">sapply</span>(tj, <span class="cf">function</span>(t) <span class="fu">sum</span>(mp<span class="sc">$</span>time <span class="sc">&gt;=</span> t))</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>dj <span class="ot">&lt;-</span> <span class="fu">sapply</span>(tj, <span class="cf">function</span>(t) <span class="fu">sum</span>(mp<span class="sc">$</span>time <span class="sc">==</span> t <span class="sc">&amp;</span> mp<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span>))</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>S  <span class="ot">&lt;-</span> <span class="fu">cumprod</span>(<span class="dv">1</span> <span class="sc">-</span> dj <span class="sc">/</span> nj)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> S <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">cumsum</span>(dj <span class="sc">/</span> (nj <span class="sc">*</span> (nj <span class="sc">-</span> dj))))</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">data.frame</span>(<span class="at">time =</span> tj, <span class="at">n =</span> nj, <span class="at">d =</span> dj, <span class="at">surv =</span> S, <span class="at">se_greenwood =</span> se), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  time  n d   surv se_greenwood
 1    6 21 3 0.8571       0.0764
@@ -1166,24 +1181,36 @@ treat=6-MP    21      9     23      16      NA</code></pre>
 6   22  7 1 0.5378       0.1282
 7   23  6 1 0.4482       0.1346</code></pre>
 </div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>step_mp <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(km<span class="sc">$</span>km[[<span class="st">"6-MP"</span>]])</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">subset</span>(step_mp, n.event <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="fu">c</span>(time, n.risk, n.event, surv, se)), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   time n.risk n.event   surv     se
+1     6     21       3 0.8571 0.0764
+2     7     17       1 0.8067 0.0869
+4    10     15       1 0.7529 0.0963
+6    13     12       1 0.6902 0.1068
+7    16     11       1 0.6275 0.1141
+11   22      7       1 0.5378 0.1282
+12   23      6       1 0.4482 0.1346</code></pre>
+</div>
 </div>
 <ul>
-<li>직접 계산한 생존 확률과 Greenwood 표준오차가 <code>survfit()</code>의 출력과 같음</li>
+<li>직접 계산한 생존 확률과 Greenwood 표준오차가 <code>fit_km()</code>의 결과와 같음</li>
 <li>중앙 관해 기간: 대조군 8주 (95% CI 4–12), 6-MP군 23주 (16–도달하지 않음)</li>
 <li>10주 무재발 확률: 대조군 0.38, 6-MP군 0.75</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>ci <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"plain"</span>, <span class="st">"log"</span>, <span class="st">"log-log"</span>), <span class="cf">function</span>(ct)</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unlist</span>(<span class="fu">summary</span>(<span class="fu">survfit</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> mp, <span class="at">conf.type =</span> ct), <span class="at">times =</span> <span class="dv">6</span>)[<span class="fu">c</span>(<span class="st">"lower"</span>, <span class="st">"upper"</span>)]))</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ci, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>ci <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"plain"</span>, <span class="st">"log"</span>, <span class="st">"log-log"</span>), <span class="cf">function</span>(ct)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unlist</span>(<span class="fu">tab_survprob</span>(<span class="fu">fit_km</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> <span class="dv">1</span>, mp, <span class="at">conf.type =</span> ct), <span class="at">times =</span> <span class="dv">6</span>)[<span class="fu">c</span>(<span class="st">"Lower"</span>, <span class="st">"Upper"</span>)]))</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ci, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      plain  log log-log
-lower 0.707 0.72   0.620
-upper 1.000 1.00   0.952</code></pre>
+Lower 0.707 0.72   0.620
+Upper 1.000 1.00   0.952</code></pre>
 </div>
 </div>
 <ul>
-<li>6주 생존 확률 0.857의 단순 구간은 <span class="math inline">\(0.857 \pm 1.96 \times 0.076 = (0.707,\ 1.007)\)</span>로 1을 넘어 R이 1에서 잘라 냄</li>
+<li>6주 생존 확률 0.857의 단순 구간은 <span class="math inline">\(0.857 \pm 1.96 \times 0.076 = (0.707,\ 1.007)\)</span>로 1을 넘으므로 1에서 잘라 냄</li>
 <li>로그 구간도 상한이 1에서 잘리지만, 로그-로그 구간은 (0.620, 0.952)로 자연스럽게 (0, 1) 안에 있음</li>
 </ul>
 <div id="fig-bs16-km" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -1222,28 +1249,28 @@ Z = \frac{\hat S_1(t_0) - \hat S_2(t_0)}{\sqrt{\widehat{Var}\{\hat S_1(t_0)\} + 
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>s10 <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit_km, <span class="at">times =</span> <span class="dv">10</span>)</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">diff</span>(s10<span class="sc">$</span>surv) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(s10<span class="sc">$</span>std.err<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">S_control =</span> s10<span class="sc">$</span>surv[<span class="dv">1</span>], <span class="at">S_6MP =</span> s10<span class="sc">$</span>surv[<span class="dv">2</span>], <span class="at">z =</span> z, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(z)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>s10 <span class="ot">&lt;-</span> <span class="fu">tab_survprob</span>(km, <span class="at">times =</span> <span class="dv">10</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">diff</span>(s10<span class="sc">$</span>Survival) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(s10<span class="sc">$</span>SE<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">S_control =</span> s10<span class="sc">$</span>Survival[<span class="dv">1</span>], <span class="at">S_6MP =</span> s10<span class="sc">$</span>Survival[<span class="dv">2</span>], <span class="at">z =</span> z, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(z)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  S_control       S_6MP           z           p 
 0.380952381 0.752941176 2.597249912 0.009397352 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit_km, <span class="at">rmean =</span> <span class="dv">23</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tab_rmst</span>(km, <span class="at">tau =</span> <span class="dv">23</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call: survfit(formula = Surv(time, cens) ~ treat, data = gehan)
+<pre><code>Restricted mean survival time up to 23
+--------------------------------------
+RMST
+treat   Tau   RMST    SE  Lower  Upper   Lost
+control  23  8.667 1.377  5.967 11.366 14.333
+6-MP     23 17.909 1.553 14.865 20.953  5.091
 
-               n events rmean* se(rmean) median 0.95LCL 0.95UCL
-treat=control 21     21   8.67      1.38      8       4      12
-treat=6-MP    21      9  17.91      1.55     23      16      NA
-    * restricted mean with upper limit =  23 </code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>rm <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit_km, <span class="at">rmean =</span> <span class="dv">23</span>)<span class="sc">$</span>table[, <span class="fu">c</span>(<span class="st">"rmean"</span>, <span class="st">"se(rmean)"</span>)]</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>d_rm <span class="ot">&lt;-</span> <span class="fu">diff</span>(rm[, <span class="dv">1</span>]); se_d <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(rm[, <span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">RMST_diff =</span> d_rm, <span class="at">lower =</span> d_rm <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se_d, <span class="at">upper =</span> d_rm <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se_d), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>RMST_diff.treat=6-MP     lower.treat=6-MP     upper.treat=6-MP 
-                9.24                 5.17                13.31 </code></pre>
+Contrasts
+Contrast        Measure    Estimate Lower  Upper     z p_value
+6-MP vs control Difference    9.243 5.174 13.311 4.452  &lt;0.001
+6-MP vs control Ratio         2.066 1.449  2.947 4.009  &lt;0.001
+
+Note: Lost: tau minus RMST, the mean time lost.</code></pre>
 </div>
 </div>
 <ul>
@@ -1274,9 +1301,9 @@ treat=6-MP    21      9  17.91      1.55     23      16      NA
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fit_c <span class="ot">&lt;-</span> <span class="fu">survfit</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> gehan[gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"control"</span>, ])</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">data.frame</span>(<span class="at">time =</span> fit_c<span class="sc">$</span>time, <span class="at">KM =</span> fit_c<span class="sc">$</span>surv, <span class="at">NelsonAalen_H =</span> fit_c<span class="sc">$</span>cumhaz,</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">exp_minus_H =</span> <span class="fu">exp</span>(<span class="sc">-</span>fit_c<span class="sc">$</span>cumhaz))[fit_c<span class="sc">$</span>n.event <span class="sc">&gt;</span> <span class="dv">0</span>, ][<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>fit_c <span class="ot">&lt;-</span> km<span class="sc">$</span>km[[<span class="st">"control"</span>]]                    <span class="co"># 대조군의 시점별 값: time, n.risk, n.event, surv, cumhaz 등</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">data.frame</span>(<span class="at">time =</span> fit_c<span class="sc">$</span>time, <span class="at">KM =</span> fit_c<span class="sc">$</span>surv, <span class="at">NelsonAalen_H =</span> fit_c<span class="sc">$</span>cumhaz,</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">exp_minus_H =</span> <span class="fu">exp</span>(<span class="sc">-</span>fit_c<span class="sc">$</span>cumhaz))[fit_c<span class="sc">$</span>n.event <span class="sc">&gt;</span> <span class="dv">0</span>, ][<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  time    KM NelsonAalen_H exp_minus_H
 1    1 0.905         0.095       0.909
@@ -1286,12 +1313,11 @@ treat=6-MP    21      9  17.91      1.55     23      16      NA
 5    5 0.571         0.527       0.590
 6    8 0.381         0.861       0.423</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(<span class="fu">log</span>(fit_c<span class="sc">$</span>cumhaz[fit_c<span class="sc">$</span>n.event <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> fit_c<span class="sc">$</span>surv <span class="sc">&gt;</span> <span class="dv">0</span>]) <span class="sc">~</span> <span class="fu">log</span>(fit_c<span class="sc">$</span>time[fit_c<span class="sc">$</span>n.event <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> fit_c<span class="sc">$</span>surv <span class="sc">&gt;</span> <span class="dv">0</span>])))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>pos <span class="ot">&lt;-</span> fit_c<span class="sc">$</span>n.event <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> fit_c<span class="sc">$</span>surv <span class="sc">&gt;</span> <span class="dv">0</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">fit_lm</span>(log_H <span class="sc">~</span> log_t, <span class="fu">data.frame</span>(<span class="at">log_H =</span> <span class="fu">log</span>(fit_c<span class="sc">$</span>cumhaz), <span class="at">log_t =</span> <span class="fu">log</span>(fit_c<span class="sc">$</span>time))[pos, ]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                                        (Intercept) 
-                                          -2.407403 
-log(fit_c$time[fit_c$n.event &gt; 0 &amp; fit_c$surv &gt; 0]) 
-                                           1.082308 </code></pre>
+<pre><code>(Intercept)       log_t 
+  -2.407403    1.082308 </code></pre>
 </div>
 </div>
 <ul>
@@ -1311,22 +1337,25 @@ log(fit_c$time[fit_c$n.event &gt; 0 &amp; fit_c$surv &gt; 0])
 <li>예: 고위험군(위험 0.30)과 저위험군(위험 0.05)이 반씩 섞인 집단에서, 고위험 환자가 더 많이 탈락하는 경우</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">16</span>)</span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>n_sim <span class="ot">&lt;-</span> <span class="dv">4000</span>; high <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fl">0.5</span>) <span class="sc">==</span> <span class="dv">1</span></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>T_sim <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_sim, <span class="fu">ifelse</span>(high, <span class="fl">0.30</span>, <span class="fl">0.05</span>))</span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>C_ind <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">rexp</span>(n_sim, <span class="fl">0.16</span>), <span class="dv">12</span>)                          <span class="co"># 위험과 무관한 탈락</span></span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>C_inf <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">rexp</span>(n_sim, <span class="fu">ifelse</span>(high, <span class="fl">0.30</span>, <span class="fl">0.02</span>)), <span class="dv">12</span>)       <span class="co"># 고위험 환자가 더 많이 탈락</span></span>
-<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>S_true <span class="ot">&lt;-</span> <span class="cf">function</span>(t) <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.3</span> <span class="sc">*</span> t) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.05</span> <span class="sc">*</span> t)</span>
-<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>km_at <span class="ot">&lt;-</span> <span class="cf">function</span>(C, t) <span class="fu">summary</span>(<span class="fu">survfit</span>(<span class="fu">Surv</span>(<span class="fu">pmin</span>(T_sim, C), T_sim <span class="sc">&lt;=</span> C) <span class="sc">~</span> <span class="dv">1</span>), <span class="at">times =</span> t)<span class="sc">$</span>surv</span>
-<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">true =</span> <span class="fu">S_true</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)), <span class="at">independent =</span> <span class="fu">km_at</span>(C_ind, <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)),</span>
-<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">informative =</span> <span class="fu">km_at</span>(C_inf, <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">16</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>n_sim <span class="ot">&lt;-</span> <span class="dv">4000</span>; high <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_sim, <span class="dv">1</span>, <span class="fl">0.5</span>) <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>T_sim <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_sim, <span class="fu">ifelse</span>(high, <span class="fl">0.30</span>, <span class="fl">0.05</span>))</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>C_ind <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">rexp</span>(n_sim, <span class="fl">0.16</span>), <span class="dv">12</span>)                          <span class="co"># 위험과 무관한 탈락</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>C_inf <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">rexp</span>(n_sim, <span class="fu">ifelse</span>(high, <span class="fl">0.30</span>, <span class="fl">0.02</span>)), <span class="dv">12</span>)       <span class="co"># 고위험 환자가 더 많이 탈락</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>S_true <span class="ot">&lt;-</span> <span class="cf">function</span>(t) <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.3</span> <span class="sc">*</span> t) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.05</span> <span class="sc">*</span> t)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>km_at <span class="ot">&lt;-</span> <span class="cf">function</span>(C, t) {</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">time =</span> <span class="fu">pmin</span>(T_sim, C), <span class="at">status =</span> <span class="fu">as.numeric</span>(T_sim <span class="sc">&lt;=</span> C))</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_survprob</span>(<span class="fu">fit_km</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> <span class="dv">1</span>, d), <span class="at">times =</span> t)<span class="sc">$</span>Survival</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">true =</span> <span class="fu">S_true</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)), <span class="at">independent =</span> <span class="fu">km_at</span>(C_ind, <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)),</span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">informative =</span> <span class="fu">km_at</span>(C_inf, <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             [,1]  [,2]  [,3]
 true        0.560 0.381 0.288
 independent 0.553 0.376 0.287
 informative 0.617 0.478 0.387</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">censored_independent =</span> <span class="fu">mean</span>(T_sim <span class="sc">&gt;</span> C_ind), <span class="at">censored_informative =</span> <span class="fu">mean</span>(T_sim <span class="sc">&gt;</span> C_inf))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">censored_independent =</span> <span class="fu">mean</span>(T_sim <span class="sc">&gt;</span> C_ind), <span class="at">censored_informative =</span> <span class="fu">mean</span>(T_sim <span class="sc">&gt;</span> C_inf))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>censored_independent censored_informative 
              0.56450              0.54125 </code></pre>
@@ -1385,27 +1414,28 @@ F_k(t) = \int_0^t S(u)h_k(u)\,du \le \int_0^t e^{-H_k(u)}h_k(u)\,du = \left[-e^{
 <ul>
 <li>누적발생함수는 <strong>Aalen–Johansen 추정량</strong>으로 추정함
 <ul>
-<li>R에서는 상태변수를 범주형(<code>factor</code>, 첫 수준이 중도절단)으로 주면 <code>survfit()</code>이 계산함</li>
+<li>R에서는 상태변수를 범주형(<code>factor</code>, 첫 수준이 중도절단)으로 주면 <code>fit_cif()</code>가 계산함</li>
 </ul></li>
 <li>군간 비교: 원인별 위험의 Cox 모형 또는 누적발생함수의 Gray 검정, Fine–Gray 모형</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">161</span>)</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>n_cr <span class="ot">&lt;-</span> <span class="dv">4000</span></span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>T1 <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_cr, <span class="fl">0.05</span>); T2 <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_cr, <span class="fl">0.10</span>); Cc <span class="ot">&lt;-</span> <span class="fu">runif</span>(n_cr, <span class="dv">0</span>, <span class="dv">25</span>)   <span class="co"># 관심 사건, 경쟁사건, 중도절단</span></span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>tt <span class="ot">&lt;-</span> <span class="fu">pmin</span>(T1, T2, Cc); ev <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(tt <span class="sc">==</span> Cc, <span class="dv">0</span>, <span class="fu">ifelse</span>(tt <span class="sc">==</span> T1, <span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">factor</span>(ev, <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"censored"</span>, <span class="st">"event_of_interest"</span>, <span class="st">"competing"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">161</span>)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>n_cr <span class="ot">&lt;-</span> <span class="dv">4000</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>T1 <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_cr, <span class="fl">0.05</span>); T2 <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n_cr, <span class="fl">0.10</span>); Cc <span class="ot">&lt;-</span> <span class="fu">runif</span>(n_cr, <span class="dv">0</span>, <span class="dv">25</span>)   <span class="co"># 관심 사건, 경쟁사건, 중도절단</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>tt <span class="ot">&lt;-</span> <span class="fu">pmin</span>(T1, T2, Cc); ev <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(tt <span class="sc">==</span> Cc, <span class="dv">0</span>, <span class="fu">ifelse</span>(tt <span class="sc">==</span> T1, <span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">factor</span>(ev, <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"censored"</span>, <span class="st">"event_of_interest"</span>, <span class="st">"competing"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
          censored event_of_interest         competing 
              1054               942              2004 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>km1 <span class="ot">&lt;-</span> <span class="fu">survfit</span>(<span class="fu">Surv</span>(tt, ev <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">~</span> <span class="dv">1</span>)                                    <span class="co"># 경쟁사건을 중도절단으로</span></span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>aj  <span class="ot">&lt;-</span> <span class="fu">survfit</span>(<span class="fu">Surv</span>(tt, <span class="fu">factor</span>(ev, <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"censor"</span>, <span class="st">"cause1"</span>, <span class="st">"cause2"</span>))) <span class="sc">~</span> <span class="dv">1</span>)</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>s_aj <span class="ot">&lt;-</span> <span class="fu">summary</span>(aj, <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>))</span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">one_minus_KM =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">summary</span>(km1, <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>))<span class="sc">$</span>surv,</span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">Aalen_Johansen =</span> s_aj<span class="sc">$</span>pstate[, <span class="fu">which</span>(aj<span class="sc">$</span>states <span class="sc">==</span> <span class="st">"cause1"</span>)],</span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">true_CIF =</span> (<span class="fl">0.05</span> <span class="sc">/</span> <span class="fl">0.15</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.15</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>)))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>cr  <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(tt, <span class="at">cause1 =</span> <span class="fu">as.numeric</span>(ev <span class="sc">==</span> <span class="dv">1</span>), <span class="at">state =</span> <span class="fu">factor</span>(ev, <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"censor"</span>, <span class="st">"cause1"</span>, <span class="st">"cause2"</span>)))</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>km1 <span class="ot">&lt;-</span> <span class="fu">fit_km</span>(<span class="fu">Surv</span>(tt, cause1) <span class="sc">~</span> <span class="dv">1</span>, cr)                                  <span class="co"># 경쟁사건을 중도절단으로</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>aj  <span class="ot">&lt;-</span> <span class="fu">fit_cif</span>(<span class="fu">Surv</span>(tt, state) <span class="sc">~</span> <span class="dv">1</span>, cr)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>s_aj <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">tab_cif</span>(aj, <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>)), Event <span class="sc">==</span> <span class="st">"cause1"</span>)</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">one_minus_KM =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">tab_survprob</span>(km1, <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>))<span class="sc">$</span>Survival,</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">Aalen_Johansen =</span> s_aj<span class="sc">$</span>Incidence,</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">true_CIF =</span> (<span class="fl">0.05</span> <span class="sc">/</span> <span class="fl">0.15</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.15</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>)))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                [,1]  [,2]  [,3]
 one_minus_KM   0.204 0.374 0.640
@@ -1502,15 +1532,15 @@ E_{1j} = E(d_{1j}) = \frac{n_{1j}d_j}{n_j}, \qquad V_{1j} = Var(d_{1j}) = \frac{
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>et <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(gehan<span class="sc">$</span>time[gehan<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span>]))</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(et, <span class="cf">function</span>(t) {</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  r  <span class="ot">&lt;-</span> gehan<span class="sc">$</span>time <span class="sc">&gt;=</span> t; ev <span class="ot">&lt;-</span> gehan<span class="sc">$</span>time <span class="sc">==</span> t <span class="sc">&amp;</span> gehan<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  n1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(r <span class="sc">&amp;</span> gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"control"</span>); n2 <span class="ot">&lt;-</span> <span class="fu">sum</span>(r <span class="sc">&amp;</span> gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"6-MP"</span>)</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> <span class="fu">sum</span>(ev); d1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(ev <span class="sc">&amp;</span> gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"control"</span>); n <span class="ot">&lt;-</span> n1 <span class="sc">+</span> n2</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">time =</span> t, <span class="at">n1 =</span> n1, <span class="at">n2 =</span> n2, <span class="at">d =</span> d, <span class="at">d1 =</span> d1, <span class="at">E1 =</span> n1 <span class="sc">*</span> d <span class="sc">/</span> n,</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">V1 =</span> n1 <span class="sc">*</span> n2 <span class="sc">*</span> d <span class="sc">*</span> (n <span class="sc">-</span> d) <span class="sc">/</span> (n<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> (n <span class="sc">-</span> <span class="dv">1</span>)))</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">round</span>(tab, <span class="dv">3</span>), <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>et <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(gehan<span class="sc">$</span>time[gehan<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span>]))</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(et, <span class="cf">function</span>(t) {</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  r  <span class="ot">&lt;-</span> gehan<span class="sc">$</span>time <span class="sc">&gt;=</span> t; ev <span class="ot">&lt;-</span> gehan<span class="sc">$</span>time <span class="sc">==</span> t <span class="sc">&amp;</span> gehan<span class="sc">$</span>cens <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  n1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(r <span class="sc">&amp;</span> gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"control"</span>); n2 <span class="ot">&lt;-</span> <span class="fu">sum</span>(r <span class="sc">&amp;</span> gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"6-MP"</span>)</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  d  <span class="ot">&lt;-</span> <span class="fu">sum</span>(ev); d1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(ev <span class="sc">&amp;</span> gehan<span class="sc">$</span>treat <span class="sc">==</span> <span class="st">"control"</span>); n <span class="ot">&lt;-</span> n1 <span class="sc">+</span> n2</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">time =</span> t, <span class="at">n1 =</span> n1, <span class="at">n2 =</span> n2, <span class="at">d =</span> d, <span class="at">d1 =</span> d1, <span class="at">E1 =</span> n1 <span class="sc">*</span> d <span class="sc">/</span> n,</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">V1 =</span> n1 <span class="sc">*</span> n2 <span class="sc">*</span> d <span class="sc">*</span> (n <span class="sc">-</span> d) <span class="sc">/</span> (n<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> (n <span class="sc">-</span> <span class="dv">1</span>)))</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">round</span>(tab, <span class="dv">3</span>), <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     time n1 n2 d d1    E1    V1
 [1,]    1 21 21 2  2 1.000 0.488
@@ -1519,27 +1549,29 @@ E_{1j} = E(d_{1j}) = \frac{n_{1j}d_j}{n_j}, \qquad V_{1j} = Var(d_{1j}) = \frac{
 [4,]    4 16 21 2  2 0.865 0.477
 [5,]    5 14 21 2  2 0.800 0.466</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>O <span class="ot">&lt;-</span> <span class="fu">sum</span>(tab[, <span class="st">"d1"</span>]); E <span class="ot">&lt;-</span> <span class="fu">sum</span>(tab[, <span class="st">"E1"</span>]); V <span class="ot">&lt;-</span> <span class="fu">sum</span>(tab[, <span class="st">"V1"</span>])</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">O =</span> O, <span class="at">E =</span> E, <span class="at">V =</span> V, <span class="at">chisq =</span> (O <span class="sc">-</span> E)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> V, <span class="at">p =</span> <span class="fu">pchisq</span>((O <span class="sc">-</span> E)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> V, <span class="dv">1</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>O <span class="ot">&lt;-</span> <span class="fu">sum</span>(tab[, <span class="st">"d1"</span>]); E <span class="ot">&lt;-</span> <span class="fu">sum</span>(tab[, <span class="st">"E1"</span>]); V <span class="ot">&lt;-</span> <span class="fu">sum</span>(tab[, <span class="st">"V1"</span>])</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">O =</span> O, <span class="at">E =</span> E, <span class="at">V =</span> V, <span class="at">chisq =</span> (O <span class="sc">-</span> E)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> V, <span class="at">p =</span> <span class="fu">pchisq</span>((O <span class="sc">-</span> E)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> V, <span class="dv">1</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>           O            E            V        chisq            p 
 2.100000e+01 1.074950e+01 6.256961e+00 1.679294e+01 4.168809e-05 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">survdiff</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_logrank</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, gehan)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call:
-survdiff(formula = Surv(time, cens) ~ treat, data = gehan)
+<pre><code>Comparison of survival curves: Surv(time, cens) by treat
+--------------------------------------------------------
+Test
+Test     Chi_squared df p_value
+Log-rank      16.793  1  &lt;0.001
 
-               N Observed Expected (O-E)^2/E (O-E)^2/V
-treat=control 21       21     10.7      9.77      16.8
-treat=6-MP    21        9     19.3      5.46      16.8
-
- Chisq= 16.8  on 1 degrees of freedom, p= 4e-05 </code></pre>
+Counts
+Group    N Observed Expected Ratio
+control 21       21   10.749 1.954
+6-MP    21        9   19.251 0.468</code></pre>
 </div>
 </div>
 <ul>
 <li>대조군에서 21건이 관찰되었지만 <span class="math inline">\(H_0\)</span> 하에서 기대되는 사건은 10.7건임</li>
-<li>직접 계산한 <span class="math inline">\(\chi^2 = 16.8\)</span>이 <code>survdiff()</code>와 같으며 <span class="math inline">\(p &lt; 0.001\)</span></li>
+<li>직접 계산한 <span class="math inline">\(\chi^2 = 16.8\)</span>이 <code>test_logrank()</code>와 같으며 <span class="math inline">\(p &lt; 0.001\)</span></li>
 </ul>
 <div id="fig-bs16-oe" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
@@ -1602,7 +1634,7 @@ Figure&nbsp;16.8: 대조군의 누적 관찰 사건 수와 귀무가설 하의 �
 </tbody>
 </table>
 <ul>
-<li>R <code>survdiff()</code>의 <code>rho</code> 인수는 <span class="math inline">\(G^{\rho, 0}\)</span>이며, <code>rho = 1</code>이 Peto–Peto 검정임</li>
+<li><code>test_logrank()</code>의 <code>weights</code> 인수로 <code>"gehan"</code>, <code>"tarone"</code>, <code>"peto"</code>를 고르며, <code>"all"</code>은 네 검정을 함께 계산함</li>
 <li>가중치 선택
 <ul>
 <li>효과가 초기에 크고 나중에 줄어드는 경우(초기 독성 후 이득이 사라짐): 초기 가중 검정이 유리함</li>
@@ -1612,11 +1644,14 @@ Figure&nbsp;16.8: 대조군의 누적 관찰 사건 수와 귀무가설 하의 �
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">logrank =</span> <span class="fu">survdiff</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan)<span class="sc">$</span>chisq,</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">peto =</span> <span class="fu">survdiff</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, <span class="at">data =</span> gehan, <span class="at">rho =</span> <span class="dv">1</span>)<span class="sc">$</span>chisq), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_logrank</span>(<span class="fu">Surv</span>(time, cens) <span class="sc">~</span> treat, gehan, <span class="at">weights =</span> <span class="st">"all"</span>)<span class="sc">$</span>tables<span class="sc">$</span>Test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>logrank    peto 
-  16.79   14.46 </code></pre>
+<pre><code>Test
+Test          Chi_squared df p_value
+Log-rank           16.793  1  &lt;0.001
+Gehan-Breslow      13.458  1  &lt;0.001
+Tarone-Ware        15.124  1  &lt;0.001
+Peto-Peto          14.457  1  &lt;0.001</code></pre>
 </div>
 </div>
 <ul>
@@ -1629,30 +1664,33 @@ Figure&nbsp;16.8: 대조군의 누적 관찰 사건 수와 귀무가설 하의 �
 <li>대장암 3기 수술 후 보조요법 임상시험 (<code>survival::colon</code>): 관찰(Obs), 레바미솔(Lev), 레바미솔 + 5-FU의 사망까지 시간</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>colon_death <span class="ot">&lt;-</span> colon[colon<span class="sc">$</span>etype <span class="sc">==</span> <span class="dv">2</span>, ]</span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">survdiff</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> rx, <span class="at">data =</span> colon_death)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>colon_death <span class="ot">&lt;-</span> colon[colon<span class="sc">$</span>etype <span class="sc">==</span> <span class="dv">2</span>, ]</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">test_logrank</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> rx, colon_death)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call:
-survdiff(formula = Surv(time, status) ~ rx, data = colon_death)
+<pre><code>Comparison of survival curves: Surv(time, status) by rx
+-------------------------------------------------------
+Test
+Test     Chi_squared df p_value
+Log-rank      11.683  2   0.003
 
-             N Observed Expected (O-E)^2/E (O-E)^2/V
-rx=Obs     315      168      148      2.58      3.85
-rx=Lev     310      161      146      1.52      2.25
-rx=Lev+5FU 304      123      157      7.55     11.62
+Counts
+Group     N Observed Expected Ratio
+Obs     315      168  148.428 1.132
+Lev     310      161  146.079 1.102
+Lev+5FU 304      123  157.493 0.781
 
- Chisq= 11.7  on 2 degrees of freedom, p= 0.003 </code></pre>
+Pairwise comparisons, Log-rank
+A   B       Chi_squared p_value p_adjusted
+Obs Lev           0.057   0.811      0.811
+Obs Lev+5FU       9.966   0.002      0.005
+Lev Lev+5FU       8.207   0.004      0.008
+Note: p_adjusted: holm.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">survdiff</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> rx <span class="sc">+</span> <span class="fu">strata</span>(sex), <span class="at">data =</span> colon_death)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">test_logrank</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> rx <span class="sc">+</span> <span class="fu">strata</span>(sex), colon_death)<span class="sc">$</span>tables<span class="sc">$</span>Test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Call:
-survdiff(formula = Surv(time, status) ~ rx + strata(sex), data = colon_death)
-
-             N Observed Expected (O-E)^2/E (O-E)^2/V
-rx=Obs     315      168      148      2.70      4.02
-rx=Lev     310      161      146      1.45      2.15
-rx=Lev+5FU 304      123      158      7.58     11.67
-
- Chisq= 11.8  on 2 degrees of freedom, p= 0.003 </code></pre>
+<pre><code>Test
+Test     Chi_squared df p_value
+Log-rank      11.767  2   0.003</code></pre>
 </div>
 </div>
 <ul>
